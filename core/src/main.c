@@ -7,84 +7,63 @@
 #include <commons/config.h>
 #include <string.h>
 #include "utils/enum_general.h"
-//log
-//config --1
-//id --2
-//                 
-typedef struct {
-  int operacion;
+
+typedef struct{
   int modulo;
   int id;
-}t_handshake;
+} t_handshake_core;
+
+void preparar_core(t_config*config_core,char**ip_planificador,char**puerto_planificador,char**ip_placa,char**puerto_placa);
+void empaquetar_handshake_core(t_handshake_core* core_handshake, int id_core);
 
 int main(int argc, char* argv[]) {
   
-  //                  extraccion de datos iniciales
   int id = atoi(argv[2]);
   t_config* config_core = NULL;
   t_log* log_core = NULL;
 
-  //char* name_log = strcat("CORE_",argv[2]);
+  
   char name_log[100];
   snprintf(name_log, sizeof(name_log), "CORE_%s", argv[2]);
   
-  
-
   preparacionBasica_config_logger(&config_core,argv[1],&log_core,name_log);
 
-  char* ip_planificador = config_get_string_value (config_core, "IP_PLANIFICADOR");
-  char* puerto_planificador = config_get_string_value (config_core, "PUERTO_PLANIFICADOR");
+  char* ip_planificador;
+  char* puerto_planificador;
+  char* ip_placa;
+  char* puerto_placa;
 
-  char* ip_placa = config_get_string_value (config_core, "IP_PLACA");
-  char* puerto_placa = config_get_string_value (config_core, "PUERTO_PLACA");
+  preparar_core(config_core,&ip_planificador,&puerto_planificador,&ip_placa,&puerto_placa);
+  t_handshake_core datos_handshake;
+  t_paquete_cominicacion paquete_handshake; //es el paquete en si, contiene los datos da core para el handshake y la operacion a comunicar
+  empaquetar_handshake_core(&datos_handshake,id); //guarda datos de core para handsheak
 
   int socket_conexion_plani = conectar(puerto_planificador,ip_planificador);
-  int respuesta;
-
-  t_handshake handshake_core={HANDSHAKE,CORE,id};
-
-  if(socket_conexion_plani!=-1){
-    send(socket_conexion_plani,&handshake_core,sizeof(handshake_core),0);
-    recv(socket_conexion_plani,&respuesta,sizeof(int),MSG_WAITALL);
-    if(respuesta==0) {
-        log_info(log_core,"## Conectado a Planificador exitosamente.");
-    } else {
-        log_error(log_core,"## Fallo de Handshake con planificador.");
-    }
-  }else{
-    log_error(log_core,"## Fallo de conexion con Planificador.");
-    exit(0);
-  }    
-
+  int handshake_con_plani = realizar_handshake(&paquete_handshake, sizeof(paquete_handshake),socket_conexion_plani);
+  atender_respuesta_handshake(handshake_con_plani,log_core,"Planificador");
+  
   int socket_conexion_placa = conectar(puerto_placa,ip_placa);
+  int handshake_con_placa = realizar_handshake(&paquete_handshake, sizeof(paquete_handshake),socket_conexion_placa);
+  atender_respuesta_handshake(handshake_con_plani,log_core,"Placa");
 
-  if(socket_conexion_placa!=-1){
-    send(socket_conexion_placa,&handshake_core,sizeof(handshake_core),0);
-    recv(socket_conexion_placa,&respuesta,sizeof(int),MSG_WAITALL);
-    if(respuesta==0) {
-        log_info(log_core,"## Conectado a Placa exitosamente.");
-    } else {
-        log_error(log_core,"## Fallo de Handshake con placa.");
-    }
-  }else{
-      log_error(log_core,"## Fallo de conexion con Placa.");
-  }    
+  log_info(log_core,"Handshake necesario realizados.");
+  log_info(log_core,"Comenzando a operar: ...");
 
-  int process_ID = 0;
-
+  int idProceso;
   while(1){
-    log_info(log_core,"Esperando un nuevo JID del planificador");
-    recv(socket_conexion_plani,&(process_ID),sizeof(int),MSG_WAITALL);
-    log_info(log_core,"ID proceso %d",process_ID);
 
-    switch (process_ID)
+    log_info(log_core,"Esperando un nuevo JID del planificador");
+    recv(socket_conexion_plani,&idProceso,sizeof(int),MSG_WAITALL);
+    log_info(log_core,"ID proceso %d",idProceso);
+
+    switch (idProceso)
     {
       case 1:
         //hacer algo
-        break;
+      break;
       
       default:
-        log_warning(log_core, "Operación desconocida: %d", process_ID);
+        log_warning(log_core, "Operación desconocida: %d", idProceso);
         return -1;
       break;
     }
@@ -93,3 +72,18 @@ int main(int argc, char* argv[]) {
   
   return 0;
 }
+
+void preparar_core(t_config*config_core,char**ip_planificador,char**puerto_planificador,char**ip_placa,char**puerto_placa){
+  *ip_planificador = config_get_string_value (config_core, "IP_PLANIFICADOR");
+  *puerto_planificador = config_get_string_value (config_core, "PUERTO_PLANIFICADOR");
+
+  *ip_placa = config_get_string_value (config_core, "IP_PLACA");
+  *puerto_placa = config_get_string_value (config_core, "PUERTO_PLACA");
+}
+
+void empaquetar_handshake_core(t_handshake_core* core_handshake, int id_core){
+  core_handshake->modulo = CORE;
+  core_handshake->id = id_core;
+}
+
+

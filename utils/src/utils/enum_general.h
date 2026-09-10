@@ -8,6 +8,8 @@ enum {
   //                      IDENTIFICACION DE MODULOS
   CORE,PLACA,STORAGE,PLANIFICADOR,
   //                      OPERACIONES
-  HANDSHAKE
+  HANDSHAKE,
+  //                       RESPUESTAS
+  HANDSHAKE_EXITOSO, HANDSHAKE_FALLIDO
 };
 #endif
