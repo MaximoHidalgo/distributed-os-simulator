@@ -85,7 +85,7 @@ int conectar(char* puertoServidor, char* ip_servidor){
 //                      FUNCIONES DE CONEXION DEL SERVIDOR
 
 int abrir_conexion(char* puerto){
-  struct addrinfo *server_info = traerServerInfoParaCrearSocket(puerto, NULL, SOCKET_SERVIDOR);
+  struct addrinfo *server_info = traerServerInfoParaCrearSocket(NULL,puerto, SOCKET_SERVIDOR);
   int socket_Servidor = crearSocket(server_info);
   
   int  resultadoSocket = setsockopt(socket_Servidor, SOL_SOCKET, SO_REUSEPORT, &(int){1}, sizeof(int)); 
@@ -121,4 +121,17 @@ int abrir_conexion(char* puerto){
 int aceptar_pedidos(int socket_servidor){
   int socket_conexion_con_cliente = accept(socket_servidor, NULL, NULL);
   return socket_conexion_con_cliente;
+}
+
+//=======================================================================================================
+//                      FUNCIONES UTILES PARA LA COMUNICACION
+
+int recibir_paquete(int socket_conexion, int* tamanio_buffer, void* stream){
+  
+  int codigo_operacion;
+  recv(socket_conexion, &codigo_operacion, sizeof(int), 0);
+  recv(socket_conexion, tamanio_buffer, sizeof(int), 0);
+  stream = malloc(*tamanio_buffer);
+  recv(socket_conexion,stream,*tamanio_buffer,MSG_WAITALL); //MSG_WAITALL: Esperá hasta recibir todos los bytes que te pedí, si es posible
+  return codigo_operacion;
 }

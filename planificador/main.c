@@ -1,48 +1,5 @@
 #include "main.h"
-typedef struct {
-  int socket_conexion_placa; 
-  int socket_conexion_storage;
-  int* socket_conexion_a_cores;
-} t_socket_conexion;
 
-typedef struct {
-  t_socket_conexion sockets_de_conexiones;
-  int socket_servidor;
-}  t_sockets_planificador;
-
-typedef struct {
-  char*puerto_planificador;
-  char*ip_placa;
-  char*puerto_placa;
-  char*ip_storage;
-  char*puerto_storage;
-} t_ips_y_puertos;
-
-typedef struct {
-  t_config* config_planificador;
-  t_log* logger;
-} t_configYRegistros;
-
-typedef struct {
-  t_ips_y_puertos ips_Y_Puertos;
-  t_sockets_planificador sockets_planificador;
-  t_configYRegistros config_y_logger;
-} t_contexto_planificacion;
-
-typedef struct {
-  uint32_t size; // Tamaño del payload
-  void* stream; // Payload
-} t_buffer;
-
-typedef struct {
-  uint8_t codigo_operacion;
-  t_buffer* buffer;
-} t_paquete;
-
-int recibir_paquete(int socket_conexion, int* tamanio_buffer, void* stream);
-void preparacionConfig(t_config* config);
-void preparacionLogger(t_config* config, t_log* logger);
-void preparacionBasicaPlanificador(t_config*,t_log*);
 
 void extraer_puertos_necesarios(t_config* config_planificador,char*puerto_planificador,char*puerto_placa,char*puerto_storage);
 void extraer_ips_necesarios(  t_config* config_planificador,char*ip_placa, char*ip_storage);
@@ -57,7 +14,7 @@ void iniciar_conexiones_planificador(t_ips_y_puertos,t_sockets_planificador*);
 void iniciar_planificador_largo_plazo(t_log* logger);
 void  iniciar_planificador_mediano_plazo(t_log* logger);
 void  iniciar_planificador_corto_plazo(t_log* logger);
-void iniciar_planificadores(t_log*);
+void* iniciar_planificadores(void*);
 void* conexion_a_placa(void*);
 void* conexion_a_storage(void*);
 void* atender_cliente_core(void*);
@@ -86,26 +43,41 @@ void* atender_cliente_core(void*contextoPlanificacion){
     return NULL;    
   }
   log_info(contexto_planificacion->config_y_logger.logger,"Conexion con el cliente exitoso. Razon: handshake compatible.");
-  *contexto_planificacion->sockets_planificador.sockets_de_conexiones.socket_conexion_a_cores = malloc(sizeof(int));
+  *contexto_planificacion->sockets_planificador.sockets_de_conexiones.socket_conexion_a_cores = (int)malloc(sizeof(int));
   contexto_planificacion->sockets_planificador.sockets_de_conexiones.socket_conexion_a_cores[idCore] = socket_conexion_a_core;
+}
+
+void llenarParametrosDelPlanificador(t_parametros_de_planificacion* parametrosPlanificador,t_contexto_planificacion* contextoPlanificador){
+  parametrosPlanificador->config_y_registros = contextoPlanificador->config_y_logger;
 }
 
 void* iniciar_planificacion(void* contextoPlanificacion){
   t_contexto_planificacion* contexto_planificacion = (t_contexto_planificacion*)contextoPlanificacion;
+  t_parametros_de_planificacion parametro_planificador;
   pthread_t hilo1_conexionConPlaca;
   pthread_t hilo2_conexionConStorage;
   pthread_t hilo3_conexionConCore;
+  pthread_t hilo4_hilo0_para_planificadores;
 
+  //                                      conexiones necesarias
   pthread_create(&hilo1_conexionConPlaca, NULL, conexion_a_placa, (void*)contexto_planificacion);
   pthread_detach(hilo1_conexionConPlaca);
   pthread_create(&hilo2_conexionConStorage, NULL, conexion_a_storage, (void*)contexto_planificacion);
   pthread_detach(hilo2_conexionConStorage);
+  //                                      iniciar planificador largo, mediano y corto plazo
+  llenarParametrosDelPlanificador(&parametro_planificador,contexto_planificacion);
+  pthread_create(&hilo4_hilo0_para_planificadores, NULL, iniciar_planificadores, (void*)&parametro_planificador);
+  pthread_detach(hilo4_hilo0_para_planificadores);
 
-  iniciar_planificadores(contexto_planificacion->config_y_logger.logger);
-  
+  //                                      atencion de clientes
+  iniciar_servidor(contexto_planificacion->ips_Y_Puertos,&(contexto_planificacion->sockets_planificador));
   while(1){
-    iniciar_servidor(contexto_planificacion->ips_Y_Puertos,&(contexto_planificacion->sockets_planificador));
-    pthread_create(&hilo3_conexionConCore, NULL, atender_cliente_core, (void*)contexto_planificacion);
+    int socket_conexion = aceptar_pedidos(contexto_planificacion->sockets_planificador.socket_servidor); //este socket se debe guardar donde corresponde segun el tipo de modulo que trate, mediante el handshake
+    //pthread_create(&hilo3_conexionConCore, NULL, atender_cliente_core, (void*)contexto_planificacion);
+    //atender_cliente
+    t_parametros_atencion_cliente* parametros_para_atender_cliente;
+    parametros_para_atender_cliente->contexto_planificacion = contexto_planificacion;
+    pthread_create(&hilo3_conexionConCore, NULL, atender_cliente, (void*)parametros_para_atender_cliente);
     pthread_detach(hilo3_conexionConCore);
   }
 }
@@ -176,7 +148,10 @@ void  iniciar_planificador_corto_plazo(t_log* logger){
   log_info(logger,"PLANIFICADOR CORTO PLAZO INICIALIZADO");
 }
 
-void iniciar_planificadores(t_log* logger){
+void* iniciar_planificadores(void* parametros){
+  //t_parametros_de_planificacion
+  t_parametros_de_planificacion* parametros_planificaccion = (t_parametros_de_planificacion*)parametros;
+  t_log* logger = parametros_planificaccion->config_y_registros.logger;
   iniciar_planificador_largo_plazo(logger);
   iniciar_planificador_mediano_plazo(logger);
   iniciar_planificador_corto_plazo(logger);
@@ -189,7 +164,7 @@ void* conexion_a_placa(void* contextoPlanificacion){
   char* ip_a_placa = contexto_Planificacion.ips_Y_Puertos.ip_placa; 
   *socket_conexion_a_placa= conectar(puerto_a_placa,ip_a_placa);
 
-}
+};
 
 void* conexion_a_storage(void* contextoPlanificacion){
   t_contexto_planificacion contexto_Planificacion = *(t_contexto_planificacion*)(contextoPlanificacion);
@@ -198,14 +173,45 @@ void* conexion_a_storage(void* contextoPlanificacion){
   char* ip_a_storage = contexto_Planificacion.ips_Y_Puertos.ip_storage; 
   *socket_conexion_a_storage= conectar(puerto_a_storage,ip_a_storage);
 
+};
+
+
+
+
+void* atender_cliente(void* parametros){
+  t_parametros_atencion_cliente client_ctx = *(t_parametros_atencion_cliente*)parametros;
+  int tamanio_paquete;
+  int modulo;
+  int codigo_operacion;
+
+  codigo_operacion = recibir_paquete(client_ctx.socket_conexion,&tamanio_paquete,&modulo);
+  switch (codigo_operacion)
+  {
+  case HANDSHAKE:
+    recv(client_ctx.socket_conexion,&modulo,sizeof(int),NULL);
+    actualizar_contexto_conexion(client_ctx.contexto_planificacion,modulo, client_ctx.socket_conexion);
+    
+    break;
+  
+  default:
+    break;
+  };
+
+}
+void logear_handshake(int modulo, int socket_conexion, t_log* logger){
+  switch (modulo)
+  {
+  case CORE:
+    int idCore;
+    recv(socket_conexion,&idCore,sizeof(int),NULL);
+    log_info(logger, "Conexión recibida: %s Módulo: <NOMBRE_MODULO_CONECTADO> ");
+    log_info(logger, "CONEXION CON EL MODULO CORE: EXITOSO.");
+     
+    break;
+  
+  default:
+    break;
+  }
+  
 }
 
-int recibir_paquete(int socket_conexion, int* tamanio_buffer, void* stream){
-  
-  int codigo_operacion;
-  recv(socket_conexion, &codigo_operacion, sizeof(int), 0);
-  recv(socket_conexion, tamanio_buffer, sizeof(int), 0);
-  stream = malloc(*tamanio_buffer);
-  recv(socket_conexion,stream,*tamanio_buffer,MSG_WAITALL); //MSG_WAITALL: Esperá hasta recibir todos los bytes que te pedí, si es posible
-  return codigo_operacion;
-}

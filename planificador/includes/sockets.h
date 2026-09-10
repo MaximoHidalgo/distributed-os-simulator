@@ -1,18 +1,28 @@
 #ifndef SOCKETS_H
 #define SOCKETS_H
 
+#define _GNU_SOURCE
+
 //                            bibliotecas basicas a usar
 #include "estructuras_basicas_de_un_programa.h"
 
 //                            bibliotecas a usar para conexion
-#define _GNU_SOURCE
+
 #include <sys/socket.h>
 #include <netdb.h>
 #include <unistd.h>
+#include "enum_general.h"
+typedef struct {
+  uint32_t size; // Tamaño del payload
+  void* stream; // Payload
+} t_buffer;
 
-//=======================================================================================================
-//                      DEFINICIONES UTILES DE TIPO ENUM
-enum{SOCKET_CLIENTE,SOCKET_SERVIDOR};
+typedef struct {
+  uint8_t codigo_operacion;
+  t_buffer* buffer;
+} t_paquete;
+
+int recibir_paquete(int socket_conexion, int* tamanio_buffer, void* stream);
 
 //=======================================================================================================
 //                      FUNCIONES NECESARIA PARA LA CONEXION
