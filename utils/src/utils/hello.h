@@ -16,5 +16,8 @@
 * @return No devuelve nada
 */
 void saludar(char* quien);
+void preparacionConfig(t_config**,char*);
+void preparacionLogger(t_config*, t_log**,char*);
+void preparacionBasica_config_logger(t_config**,char*,t_log**,char*);
 
 #endif

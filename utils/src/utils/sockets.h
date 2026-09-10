@@ -26,6 +26,12 @@ typedef struct {
   t_buffer* buffer;
 } t_paquete;
 
+typedef struct {
+  int codigo_operacion;
+  int tamanio_paquete;
+  void* paquete;
+} t_paquete_cominicacion;
+
 int recibir_paquete(int socket_conexion, int* tamanio_buffer, void* stream);
 
 //=======================================================================================================

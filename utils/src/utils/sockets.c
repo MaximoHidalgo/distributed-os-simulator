@@ -1,23 +1,6 @@
 #include "sockets.h"
 
-//ip por defecto "127.0.0.1", puerto por defecto "4444"
 
-
-//para probar funcoines de conexion
-/*
-int main(){
-  int tipoFuncionAProbar;
-  int socket;
-  printf("ingresar el numero a la funcion que se quiere probar : \n");
-  scanf("%d",tipoFuncionAProbar);
-  switch(tipoFuncionAProbar){
-    case 1:
-      socket = abrir_conexion();
-    break;
-  }
-  printf("1- funcion ...: \n");
-}
-*/
 //=======================================================================================================
 //                      FUNCIONES NECESARIA PARA LA CONEXION
 struct addrinfo* traerServerInfoParaCrearSocket(char*ip_servidor, char* puertoServidor, int tipoSocketACrear){

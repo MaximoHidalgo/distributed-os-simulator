@@ -21,18 +21,17 @@ int main(int argc, char* argv[]) {
   
   //                  extraccion de datos iniciales
   int id = atoi(argv[2]);
-  t_config* config_core = config_create (argv[1]);
-  char* level_log = config_get_string_value (config_core, "LOG_LEVEL");
-  int log_level = atoi(level_log);
+  t_config* config_core = NULL;
+  t_log* log_core = NULL;
 
   //char* name_log = strcat("CORE_",argv[2]);
   char name_log[100];
   snprintf(name_log, sizeof(name_log), "CORE_%s", argv[2]);
-  t_log* log_core = log_create("../core.log", name_log, true, log_level);
+  
+  
 
-  
-//  t_log* log_core = log_create ("../core.log", name_log, true, log_level); 
-  
+  preparacionBasica_config_logger(&config_core,argv[1],&log_core,name_log);
+
   char* ip_planificador = config_get_string_value (config_core, "IP_PLANIFICADOR");
   char* puerto_planificador = config_get_string_value (config_core, "PUERTO_PLANIFICADOR");
 
