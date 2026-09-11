@@ -7,7 +7,7 @@
 #include "estructuras_de_comunicacion.h"
 #include "sockets.h"
 #include "atencion_clientes.h"
-#include "enum_general.h"
+#include <utils/enum_general.h>
 
 #include "actualizar_contexto.h" //ponerla en biblioteca funciones_atencion_cliente
 #endif

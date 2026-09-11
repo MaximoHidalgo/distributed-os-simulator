@@ -1,4 +1,4 @@
-#include "main.h"
+#include "includes/main.h"
 
 
 void extraer_puertos_necesarios(t_config* config_planificador,char*puerto_planificador,char*puerto_placa,char*puerto_storage);
@@ -86,10 +86,19 @@ void* iniciar_planificacion(void* contextoPlanificacion){
 int main(int argc, char* argv[]) {          
   pthread_t hilo0_desencadenante;
   t_contexto_planificacion* argPlani = malloc(sizeof(t_contexto_planificacion)); //argumentos de planificador
-  preparacionBasicaPlanificador(argPlani->config_y_logger.config_planificador,argPlani->config_y_logger.logger);
+
+  argPlani->config_y_logger.config_planificador = NULL;
+
+  argPlani->config_y_logger.logger = NULL;
+
+  //preparacionBasicaPlanificador(argPlani->config_y_logger.config_planificador,argPlani->config_y_logger.logger);
+ 
+
+  preparacionBasica_config_logger(argPlani->config_y_logger->config,argv[1],argPlani->config_y_logger->logger,"PLANIFICADOR");
+
   extraer_info_Conexion(argPlani->config_y_logger.config_planificador, &(argPlani->ips_Y_Puertos));
   pthread_create(&hilo0_desencadenante, NULL, iniciar_planificacion, NULL);
-  saludar("planificador");
+  
   pthread_join(hilo0_desencadenante, NULL);
   return 0;
 }
