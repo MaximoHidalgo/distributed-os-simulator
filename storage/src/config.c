@@ -5,7 +5,6 @@
 #include <commons/config.h>
 #include <commons/string.h>
 
-
 t_storage_config* cargar_configuracion(char* path)
 {
     t_config* archivo_config = config_create(path);
@@ -14,6 +13,12 @@ t_storage_config* cargar_configuracion(char* path)
         return NULL;
 
     t_storage_config* config = malloc(sizeof(t_storage_config));
+
+    if (config == NULL)
+    {
+        config_destroy(archivo_config);
+        return NULL;
+    }
 
     config->puerto_escucha = string_duplicate(
         config_get_string_value(archivo_config, "PUERTO_ESCUCHA")
@@ -46,7 +51,6 @@ t_storage_config* cargar_configuracion(char* path)
 
     return config;
 }
-
 
 void destruir_configuracion(t_storage_config* config)
 {

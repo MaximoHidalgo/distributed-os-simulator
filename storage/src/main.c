@@ -20,7 +20,7 @@ int main(int argc, char* argv[])
         return EXIT_FAILURE;
     }
 
-    inicializar_storage(config);
+    inicializar_servidor(config);
 
     destruir_configuracion(config);
 

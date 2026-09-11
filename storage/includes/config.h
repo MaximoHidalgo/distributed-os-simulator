@@ -18,7 +18,6 @@ typedef struct
 
 } t_storage_config;
 
-
 t_storage_config* cargar_configuracion(char* path);
 
 void destruir_configuracion(t_storage_config* config);
