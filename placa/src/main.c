@@ -1,6 +1,11 @@
-#include <utils/hello.h>
+#include "placa_utils.h"
 
 int main(int argc, char* argv[]) {
-    saludar("placa");
-    return 0;
+    if (argc < 2) return EXIT_FAILURE;
+    
+    t_contexto_placa ctx;
+    inicializar_entorno_placa(&ctx, argv[1]);
+    iniciar_servidor_placa(&ctx);
+    
+    return EXIT_SUCCESS;
 }
