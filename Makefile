@@ -25,7 +25,7 @@ run:
 	sleep 2
 
 	@echo "3. Levantando Planificador..."
-	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/configuracion_de_planificador.config" &
+	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config" &
 	sleep 2
 
 	@echo "4. Levantando Core..."
