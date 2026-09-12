@@ -4,10 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
+
+#include <commons/config.h>
+#include <commons/log.h>
+
 #include <utils/sockets.h>
 #include <utils/hello.h>
-#include <commons/log.h>
-#include <commons/config.h>
 
 typedef struct {
     t_config* config;
