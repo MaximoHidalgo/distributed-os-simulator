@@ -1,9 +1,8 @@
 #include "sockets.h"
 
-
 //=======================================================================================================
-//                      FUNCIONES NECESARIA PARA LA CONEXION
-struct addrinfo* traerServerInfoParaCrearSocket(char*ip_servidor, char* puertoServidor, int tipoSocketACrear){
+//                      FUNCIONES NECESARIAS PARA LA CONEXION
+struct addrinfo* traerServerInfoParaCrearSocket(char* ip_servidor, char* puertoServidor, int tipoSocketACrear){
   int salidaPorExtraerInfo;
   struct addrinfo hints, *server_info;
 
@@ -19,15 +18,12 @@ struct addrinfo* traerServerInfoParaCrearSocket(char*ip_servidor, char* puertoSe
       break;
     default:
       printf("Solicitud de tipo socket desconocido.\n");
-      printf("Decidir si es de tipo cliente o servidor.\n");
       abort();
   }
   salidaPorExtraerInfo = getaddrinfo(ip_servidor, puertoServidor, &hints, &server_info);
   if (salidaPorExtraerInfo != 0){
-    printf("Ocurrio un error en la extraccion de la informacion para la creacion del socket.\n");
-    printf("Tipo de error: %s\n", gai_strerror(salidaPorExtraerInfo));
+    printf("Ocurrio un error en la extraccion de la informacion para la creacion del socket: %s\n", gai_strerror(salidaPorExtraerInfo));
   }
-  printf("extraccion de informacion para creacion de socket: EXITOSO\n");
   return server_info;
 }
 
@@ -46,20 +42,22 @@ void liberarSocket(int socket){
   close(socket);
 }
 
+bool esConexionExitosa(int socket_conexion) {
+    return socket_conexion != -1;
+}
+
 //=======================================================================================================
 //                      FUNCIONES DE CONEXION DEL CLIENTE
 
-int conectar(char* puertoServidor, char* ip_servidor){
-  struct addrinfo *server_info = traerServerInfoParaCrearSocket(ip_servidor,puertoServidor, SOCKET_CLIENTE);
+int conectar(char* ip_servidor, char* puertoServidor){
+  struct addrinfo *server_info = traerServerInfoParaCrearSocket(ip_servidor, puertoServidor, SOCKET_CLIENTE);
   int socket_cliente = crearSocket(server_info);
   int resultadoConexion = connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen);
   if (resultadoConexion == -1) {
-    perror("Error al conectar con el servidor");
     freeaddrinfo(server_info);
     liberarSocket(socket_cliente);
     return -1;
   }
-  printf("conexion exitosa con servidor: %d\n",socket_cliente);
   freeaddrinfo(server_info);
   return socket_cliente;
 }
@@ -68,30 +66,25 @@ int conectar(char* puertoServidor, char* ip_servidor){
 //                      FUNCIONES DE CONEXION DEL SERVIDOR
 
 int abrir_conexion(char* puerto){
-  struct addrinfo *server_info = traerServerInfoParaCrearSocket(NULL,puerto,SOCKET_SERVIDOR);
+  struct addrinfo *server_info = traerServerInfoParaCrearSocket(NULL, puerto, SOCKET_SERVIDOR);
   int socket_Servidor = crearSocket(server_info);
   
   int  resultadoSocket = setsockopt(socket_Servidor, SOL_SOCKET, SO_REUSEPORT, &(int){1}, sizeof(int)); 
-  //permite q varios sockets se puedan binear al mismo tiempo siempre que
-  //pertenesca al mismo usuario
   if (resultadoSocket == -1) {
-    perror("Error al configurar el socket servidor");
     freeaddrinfo(server_info);
     liberarSocket(socket_Servidor);
     return -1;
   }
 
-  resultadoSocket = bind(socket_Servidor, server_info->ai_addr, server_info->ai_addrlen); //asignar socket_Servidor a un puerto
+  resultadoSocket = bind(socket_Servidor, server_info->ai_addr, server_info->ai_addrlen);
   if (resultadoSocket == -1) {
-    perror("Error al asignar el puerto al socket servidor");
     freeaddrinfo(server_info);
     liberarSocket(socket_Servidor);
     return -1;
   }
   
-  resultadoSocket = listen(socket_Servidor, SOMAXCONN);  //asiganar socket_Servidor como modo escucha solamente
+  resultadoSocket = listen(socket_Servidor, SOMAXCONN); 
   if (resultadoSocket == -1) {
-    perror("Error al poner el socket en modo escucha");
     freeaddrinfo(server_info);
     liberarSocket(socket_Servidor);
     return -1;
@@ -109,12 +102,45 @@ int aceptar_pedidos(int socket_servidor){
 //=======================================================================================================
 //                      FUNCIONES UTILES PARA LA COMUNICACION
 
-int recibir_paquete(int socket_conexion, int* tamanio_buffer, void* stream){
-  
-  int codigo_operacion;
-  recv(socket_conexion, &codigo_operacion, sizeof(int), 0);
-  recv(socket_conexion, tamanio_buffer, sizeof(int), 0);
-  stream = malloc(*tamanio_buffer);
-  recv(socket_conexion,stream,*tamanio_buffer,MSG_WAITALL); //MSG_WAITALL: Esperá hasta recibir todos los bytes que te pedí, si es posible
-  return codigo_operacion;
+int recibir_operacion(int socket_cliente)
+{
+	int cod_op;
+	if(recv(socket_cliente, &cod_op, sizeof(int), MSG_WAITALL) > 0)
+		return cod_op;
+	else
+	{
+		close(socket_cliente);
+		return -1;
+	}
+}
+
+t_buffer* recibir_buffer(int socket_cliente)
+{
+	t_buffer* buffer = buffer_create();
+
+	recv(socket_cliente, &(buffer->size), sizeof(int), MSG_WAITALL);
+	buffer->stream = malloc(buffer->size);
+	recv(socket_cliente, buffer->stream, buffer->size, MSG_WAITALL);
+
+	return buffer;
+}
+
+void enviar_paquete(int socket_conexion, int op_code, t_buffer* payload) {
+    t_buffer* to_send = buffer_create();
+    
+    buffer_add_int(to_send, op_code);
+    
+    if (payload != NULL) {
+        buffer_add_int(to_send, payload->size);
+        buffer_add(to_send, payload->stream, payload->size);
+    } else {
+        buffer_add_int(to_send, 0);
+    }
+
+    send(socket_conexion, to_send->stream, to_send->size, 0);
+    buffer_destroy(to_send);
+}
+
+void enviar_codigo(int socket_conexion, int codigo) {
+    send(socket_conexion, &codigo, sizeof(int), 0);
 }
