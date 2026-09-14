@@ -28,7 +28,7 @@ MAKE=make --no-print-directory
 #SRCS_H += $(shell find src -iname "*.h") --MODIFICADO
 SRCS_C += main.c
 SRCS_C += $(shell find src -iname "*.c")
-SRCS_H += $(shell find includes -iname "*.h")
+#SRCS_H += $(shell find includes -iname "*.h")
 
 DEPS = $(foreach SHL,$(SHARED_LIBPATHS),$(SHL:%=%/lib/lib$(notdir $(SHL)).so)) \
 	$(foreach STL,$(STATIC_LIBPATHS),$(STL:%=%/lib/lib$(notdir $(STL)).a))
@@ -93,7 +93,8 @@ $(TEST): $(TEST_OBJS) $(DEPS) | $(dir $(TEST))
 	$(CC) $(CFLAGS) -o "$@" $^ $(IDIRS:%=-I%) $(LIBDIRS:%=-L%) $(RUNDIRS:%=-Wl,-rpath,%) $(LIBS:%=-l%) -lcspecs
 
 #obj/%.o: src/%.c $(SRCS_H) $(DEPS) | $(dir $(OBJS)) --MODIFICADO
-obj/%.o: %.c $(SRCS_H) $(DEPS) | $(dir $(OBJS))	
+#obj/%.o: %.c $(SRCS_H) $(DEPS) | $(dir $(OBJS))	
+obj/%.o: %.c $(DEPS) | $(dir $(OBJS))
 	$(call compile_objs)
 
 .SECONDEXPANSION:
