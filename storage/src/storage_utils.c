@@ -26,8 +26,13 @@ static void validar_y_cargar_configuracion(t_contexto_storage* ctx, char* config
         exit(EXIT_FAILURE);
     }
 
-    if (!config_has_property(ctx->config, "PUERTO_ESCUCHA")) {
-        log_error(ctx->logger, "Error: Falta PUERTO_ESCUCHA en la configuracion.");
+    if (!config_has_property(ctx->config, "PUERTO_ESCUCHA") ||
+        !config_has_property(ctx->config, "PATH_STORAGE") ||
+        !config_has_property(ctx->config, "CANT_BLOQUES") ||
+        !config_has_property(ctx->config, "TAM_BLOQUE") ||
+        !config_has_property(ctx->config, "BLOQUES_DIRECTORIO")) {
+
+        log_error(ctx->logger, "Error: Falta una propiedad obligatoria en la configuracion.");
         log_destroy(ctx->logger);
         config_destroy(ctx->config);
         exit(EXIT_FAILURE);
@@ -36,6 +41,30 @@ static void validar_y_cargar_configuracion(t_contexto_storage* ctx, char* config
 
 void inicializar_entorno_storage(t_contexto_storage* ctx, char* config_path) {
     validar_y_cargar_configuracion(ctx, config_path);
+
+    char* path_storage = config_get_string_value(ctx->config, "PATH_STORAGE");
+    int cant_bloques = config_get_int_value(ctx->config, "CANT_BLOQUES");
+    int tam_bloque = config_get_int_value(ctx->config, "TAM_BLOQUE");
+    int bloques_directorio = config_get_int_value(ctx->config, "BLOQUES_DIRECTORIO");
+
+    log_info(ctx->logger, "CANT_BLOQUES=%d", cant_bloques);
+    log_info(ctx->logger, "TAM_BLOQUE=%d", tam_bloque);
+    log_info(ctx->logger, "BLOQUES_DIRECTORIO=%d", bloques_directorio);
+
+    char path_storage_dat[512];
+
+    snprintf(path_storage_dat, sizeof(path_storage_dat), "%sstorage.dat", path_storage);
+
+    ctx->filesystem = filesystem_inicializar(path_storage_dat, cant_bloques, tam_bloque, bloques_directorio);
+
+    if (ctx->filesystem == NULL) {
+        log_error(ctx->logger, "No se pudo inicializar el filesystem.");
+        log_destroy(ctx->logger);
+        config_destroy(ctx->config);
+        exit(EXIT_FAILURE);
+    }
+
+    log_info(ctx->logger, "Filesystem inicializado correctamente.");
 }
 
 static void* atender_conexion(void* arg) {
@@ -76,7 +105,8 @@ static void* atender_conexion(void* arg) {
             case MENSAJE: {
                 t_buffer* buffer = recibir_buffer(socket_cliente);
 
-                if (buffer == NULL) break;
+                if (buffer == NULL)
+                    break;
 
                 t_buffer_reader* reader = buffer_reader_create(buffer);
                 char* mensaje = buffer_read_string(reader);
