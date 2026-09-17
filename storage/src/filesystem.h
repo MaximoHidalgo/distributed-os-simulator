@@ -1,16 +1,17 @@
-#ifndef FILESYSTEM_H
-#define FILESYSTEM_H
+#ifndef FILESYSTEM_H_
+#define FILESYSTEM_H_
 
 #include <stdint.h>
 #include <stdbool.h>
 
-#define FIRMA_FILESYSTEM "FAT32-T"
+#define FIRMA_FILESYSTEM "FAT32_TRAIN"
 
-#define FAT_LIBRE 0x00000000
-#define FAT_FIN   0xFFFFFFFF
+#define FAT_LIBRE      0x00000000
+#define FAT_FIN        0x0FFFFFFF
+#define FAT_RESERVADO  0x0FFFFFFE
 
-typedef struct {
-    char firma[8];
+typedef struct __attribute__((packed)) {
+    char firma[11];
     uint32_t tam_bloque;
     uint32_t cant_bloques;
     uint32_t bloques_directorio;
@@ -19,10 +20,10 @@ typedef struct {
 typedef uint32_t t_fat_entry;
 
 typedef struct {
-    char nombre[256];
-    uint32_t bloque_inicial;
+    uint8_t estado;
+    char nombre[23];
     uint32_t tamanio;
-    bool ocupado;
+    uint32_t bloque_inicial;
 } t_entrada_directorio;
 
 typedef struct {
@@ -72,6 +73,10 @@ bool filesystem_escribir_bloque(
 int filesystem_buscar_archivo(
     t_filesystem* filesystem,
     const char* nombre
+);
+
+int filesystem_buscar_entrada_libre(
+    t_filesystem* filesystem
 );
 
 
