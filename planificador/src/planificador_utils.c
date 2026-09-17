@@ -8,29 +8,38 @@ typedef struct {
 static void validar_y_cargar_configuracion(t_contexto_planificador* ctx, char* config_path) {
     ctx->config = config_create(config_path);
     if (ctx->config == NULL) {
-        printf("Error: No se encontro el archivo de configuracion.\n");
+        printf("Error: No se encontró archivo de configuración.\n");
         exit(EXIT_FAILURE);
     }
-    
-    char* level_log = "INFO";
-    if (config_has_property(ctx->config, "LOG_LEVEL")) {
-        level_log = config_get_string_value(ctx->config, "LOG_LEVEL");
-    }
+
+    char* level_log = config_has_property(ctx->config, "LOG_LEVEL") ? 
+                      config_get_string_value(ctx->config, "LOG_LEVEL") : "INFO";
     ctx->logger = log_create("PLANIFICADOR.log", "PLANIFICADOR", 1, log_level_from_string(level_log));
 
-    if (!config_has_property(ctx->config, "PUERTO_ESCUCHA") || 
-        !config_has_property(ctx->config, "IP_PLACA") || 
-        !config_has_property(ctx->config, "PUERTO_PLACA") || 
-        !config_has_property(ctx->config, "IP_STORAGE") || 
-        !config_has_property(ctx->config, "PUERTO_STORAGE")) {
-        log_error(ctx->logger, "Error: Faltan claves criticas en el archivo de configuracion.");
-        exit(EXIT_FAILURE);
-    }
+    ctx->algoritmo_planificacion = config_get_string_value(ctx->config, "ALGORITMO_PLANIFICACION");
+    ctx->quantum = config_get_int_value(ctx->config, "QUANTUM");
 }
 
 void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config_path) {
-    for (int i = 0; i < 10; i++) ctx->socket_cores[i] = -1;
     validar_y_cargar_configuracion(ctx, config_path);
+
+    for (int i = 0; i < 10; i++) {
+        ctx->socket_cores[i] = -1;
+        ctx->core_libre[i] = true;
+    }
+    pthread_mutex_init(&ctx->m_cores, NULL);
+
+    ctx->cola_new = list_create();
+    ctx->cola_ready = list_create();
+    ctx->cola_exec = list_create();
+    ctx->cola_exit = list_create();
+
+    pthread_mutex_init(&ctx->m_new, NULL);
+    pthread_mutex_init(&ctx->m_ready, NULL);
+    pthread_mutex_init(&ctx->m_exec, NULL);
+    pthread_mutex_init(&ctx->m_exit, NULL);
+
+   pthread_cond_init(&ctx->cond_hilos_ready, NULL);
 }
 
 void conectar_con_servidores(t_contexto_planificador* ctx) {
@@ -52,39 +61,90 @@ void conectar_con_servidores(t_contexto_planificador* ctx) {
     }
 }
 
-static void procesar_mensaje_core(t_contexto_planificador* ctx, int socket_cliente, int core_id) {
-    t_buffer* buffer = recibir_buffer(socket_cliente);
-    t_buffer_reader* reader = buffer_reader_create(buffer);
+// Creador de prueba de PCB
+void crear_proceso_demo(t_contexto_planificador* ctx, int pid) {
+    t_pcb* pcb = malloc(sizeof(t_pcb));
+    pcb->pid = pid;
+    pcb->estado = ESTADO_READY;
+    pcb->quantum = ctx->quantum;
+
+    pthread_mutex_lock(&ctx->m_ready);
+    list_add(ctx->cola_ready, pcb);
     
-    char* mensaje = buffer_read_string(reader);
-    log_info(ctx->logger, "CORE %d DICE: %s", core_id, mensaje);
-    free(mensaje);
-    buffer_reader_destroy(reader);
-    buffer_destroy(buffer);
+    // Despertamos al planificador de corto plazo
+    pthread_cond_signal(&ctx->cond_hilos_ready);
+    pthread_mutex_unlock(&ctx->m_ready);
 
-    // Ciclo 2: Enviar a Storage
-    t_buffer* buf_storage = buffer_create();
-    buffer_add_string(buf_storage, "MENSAJE A STORAGE");
-    enviar_paquete(ctx->socket_storage, MENSAJE, buf_storage);
-    log_info(ctx->logger, "Mensaje enviado a Storage");
+    log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
+}
 
-    // Ciclo 3: Esperar respuesta de Storage
-    int op_storage = recibir_operacion(ctx->socket_storage);
-    if (op_storage == MENSAJE) {
-        t_buffer* buf_resp = recibir_buffer(ctx->socket_storage);
-        t_buffer_reader* r_resp = buffer_reader_create(buf_resp);
-        char* resp_str = buffer_read_string(r_resp);
-        log_info(ctx->logger, "STORAGE DICE: %s", resp_str);
-        free(resp_str);
-        buffer_reader_destroy(r_resp);
-        buffer_destroy(buf_resp);
+// Algoritmo de Corto Plazo: FIFO / RR
+static t_pcb* seleccionar_proximo_ejecutar(t_contexto_planificador* ctx) {
+    pthread_mutex_lock(&ctx->m_ready);
+    t_pcb* pcb = list_remove(ctx->cola_ready, 0); // Tanto FIFO como RR toman el primero
+    pthread_mutex_unlock(&ctx->m_ready);
+    return pcb;
+}
 
-        // Ciclo 4: Enviar a Placa
-        t_buffer* buf_placa = buffer_create();
-        buffer_add_string(buf_placa, "MENSAJE A PLACA");
-        enviar_paquete(ctx->socket_placa, MENSAJE, buf_placa);
-        log_info(ctx->logger, "Mensaje enviado a Placa");
+static int obtener_core_libre(t_contexto_planificador* ctx) {
+    pthread_mutex_lock(&ctx->m_cores);
+    for (int i = 0; i < 10; i++) {
+        if (ctx->socket_cores[i] != -1 && ctx->core_libre[i]) {
+            ctx->core_libre[i] = false;
+            pthread_mutex_unlock(&ctx->m_cores);
+            return i;
+        }
     }
+    pthread_mutex_unlock(&ctx->m_cores);
+    return -1;
+}
+
+// Hilo Planificador de Corto Plazo
+static void* hilo_corto_plazo(void* arg) {
+    t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
+
+    while (1) {
+        pthread_mutex_lock(&ctx->m_ready);
+
+        // Esperar mientras la cola de READY esté vacía
+        while (list_is_empty(ctx->cola_ready)) {
+            pthread_cond_wait(&ctx->cond_hilos_ready, &ctx->m_ready);
+        }
+
+        int core_id = obtener_core_libre(ctx);
+        if (core_id == -1) {
+            // Si no hay cores disponibles, liberamos la cola y esperamos un momento
+            pthread_mutex_unlock(&ctx->m_ready);
+            usleep(50000);
+            continue;
+        }
+
+        // Extraemos el primer elemento de la cola
+        t_pcb* pcb = list_remove(ctx->cola_ready, 0);
+        pthread_mutex_unlock(&ctx->m_ready);
+
+        pcb->estado = ESTADO_EXEC;
+
+        pthread_mutex_lock(&ctx->m_exec);
+        list_add(ctx->cola_exec, pcb);
+        pthread_mutex_unlock(&ctx->m_exec);
+
+        log_info(ctx->logger, "## Cambio de Contexto: Se ejecuta PCB PID: %d en CORE %d", pcb->pid, core_id);
+
+        // Envío de paquete al Core
+        t_buffer* buf = buffer_create();
+        buffer_add_int(buf, pcb->pid);
+        buffer_add_int(buf, pcb->quantum);
+        enviar_paquete(ctx->socket_cores[core_id], EJECUTAR_PCB, buf);
+        buffer_destroy(buf);
+    }
+    return NULL;
+}
+
+void iniciar_hilos_planificadores(t_contexto_planificador* ctx) {
+    pthread_t thread_cp;
+    pthread_create(&thread_cp, NULL, hilo_corto_plazo, ctx);
+    pthread_detach(thread_cp);
 }
 
 static void* atender_cliente(void* arg) {
@@ -97,16 +157,17 @@ static void* atender_cliente(void* arg) {
     if (recibir_handshake(socket_cliente, &modulo_id, &core_id)) {
         if (modulo_id == CORE) {
             enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
-            log_info(ctx->logger, "## Módulo: CORE %d conectado", core_id);
+            log_info(ctx->logger, "## Módulo: CORE");
+            pthread_mutex_lock(&ctx->m_cores);
             ctx->socket_cores[core_id] = socket_cliente;
+            ctx->core_libre[core_id] = true;
+            pthread_mutex_unlock(&ctx->m_cores);
         } else {
             enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
-            log_error(ctx->logger, "## Handshake rechazado: modulo inesperado");
             liberarSocket(socket_cliente);
             return NULL;
         }
     } else {
-        log_error(ctx->logger, "## Error al recibir handshake del cliente");
         liberarSocket(socket_cliente);
         return NULL;
     }
@@ -114,18 +175,50 @@ static void* atender_cliente(void* arg) {
     while (1) {
         int op_code = recibir_operacion(socket_cliente);
         if (op_code <= 0) {
-            log_info(ctx->logger, "## Desconexion de CORE %d", core_id);
-            liberarSocket(socket_cliente);
+            log_info(ctx->logger, "Desconexión de CORE %d", core_id);
+            pthread_mutex_lock(&ctx->m_cores);
             ctx->socket_cores[core_id] = -1;
+            ctx->core_libre[core_id] = false;
+            pthread_mutex_unlock(&ctx->m_cores);
+            liberarSocket(socket_cliente);
             break;
         }
 
         switch (op_code) {
-            case MENSAJE:
-                procesar_mensaje_core(ctx, socket_cliente, core_id);
+            case FIN_QUANTUM: {
+                t_buffer* buf = recibir_buffer(socket_cliente);
+                t_buffer_reader* r = buffer_reader_create(buf);
+                int pid = buffer_read_int(r);
+                buffer_reader_destroy(r);
+                buffer_destroy(buf);
+
+                log_info(ctx->logger, "## Desalojo de PCB PID %d por Fin de Quantum en CORE %d", pid, core_id);
+
+                // Liberar Core
+                pthread_mutex_lock(&ctx->m_cores);
+                ctx->core_libre[core_id] = true;
+                pthread_mutex_unlock(&ctx->m_cores);
+
+                // Reingresar a READY
+                crear_proceso_demo(ctx, pid);
                 break;
+            }
+            case FIN_PROCESO: {
+                t_buffer* buf = recibir_buffer(socket_cliente);
+                t_buffer_reader* r = buffer_reader_create(buf);
+                int pid = buffer_read_int(r);
+                buffer_reader_destroy(r);
+                buffer_destroy(buf);
+
+                log_info(ctx->logger, "## PCB PID %d finalizó su ejecución en CORE %d", pid, core_id);
+
+                // Liberar Core
+                pthread_mutex_lock(&ctx->m_cores);
+                ctx->core_libre[core_id] = true;
+                pthread_mutex_unlock(&ctx->m_cores);
+                break;
+            }
             default:
-                log_warning(ctx->logger, "Operacion desconocida del CORE %d", core_id);
                 break;
         }
     }
@@ -139,7 +232,7 @@ void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
         log_error(ctx->logger, "Fallo al iniciar servidor de Planificador");
         exit(EXIT_FAILURE);
     }
-    
+
     log_info(ctx->logger, "Servidor escuchando en %s", puerto_escucha);
     while (1) {
         int socket_cliente = aceptar_pedidos(ctx->socket_servidor);
