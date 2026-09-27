@@ -26,7 +26,7 @@ typedef struct {
 
 
 t_pcb* entregarProcesoAEjecutar(t_colas_a_planificar* colas);
-void enviar_a_ejecutar(t_pcb* proceso, t_contexto_planificador* ctx_comunicacion);
-void desalojar_proceso(t_pcb* proceso, t_contexto_planificador* ctx_comunicacion, int* resp_desalojo);
+int enviar_a_ejecutar(t_pcb* proceso, t_contexto_planificador* ctx_comunicacion);
+void desalojar_proceso(t_pcb* proceso, int socket_core, int* resp_desalojo);
 
 #endif

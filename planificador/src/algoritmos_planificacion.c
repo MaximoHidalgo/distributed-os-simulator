@@ -36,8 +36,8 @@ void* planificador_round_robin(void* data_planificacion) {
     
     while(true) {
         procesoAEjecutar = entregarProcesoAEjecutar(procesos_en_cola);
-        enviar_a_ejecutar(procesoAEjecutar, ctx_comunicacion); 
-        desalojar_proceso(procesoAEjecutar, ctx_comunicacion, &respuesta_desalojo);
+        int socket_core = enviar_a_ejecutar(procesoAEjecutar, ctx_comunicacion); 
+        desalojar_proceso(procesoAEjecutar, socket_core, &respuesta_desalojo);
         atender_respuesta_desalojo(procesoAEjecutar, ctx_comunicacion, respuesta_desalojo);
     }
   

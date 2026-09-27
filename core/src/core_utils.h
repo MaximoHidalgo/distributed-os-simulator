@@ -9,13 +9,7 @@
 #include <commons/log.h>
 #include <commons/config.h>
 
-typedef struct {
-    int id_core;
-    t_config* config;
-    t_log* logger;
-    int socket_planificador;
-    int socket_placa;
-} t_contexto_core;
+#include "estructuras_core.h"
 
 void inicializar_entorno_core(t_contexto_core* ctx, char* config_path, int id_core);
 void conectar_con_servidores_core(t_contexto_core* ctx);

@@ -3,6 +3,7 @@
 
 
 #include "utils/enum_general.h"
+#include "utils/estructuras_comunes.h"
 #include <stdint.h>
 #include <commons/temporal.h>
 
@@ -20,22 +21,7 @@ typedef struct {
   t_temporal* tiempo_espera_en_new;
 } t_registroDeTiempo;
 
-typedef struct {
-  uint32_t PC; //1 //direccion de la sig instruccion
-  uint32_t P0; //2
-  uint32_t P1; //3
-  uint32_t P2; //4
-  uint32_t P3; //5
-  uint32_t P4; //6
-  uint32_t P5; //7
-  uint32_t AX; //8
-  uint32_t BX; //9
-  uint32_t CX; //10
-  uint32_t DX; //11
-  uint32_t E1; //12
-  uint32_t E2; //13
-  uint32_t E3; //14
-}t_contexto_ejecucion;
+// t_contexto_ejecucion movido a estructuras_comunes.h
 
 
 typedef struct {

@@ -3,7 +3,7 @@
 
 #include <commons/string.h>
 #include <commons/collections/list.h>
-#include "estructuras_cpu.h"
+#include "estructuras_core.h"
 #include "instrucciones.h"
 #include "utils/sockets.h"
 
@@ -13,10 +13,10 @@
 #define DESALOJO_EXIT 2
 #define DESALOJO_ERROR 3
 
-void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_cpu_context* ctx);
-char* fetch(t_job_actual* job, t_cpu_context* ctx);
+void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx);
+char* fetch(t_job_actual* job, t_contexto_core* ctx);
 t_instruccion* decode(char* instruccion_texto);
-int execute(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx);
-int chequear_interrupciones(t_cpu_context* ctx, uint32_t jid_actual);
+int execute(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx);
+int chequear_interrupciones(t_contexto_core* ctx, uint32_t jid_actual);
 
 #endif // CICLO_INSTRUCCION_H_

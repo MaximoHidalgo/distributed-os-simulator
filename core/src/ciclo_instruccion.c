@@ -19,7 +19,7 @@ static void destruir_instruccion(t_instruccion* inst) {
 // CICLO DE INSTRUCCION
 // -------------------------------------------------------------
 
-void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_cpu_context* ctx) {
+void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
     int desalojar = CONTINUAR_CICLO;
 
     while (desalojar == CONTINUAR_CICLO) {
@@ -68,15 +68,17 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_cpu_context* ctx) {
     if (desalojar != DESALOJO_ERROR) {
         int operacion_a_enviar = (desalojar == DESALOJO_EXIT) ? FIN_PROCESO : FIN_QUANTUM;
         
-        // Serializamos el contexto y lo devolvemos (Implementación pendiente del buffer)
-        // t_buffer* buffer = serializar_contexto(job->jid, job->ctx_ejecucion);
-        // enviar_paquete(ctx->socket_planificador, operacion_a_enviar, buffer);
+        t_buffer* buffer = buffer_create();
+        buffer_add_int(buffer, job->jid);
+        buffer_add_contexto(buffer, job->ctx_ejecucion);
+        enviar_paquete(ctx->socket_planificador, operacion_a_enviar, buffer);
+        
         log_info(ctx->logger, "Devolviendo contexto del JID %d al Planificador (Motivo: %s)", 
                  job->jid, (operacion_a_enviar == FIN_PROCESO) ? "EXIT" : "FIN QUANTUM");
     }
 }
 
-char* fetch(t_job_actual* job, t_cpu_context* ctx) {
+char* fetch(t_job_actual* job, t_contexto_core* ctx) {
     log_info(ctx->logger, "## JID: %d - FETCH - Program Counter: %d", job->jid, job->ctx_ejecucion->PC);
     
     // Acá iría la petición a Placa. Para el Checkpoint 2, Placa tiene que darnos la instrucción por texto.
@@ -110,7 +112,7 @@ t_instruccion* decode(char* instruccion_texto) {
     return instruccion;
 }
 
-int execute(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int execute(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     log_info(ctx->logger, "## JID: %d - Ejecutando: %s - %s %s %s %s", 
              job->jid, 
              instruccion->identificador, 
@@ -129,7 +131,7 @@ int execute(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
     }
 }
 
-int chequear_interrupciones(t_cpu_context* ctx, uint32_t jid_actual) {
+int chequear_interrupciones(t_contexto_core* ctx, uint32_t jid_actual) {
     int op_code_espiado;
     
     // Hacemos PEEK en el socket del planificador para ver si mandó una interrupción (sin bloquear)

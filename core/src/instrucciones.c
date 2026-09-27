@@ -36,7 +36,7 @@ t_instruction *instruction_get_by_name(char *name) {
 // IMPLEMENTACIONES DE HANDLERS DE INSTRUCCIONES
 // -------------------------------------------------------------
 
-int instr_noop(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_noop(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     int repeticiones = 1;
     if (instruccion->parametro1 != NULL) {
         repeticiones = atoi(instruccion->parametro1);
@@ -52,27 +52,27 @@ int instr_noop(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx
     return 0; // 0 significa continuar ciclo (no desalojar)
 }
 
-int instr_set(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_set(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     uint32_t valor = atoi(instruccion->parametro2);
     asignar_valor_a_registro(job->ctx_ejecucion, instruccion->parametro1, valor);
     return 0;
 }
 
-int instr_sum(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_sum(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     uint32_t destino_val = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
     uint32_t origen_val = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
     asignar_valor_a_registro(job->ctx_ejecucion, instruccion->parametro1, destino_val + origen_val);
     return 0;
 }
 
-int instr_sub(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_sub(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     uint32_t destino_val = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
     uint32_t origen_val = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
     asignar_valor_a_registro(job->ctx_ejecucion, instruccion->parametro1, destino_val - origen_val);
     return 0;
 }
 
-int instr_jnz(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_jnz(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     uint32_t registro_val = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
 
     if (registro_val != 0) {
@@ -81,7 +81,7 @@ int instr_jnz(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx)
     return 0;
 }
 
-int instr_exit(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_exit(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     // La syscall EXIT finaliza la ejecucion
     // El Core debera devolverle el contexto al Planificador con el motivo FIN_PROCESO
     // Esto se maneja en ciclo_instruccion rompiendo el ciclo.
@@ -92,7 +92,7 @@ int instr_exit(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx
 // REDES NEURONALES (Fase 3 - Checkpoint 4)
 // -------------------------------------------------------------
 
-int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     log_info(ctx->logger, "## JID: %d - Ejecutando: FORWARD", job->jid);
     uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
     uint32_t dir_entradas = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
@@ -115,7 +115,7 @@ int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* 
     return 0;
 }
 
-int instr_backward(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_backward(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     log_info(ctx->logger, "## JID: %d - Ejecutando: BACKWARD", job->jid);
     uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
     uint32_t dir_activaciones = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
@@ -138,7 +138,7 @@ int instr_backward(t_instruccion* instruccion, t_job_actual* job, t_cpu_context*
     return 0;
 }
 
-int instr_update(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+int instr_update(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
     log_info(ctx->logger, "## JID: %d - Ejecutando: UPDATE", job->jid);
     uint32_t dir_gradientes = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
     uint32_t dir_estado = leer_registro(job->ctx_ejecucion, instruccion->parametro2);

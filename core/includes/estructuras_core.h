@@ -1,17 +1,17 @@
-#ifndef ESTRUCTURAS_CPU_H
-#define ESTRUCTURAS_CPU_H
+#ifndef ESTRUCTURAS_CORE_H
+#define ESTRUCTURAS_CORE_H
 
 #include <commons/log.h>
 #include <commons/config.h>
-#include "planificador/includes/proceso.h" // Acá está definido t_contexto_ejecucion actualmente en su repo
+#include "utils/estructuras_comunes.h"
 
 typedef struct {
-    char* id_cpu;
+    int id_core;
     t_config* config;
     t_log* logger;
     int socket_planificador;
     int socket_placa;
-} t_cpu_context;
+} t_contexto_core;
 
 // El contexto del Job actual (agregado para tener el JID a mano sin modificar el struct del Planificador)
 typedef struct {
@@ -27,4 +27,4 @@ typedef struct {
     char* parametro4; //Para FORWARD y BACKWARD (tienen 4 parametros)
 } t_instruccion;
 
-#endif // ESTRUCTURAS_CPU_H
+#endif // ESTRUCTURAS_CORE_H

@@ -1,4 +1,5 @@
 #include "core_utils.h"
+#include "ciclo_instruccion.h"
 
 static void validar_y_cargar_configuracion(t_contexto_core* ctx, char* config_path) {
     ctx->config = config_create(config_path);
@@ -56,47 +57,38 @@ void conectar_con_servidores_core(t_contexto_core* ctx) {
     }
 }
 
-static void procesar_mensaje_placa(t_contexto_core* ctx, int socket) {
-    t_buffer* buffer = recibir_buffer(socket);
-    t_buffer_reader* reader = buffer_reader_create(buffer);
-    char* mensaje = buffer_read_string(reader);
-    log_info(ctx->logger, "PLACA DICE: %s", mensaje);
-    
-    // Si es FIN DE CICLO, registramos el final exitoso
-    if (strcmp(mensaje, "FIN DE CICLO") == 0) {
-        log_info(ctx->logger, "Ciclo de mensajes completado exitosamente!");
-    }
-    
-    free(mensaje);
-    buffer_reader_destroy(reader);
-    buffer_destroy(buffer);
-}
-
 void iniciar_ciclo_y_esperar_fin(t_contexto_core* ctx) {
-    log_info(ctx->logger, "Iniciando ciclo de mensajes...");
+    log_info(ctx->logger, "Core listo y esperando dispatch del Planificador...");
     
-    // Ciclo 1: Enviar MENSAJE INICIAL A PLANIFICADOR
-    t_buffer* buf_plani = buffer_create();
-    char msg[100];
-    sprintf(msg, "MENSAJE INICIAL A PLANIFICADOR DESDE CORE %d", ctx->id_core);
-    buffer_add_string(buf_plani, msg);
-    enviar_paquete(ctx->socket_planificador, MENSAJE, buf_plani);
-    log_info(ctx->logger, "Mensaje inicial enviado a Planificador");
-
-    // Ciclo 6: Escuchar respuesta final de la Placa
     while (1) {
-        int op_code = recibir_operacion(ctx->socket_placa);
+        int op_code = recibir_operacion(ctx->socket_planificador);
         if (op_code <= 0) {
-            log_error(ctx->logger, "Placa desconectada");
+            log_error(ctx->logger, "Planificador desconectado");
             break;
         }
 
         switch (op_code) {
-            case MENSAJE:
-                procesar_mensaje_placa(ctx, ctx->socket_placa);
+            case EJECUTAR_PROCESO: {
+                t_buffer* buffer = recibir_buffer(ctx->socket_planificador);
+                t_buffer_reader* reader = buffer_reader_create(buffer);
+                int jid = buffer_read_int(reader);
+                t_contexto_ejecucion ctx_ejecucion = buffer_read_contexto(reader);
+                buffer_reader_destroy(reader);
+                buffer_destroy(buffer);
+
+                log_info(ctx->logger, "Iniciando ejecucion JID: %d con PC: %d", jid, ctx_ejecucion.PC);
+                
+                enviar_codigo(ctx->socket_planificador, EJECUTANDO_PROCESO);
+
+                t_job_actual job;
+                job.jid = jid;
+                job.ctx_ejecucion = &ctx_ejecucion;
+
+                ejecutar_ciclo_de_instruccion(&job, ctx);
                 break;
+            }
             default:
-                log_warning(ctx->logger, "Operacion desconocida recibida de Placa");
+                log_warning(ctx->logger, "Operacion desconocida recibida del Planificador (%d)", op_code);
                 break;
         }
     }
