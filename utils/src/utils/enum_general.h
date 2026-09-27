@@ -10,12 +10,12 @@ enum {
   CORE, PLACA, STORAGE, PLANIFICADOR,
   //                      OPERACIONES
   HANDSHAKE, MENSAJE, EJECUTAR_PROCESO, 
-  //                       RESPUESTAS
+  //                       RESPUESTAS 
   HANDSHAKE_EXITOSO, HANDSHAKE_FALLIDO, EJECUTANDO_PROCESO, CPU_OCUPADO,
-  // --- OPCODES CHECKPOINT 2 ---
-  EJECUTAR_PCB,      // Planificador -> Core (Context Switch)
-  FIN_QUANTUM,       // Core -> Planificador (Desalojo por Quantum en RR)
-  FIN_PROCESO        // Core -> Planificador (El proceso finalizó)
+  FIN_QUANTUM,FIN_PROCESO,FINALIZAR_PROCESO,LIBERAR_CONTEXTO_EJECUCION,CONSULTA_CPU_LIBRE,
+  //                        MENSAJES
+  PATH_CODIGO, ATENDER_PROCESO, 
+  FINALIZAR_JOB //LIBERAR PROCESO DE PLACA (SOLO LO NECESARIO), MENSAJE DE PARTE DE PLANI A PLACA
 };
 
 typedef enum {

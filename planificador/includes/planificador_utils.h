@@ -6,9 +6,10 @@
 #include <pthread.h>
 #include <utils/sockets.h>
 #include <utils/hello.h>
+#include <string.h>
 #include <commons/log.h>
 #include <commons/config.h>
-
+#include "proceso.h"
 typedef struct {
     uint32_t PC;
     uint32_t P0;
@@ -41,40 +42,28 @@ typedef struct {
     int socket_servidor;
     int socket_placa;
     int socket_storage;
-    
-    // Control de Cores
-    int socket_cores[10];
-    bool core_libre[10];
-    pthread_mutex_t m_cores;
+    t_list* socket_cores;
+} t_contexto_comunicacion; //cambio t_contexto_planificador por t_contexto_comunicacion
 
-    // Configuración del Planificador
-    char* algoritmo_planificacion;
-    int quantum;
+typedef struct {
+    t_contexto_comunicacion* ctx;
+    int socket_cliente;
+} t_hilo_cliente;
 
-    // Colas de Estados
-    t_list* cola_new;
-    t_list* cola_ready;
-    t_list* cola_exec;
-    t_list* cola_exit;
+typedef struct {
+    t_contexto_ejecucion ctx_ejecucion;
+    int id_proceso;
+} t_pcb_core;
 
-    // Mutex de Sincronización
-    pthread_mutex_t m_new;
-    pthread_mutex_t m_ready;
-    pthread_mutex_t m_exec;
-    pthread_mutex_t m_exit;
+void inicializar_entorno_planificador(t_contexto_comunicacion* ctx, char* config_path);
+void conectar_con_servidores(t_contexto_comunicacion* ctx);
+void prepararConfiguraciones(t_contexto_comunicacion* ctx,int argc, char* config_path);
+void iniciar_servidor_planificador(t_contexto_comunicacion* ctx);
+void iniciar_proceso_0(t_contexto_comunicacion*, char*);
 
-    
-    pthread_cond_t cond_hilos_ready; // Variable de condición para despertar al planificador
-} t_contexto_planificador;
-
-
-
-void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config_path);
-void conectar_con_servidores(t_contexto_planificador* ctx);
-void iniciar_servidor_planificador(t_contexto_planificador* ctx);
-void iniciar_hilos_planificadores(t_contexto_planificador* ctx);
-t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid);
-void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, int pid);
-
+void comunicar_a_Core_proceso_inicial(t_pcb_core,t_contexto_comunicacion*);
+void iniciar_comunicacion_con_placa(t_contexto_comunicacion* ctx, char*path_codigo);
+void iniciar_comunicacion_con_core(t_contexto_comunicacion* ctx);
+void iniciar_planificacion(t_contexto_comunicacion* ctx, char*path_codigo);
 
 #endif
