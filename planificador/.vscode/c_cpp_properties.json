@@ -3,6 +3,7 @@
     {
       "name": "Linux",
       "includePath": [
+        "${workspaceFolder}/includes/",
         "${workspaceFolder}/src",
         "${workspaceFolder}/../utils/src"
       ],

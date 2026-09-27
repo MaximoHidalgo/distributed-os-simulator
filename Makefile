@@ -30,7 +30,9 @@ run:
 
 	@echo "4. Levantando Core..."
 	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 1" &
-	
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 2" &
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 3" &
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 4" &
 	@echo "¡Se abrieron las terminales independientes!"
 
 # Regla para detener todos los procesos fácilmente
