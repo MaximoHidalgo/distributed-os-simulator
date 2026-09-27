@@ -11,6 +11,7 @@ static void destruir_instruccion(t_instruccion* inst) {
     if (inst->parametro1) free(inst->parametro1);
     if (inst->parametro2) free(inst->parametro2);
     if (inst->parametro3) free(inst->parametro3);
+    if (inst->parametro4) free(inst->parametro4);
     free(inst);
 }
 
@@ -103,18 +104,20 @@ t_instruccion* decode(char* instruccion_texto) {
     instruccion->parametro1 = arg_count > 1 ? string_duplicate(inst_separada[1]) : NULL;
     instruccion->parametro2 = arg_count > 2 ? string_duplicate(inst_separada[2]) : NULL;
     instruccion->parametro3 = arg_count > 3 ? string_duplicate(inst_separada[3]) : NULL;
+    instruccion->parametro4 = arg_count > 4 ? string_duplicate(inst_separada[4]) : NULL;
 
     string_array_destroy(inst_separada);
     return instruccion;
 }
 
 int execute(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
-    log_info(ctx->logger, "## JID: %d - Ejecutando: %s - %s %s %s", 
+    log_info(ctx->logger, "## JID: %d - Ejecutando: %s - %s %s %s %s", 
              job->jid, 
              instruccion->identificador, 
              instruccion->parametro1 ? instruccion->parametro1 : "", 
              instruccion->parametro2 ? instruccion->parametro2 : "", 
-             instruccion->parametro3 ? instruccion->parametro3 : "");
+             instruccion->parametro3 ? instruccion->parametro3 : "",
+             instruccion->parametro4 ? instruccion->parametro4 : "");
 
     t_instruction *inst = instruction_get_by_name(instruccion->identificador);
     

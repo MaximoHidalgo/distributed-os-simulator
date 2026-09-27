@@ -18,4 +18,7 @@ typedef struct {
 
 t_list* traducir_rango_logico(t_cpu_context* ctx, uint32_t jid, uint32_t dir_logica, uint32_t tam_total, uint32_t tam_pagina);
 
+int mmu_leer_memoria(t_cpu_context* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* dest);
+int mmu_escribir_memoria(t_cpu_context* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* src);
+
 #endif // MMU_H_

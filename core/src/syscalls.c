@@ -1,4 +1,5 @@
 #include "syscalls.h"
+#include "mmu.h"
 
 // -------------------------------------------------------------
 // SYSCALLS NO BLOQUEANTES (El Core espera respuesta síncrona del Planificador)
@@ -37,6 +38,14 @@ static int desalojar_por_syscall(t_job_actual* job, t_cpu_context* ctx, char* lo
 
 int syscall_load_batch(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx) {
     // LOAD_BATCH (NombreArchivo, RegistroBase, RegistroTamaño)
+    uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro2);
+    uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro3);
+    uint32_t tam_pagina = 1024; // TODO: Mock
+    
+    t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
+    if (fisicas == NULL) return 1; // Page fault
+    
+    list_destroy_and_destroy_elements(fisicas, free);
     return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LOAD_BATCH");
 }
 
@@ -47,16 +56,40 @@ int syscall_label(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx) {
 
 int syscall_report(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx) {
     // REPORT (RegistroBase, RegistroTamaño)
+    uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro1);
+    uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro2);
+    uint32_t tam_pagina = 1024; // TODO: Mock
+    
+    t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
+    if (fisicas == NULL) return 1; // Page fault
+    
+    list_destroy_and_destroy_elements(fisicas, free);
     return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: REPORT");
 }
 
 int syscall_save_checkpoint(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx) {
     // SAVE_CHECKPOINT (ID, RegistroBase, RegistroTamaño)
+    uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro2);
+    uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro3);
+    uint32_t tam_pagina = 1024; // TODO: Mock
+    
+    t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
+    if (fisicas == NULL) return 1; // Page fault
+    
+    list_destroy_and_destroy_elements(fisicas, free);
     return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: SAVE_CHECKPOINT");
 }
 
 int syscall_load_checkpoint(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx) {
     // LOAD_CHECKPOINT (ID, RegistroBase, RegistroTamaño)
+    uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro2);
+    uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro3);
+    uint32_t tam_pagina = 1024; // TODO: Mock
+    
+    t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
+    if (fisicas == NULL) return 1; // Page fault
+    
+    list_destroy_and_destroy_elements(fisicas, free);
     return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LOAD_CHECKPOINT");
 }
 

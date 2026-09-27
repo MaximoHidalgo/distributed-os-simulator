@@ -56,3 +56,29 @@ t_list* traducir_rango_logico(t_cpu_context* ctx, uint32_t jid, uint32_t dir_log
     
     return lista_fisicas;
 }
+
+int mmu_leer_memoria(t_cpu_context* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* dest) {
+    uint32_t tam_pagina = 1024; // TODO: Deberia venir del handshake con Placa
+    t_list* fisicas = traducir_rango_logico(ctx, jid, dir_logica, size, tam_pagina);
+    if (fisicas == NULL) return -1; // Page Fault
+    
+    // Acá iría la lógica de red para enviar OP_CODE LEER_MEMORIA a la Placa
+    // enviando (JID, fisicas) y esperando la respuesta.
+    // [MOCK PROVISORIO]: Solo rellenamos dest con ceros para simular lectura limpia
+    memset(dest, 0, size);
+    
+    list_destroy_and_destroy_elements(fisicas, free);
+    return 0;
+}
+
+int mmu_escribir_memoria(t_cpu_context* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* src) {
+    uint32_t tam_pagina = 1024; // TODO: Deberia venir del handshake con Placa
+    t_list* fisicas = traducir_rango_logico(ctx, jid, dir_logica, size, tam_pagina);
+    if (fisicas == NULL) return -1; // Page Fault
+    
+    // [MOCK PROVISORIO]: Lógica de red para enviar OP_CODE ESCRIBIR_MEMORIA
+    // enviando (JID, fisicas, src) y esperando confirmacion.
+    
+    list_destroy_and_destroy_elements(fisicas, free);
+    return 0;
+}

@@ -1,4 +1,5 @@
 #include "instrucciones.h"
+#include "mmu.h"
 
 // Tabla de despacho (Solo dejamos las del Checkpoint 2)
 t_instruction INSTRUCTION_SET[] = {
@@ -93,18 +94,69 @@ int instr_exit(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx
 
 int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
     log_info(ctx->logger, "## JID: %d - Ejecutando: FORWARD", job->jid);
-    // [TODO] Implementar lógica matemática de IA
+    uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
+    uint32_t dir_entradas = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
+    uint32_t dir_salida = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
+    
+    uint32_t e1, e2;
+    if (mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e1) == -1) return 1;
+    if (mmu_leer_memoria(ctx, job->jid, dir_entradas, sizeof(uint32_t), &e2) == -1) return 1;
+    
+    uint32_t acumulador = leer_registro(job->ctx_ejecucion, instruccion->parametro4);
+    acumulador = acumulador + (e1 * e2);
+    uint32_t e3 = acumulador;
+    
+    asignar_valor_a_registro(job->ctx_ejecucion, "E1", e1);
+    asignar_valor_a_registro(job->ctx_ejecucion, "E2", e2);
+    asignar_valor_a_registro(job->ctx_ejecucion, "E3", e3);
+    asignar_valor_a_registro(job->ctx_ejecucion, instruccion->parametro4, acumulador);
+    
+    if (mmu_escribir_memoria(ctx, job->jid, dir_salida, sizeof(uint32_t), &e3) == -1) return 1;
     return 0;
 }
 
 int instr_backward(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
     log_info(ctx->logger, "## JID: %d - Ejecutando: BACKWARD", job->jid);
-    // [TODO] Implementar lógica matemática de IA
+    uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
+    uint32_t dir_activaciones = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
+    uint32_t dir_gradientes = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
+    
+    uint32_t e1, e2;
+    if (mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e1) == -1) return 1;
+    if (mmu_leer_memoria(ctx, job->jid, dir_activaciones, sizeof(uint32_t), &e2) == -1) return 1;
+    
+    uint32_t acumulador = leer_registro(job->ctx_ejecucion, instruccion->parametro4);
+    acumulador = acumulador - (e1 * e2);
+    uint32_t e3 = acumulador;
+    
+    asignar_valor_a_registro(job->ctx_ejecucion, "E1", e1);
+    asignar_valor_a_registro(job->ctx_ejecucion, "E2", e2);
+    asignar_valor_a_registro(job->ctx_ejecucion, "E3", e3);
+    asignar_valor_a_registro(job->ctx_ejecucion, instruccion->parametro4, acumulador);
+    
+    if (mmu_escribir_memoria(ctx, job->jid, dir_gradientes, sizeof(uint32_t), &e3) == -1) return 1;
     return 0;
 }
 
 int instr_update(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
     log_info(ctx->logger, "## JID: %d - Ejecutando: UPDATE", job->jid);
-    // [TODO] Implementar lógica matemática de IA
+    uint32_t dir_gradientes = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
+    uint32_t dir_estado = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
+    uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
+    
+    uint32_t e1, e2, e3;
+    if (mmu_leer_memoria(ctx, job->jid, dir_gradientes, sizeof(uint32_t), &e1) == -1) return 1;
+    if (mmu_leer_memoria(ctx, job->jid, dir_estado, sizeof(uint32_t), &e2) == -1) return 1;
+    if (mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e3) == -1) return 1;
+    
+    e2 = (e2 + e1) / 2;
+    e3 = e3 - e2;
+    
+    asignar_valor_a_registro(job->ctx_ejecucion, "E1", e1);
+    asignar_valor_a_registro(job->ctx_ejecucion, "E2", e2);
+    asignar_valor_a_registro(job->ctx_ejecucion, "E3", e3);
+    
+    if (mmu_escribir_memoria(ctx, job->jid, dir_estado, sizeof(uint32_t), &e2) == -1) return 1;
+    if (mmu_escribir_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e3) == -1) return 1;
     return 0;
 }

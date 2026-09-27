@@ -24,6 +24,7 @@ typedef struct {
     char* parametro1; //Ej: "AX", "10"
     char* parametro2; //Ej: "6", "BX" 
     char* parametro3; //Por las dudas
+    char* parametro4; //Para FORWARD y BACKWARD (tienen 4 parametros)
 } t_instruccion;
 
 #endif // ESTRUCTURAS_CPU_H
