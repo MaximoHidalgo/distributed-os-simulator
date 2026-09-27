@@ -1,5 +1,6 @@
 #include "placa_utils.h"
 #include "placa_offload.h"
+#include "placa_paginacion.h"
 
 typedef struct {
     t_contexto_placa* ctx;
@@ -59,6 +60,7 @@ void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path) {
     for (int i = 0; i < 10; i++) ctx->socket_cores[i] = -1;
     validar_y_cargar_configuracion(ctx, config_path);
     inicializar_archivo_offload(ctx);
+    inicializar_paginacion(ctx);
 }
 
 static void procesar_mensaje_planificador(t_contexto_placa* ctx, int socket_cliente) {

@@ -8,6 +8,8 @@
 #include <utils/hello.h>
 #include <commons/log.h>
 #include <commons/config.h>
+#include <commons/collections/dictionary.h>
+#include <commons/bitarray.h>
 
 typedef struct {
     t_config* config;
@@ -27,6 +29,16 @@ typedef struct {
 
     // Archivo de Offload
     FILE* archivo_offload;
+
+    // Estructuras Paginacion
+    void* memoria_principal;
+    void* bitarray_mem_raw;
+    t_bitarray* frames_libres;
+
+    void* bitarray_off_raw;
+    t_bitarray* offload_libres;
+
+    t_dictionary* tablas_paginas;
 } t_contexto_placa;
 
 void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path);
