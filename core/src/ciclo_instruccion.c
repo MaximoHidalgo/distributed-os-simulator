@@ -1,0 +1,158 @@
+#include "ciclo_instruccion.h"
+#include <sys/socket.h>
+#include <errno.h>
+
+// -------------------------------------------------------------
+// PRIVATE FUNCTIONS
+// -------------------------------------------------------------
+
+static void destruir_instruccion(t_instruccion* inst) {
+    if (inst->identificador) free(inst->identificador);
+    if (inst->parametro1) free(inst->parametro1);
+    if (inst->parametro2) free(inst->parametro2);
+    if (inst->parametro3) free(inst->parametro3);
+    free(inst);
+}
+
+// -------------------------------------------------------------
+// CICLO DE INSTRUCCION
+// -------------------------------------------------------------
+
+void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_cpu_context* ctx) {
+    int desalojar = CONTINUAR_CICLO;
+
+    while (desalojar == CONTINUAR_CICLO) {
+
+        /* 1. FETCH */ 
+        char* instruccion_texto = fetch(job, ctx);
+        if (instruccion_texto == NULL) {
+            log_error(ctx->logger, "Fetch falló para el JID %d. Abortando ejecucion.", job->jid);
+            desalojar = DESALOJO_ERROR;
+            break;
+        }
+
+        /* 2. DECODE */
+        t_instruccion* instruccion_decodificada = decode(instruccion_texto);
+        
+        /* 3. EXECUTE */
+        uint32_t pc_previo = job->ctx_ejecucion->PC;
+        int res_execute = execute(instruccion_decodificada, job, ctx);
+        
+        if (res_execute == 1) {
+            desalojar = DESALOJO_EXIT; // Asumimos que 1 devuelto por execute significa EXIT
+        }
+
+        // Incrementamos el PC solo si no hubo desalojo y la instrucción NO modificó el PC (ej. JNZ)
+        if (desalojar == CONTINUAR_CICLO && job->ctx_ejecucion->PC == pc_previo) {
+            job->ctx_ejecucion->PC++;
+        }
+
+        /* 4. CHECK INTERRUPT */
+        if (desalojar == CONTINUAR_CICLO) {
+            int motivo_interrupcion = chequear_interrupciones(ctx, job->jid);
+            if (motivo_interrupcion == FIN_QUANTUM) {
+                log_info(ctx->logger, "## JID: %d - Desalojado por fin de quantum", job->jid);
+                desalojar = DESALOJO_FIN_QUANTUM;
+            } else if (motivo_interrupcion < 0) {
+                desalojar = DESALOJO_ERROR;
+            }
+        }
+
+        // Limpiamos memoria de este ciclo
+        free(instruccion_texto);
+        destruir_instruccion(instruccion_decodificada);
+    }
+
+    // --- FIN DEL CICLO: DEVOLVER CONTEXTO AL PLANIFICADOR ---
+    if (desalojar != DESALOJO_ERROR) {
+        int operacion_a_enviar = (desalojar == DESALOJO_EXIT) ? FIN_PROCESO : FIN_QUANTUM;
+        
+        // Serializamos el contexto y lo devolvemos (Implementación pendiente del buffer)
+        // t_buffer* buffer = serializar_contexto(job->jid, job->ctx_ejecucion);
+        // enviar_paquete(ctx->socket_planificador, operacion_a_enviar, buffer);
+        log_info(ctx->logger, "Devolviendo contexto del JID %d al Planificador (Motivo: %s)", 
+                 job->jid, (operacion_a_enviar == FIN_PROCESO) ? "EXIT" : "FIN QUANTUM");
+    }
+}
+
+char* fetch(t_job_actual* job, t_cpu_context* ctx) {
+    log_info(ctx->logger, "## JID: %d - FETCH - Program Counter: %d", job->jid, job->ctx_ejecucion->PC);
+    
+    // Acá iría la petición a Placa. Para el Checkpoint 2, Placa tiene que darnos la instrucción por texto.
+    // Como Placa espera un Mensaje o Operacion, armamos el pedido:
+    
+    // t_buffer* buffer = buffer_create();
+    // buffer_add_uint32(buffer, job->jid);
+    // buffer_add_uint32(buffer, job->ctx_ejecucion->PC);
+    // enviar_paquete(ctx->socket_placa, MENSAJE, buffer);  // <- Adaptar OP_CODE según cómo lo espere Placa
+    
+    // int op_code = recibir_operacion(ctx->socket_placa);
+    // return extraer_instruccion_del_paquete(ctx->socket_placa); // <- Retorna el char*
+    
+    // [TODO MOCK PROVISORIO HASTA ENCHUFAR LA PLACA]
+    return string_duplicate("NOOP 1"); 
+}
+
+t_instruccion* decode(char* instruccion_texto) {
+    t_instruccion* instruccion = malloc(sizeof(t_instruccion));
+    
+    char** inst_separada = string_split(instruccion_texto, " ");
+    int arg_count = string_array_size(inst_separada);
+    
+    instruccion->identificador = arg_count > 0 ? string_duplicate(inst_separada[0]) : NULL;
+    instruccion->parametro1 = arg_count > 1 ? string_duplicate(inst_separada[1]) : NULL;
+    instruccion->parametro2 = arg_count > 2 ? string_duplicate(inst_separada[2]) : NULL;
+    instruccion->parametro3 = arg_count > 3 ? string_duplicate(inst_separada[3]) : NULL;
+
+    string_array_destroy(inst_separada);
+    return instruccion;
+}
+
+int execute(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+    log_info(ctx->logger, "## JID: %d - Ejecutando: %s - %s %s %s", 
+             job->jid, 
+             instruccion->identificador, 
+             instruccion->parametro1 ? instruccion->parametro1 : "", 
+             instruccion->parametro2 ? instruccion->parametro2 : "", 
+             instruccion->parametro3 ? instruccion->parametro3 : "");
+
+    t_instruction *inst = instruction_get_by_name(instruccion->identificador);
+    
+    if (inst != NULL) {
+        return inst->instr(instruccion, job, ctx);
+    } else {
+        log_error(ctx->logger, "Instrucción desconocida: %s", instruccion->identificador);
+        return 1; // Forzamos salida
+    }
+}
+
+int chequear_interrupciones(t_cpu_context* ctx, uint32_t jid_actual) {
+    int op_code_espiado;
+    
+    // Hacemos PEEK en el socket del planificador para ver si mandó una interrupción (sin bloquear)
+    ssize_t bytes_recibidos = recv(ctx->socket_planificador, &op_code_espiado, sizeof(int), MSG_PEEK | MSG_DONTWAIT);
+
+    if (bytes_recibidos == 0) {
+        log_error(ctx->logger, "El Planificador se ha desconectado inesperadamente.");
+        return -1;
+    }
+    
+    if (bytes_recibidos < 0) {
+        if (errno == EAGAIN || errno == EWOULDBLOCK) {
+            return 0; // El socket está vacío, no hay interrupciones.
+        } else {
+            log_error(ctx->logger, "Error leyendo el socket del Planificador.");
+            return -1; 
+        }
+    }
+
+    // Si efectivamente hay un mensaje, lo consumimos
+    int operacion = recibir_operacion(ctx->socket_planificador);
+    
+    if (operacion == FIN_QUANTUM) { 
+        log_info(ctx->logger, "## Interrupción recibida"); // Log obligatorio
+        return FIN_QUANTUM;
+    }
+    
+    return 0;
+}

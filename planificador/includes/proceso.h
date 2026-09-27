@@ -3,8 +3,9 @@
 
 
 #include "utils/enum_general.h"
-#include "enum_planificador.h"
 #include <stdint.h>
+#include <stdint.h>
+#include <commons/temporal.h>
 
 typedef struct {
   int* cantLlamadasAlSistema; //cantidad de llamadas al sistema
