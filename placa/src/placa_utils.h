@@ -14,6 +14,19 @@ typedef struct {
     t_log* logger;
     int socket_servidor;
     int socket_cores[10];
+
+    // Nuevos campos de configuración para Memoria y Offload
+    int tam_memoria;
+    int tam_pagina;
+    int retardo_memoria;
+    char* algoritmo_reemplazo;
+    char* path_instrucciones;
+    char* path_offload;
+    int tam_offload;
+    int retardo_offload;
+
+    // Archivo de Offload
+    FILE* archivo_offload;
 } t_contexto_placa;
 
 void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path);

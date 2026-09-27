@@ -1,0 +1,34 @@
+#include "placa_offload.h"
+
+void inicializar_archivo_offload(t_contexto_placa* ctx) {
+    ctx->archivo_offload = fopen(ctx->path_offload, "wb+");
+    
+    if (ctx->archivo_offload == NULL) {
+        log_error(ctx->logger, "No se pudo crear el archivo de Offload en %s", ctx->path_offload);
+        exit(EXIT_FAILURE);
+    }
+
+    // Inicializamos el archivo truncándolo al tamaño especificado
+    fseek(ctx->archivo_offload, ctx->tam_offload - 1, SEEK_SET);
+    fputc('\0', ctx->archivo_offload);
+    fflush(ctx->archivo_offload);
+    
+    log_info(ctx->logger, "Archivo de Offload inicializado con exito. Path: %s | Tamanio: %d", ctx->path_offload, ctx->tam_offload);
+}
+
+void leer_bloque_offload(t_contexto_placa* ctx, int numero_bloque, void* destino) {
+    fseek(ctx->archivo_offload, numero_bloque * ctx->tam_pagina, SEEK_SET);
+    fread(destino, 1, ctx->tam_pagina, ctx->archivo_offload);
+}
+
+void escribir_bloque_offload(t_contexto_placa* ctx, int numero_bloque, void* buffer) {
+    fseek(ctx->archivo_offload, numero_bloque * ctx->tam_pagina, SEEK_SET);
+    fwrite(buffer, 1, ctx->tam_pagina, ctx->archivo_offload);
+    fflush(ctx->archivo_offload);
+}
+
+void limpiar_archivo_offload(t_contexto_placa* ctx) {
+    if (ctx->archivo_offload != NULL) {
+        fclose(ctx->archivo_offload);
+    }
+}
