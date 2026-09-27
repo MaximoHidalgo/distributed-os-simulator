@@ -5,6 +5,7 @@
 #include "estructuras_cpu.h"
 #include "ciclo_instruccion.h"
 #include "registros.h"
+#include "syscalls.h"
 #include <math.h>
 #include <unistd.h>
 #include <stdlib.h>
@@ -26,5 +27,8 @@ int instr_sum(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx_cpu);
 int instr_sub(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx_cpu);
 int instr_jnz(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx_cpu);
 int instr_exit(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx_cpu);
+int instr_forward(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx_cpu);
+int instr_backward(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx_cpu);
+int instr_update(t_instruccion* instr, t_job_actual* job, t_cpu_context* ctx_cpu);
 
 #endif // INSTRUCCIONES_H_

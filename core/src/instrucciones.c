@@ -8,6 +8,17 @@ t_instruction INSTRUCTION_SET[] = {
     {"JNZ", instr_jnz},
     {"EXIT", instr_exit},
     {"NOOP", instr_noop},
+    {"ALLOC", syscall_alloc},
+    {"FREE", syscall_free},
+    {"LOAD_BATCH", syscall_load_batch},
+    {"LABEL", syscall_label},
+    {"REPORT", syscall_report},
+    {"SAVE_CHECKPOINT", syscall_save_checkpoint},
+    {"LOAD_CHECKPOINT", syscall_load_checkpoint},
+    {"DELETE_CHECKPOINT", syscall_delete_checkpoint},
+    {"FORWARD", instr_forward},
+    {"BACKWARD", instr_backward},
+    {"UPDATE", instr_update},
     {NULL, NULL}
 };
 
@@ -74,4 +85,26 @@ int instr_exit(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx
     // El Core debera devolverle el contexto al Planificador con el motivo FIN_PROCESO
     // Esto se maneja en ciclo_instruccion rompiendo el ciclo.
     return 1; // 1 significa Desalojar (interrumpir ciclo de instruccion)
+}
+
+// -------------------------------------------------------------
+// REDES NEURONALES (Fase 3 - Checkpoint 4)
+// -------------------------------------------------------------
+
+int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+    log_info(ctx->logger, "## JID: %d - Ejecutando: FORWARD", job->jid);
+    // [TODO] Implementar lógica matemática de IA
+    return 0;
+}
+
+int instr_backward(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+    log_info(ctx->logger, "## JID: %d - Ejecutando: BACKWARD", job->jid);
+    // [TODO] Implementar lógica matemática de IA
+    return 0;
+}
+
+int instr_update(t_instruccion* instruccion, t_job_actual* job, t_cpu_context* ctx) {
+    log_info(ctx->logger, "## JID: %d - Ejecutando: UPDATE", job->jid);
+    // [TODO] Implementar lógica matemática de IA
+    return 0;
 }
