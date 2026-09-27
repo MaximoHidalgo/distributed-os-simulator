@@ -1,5 +1,8 @@
 #include "planificador_utils.h"
 
+static t_pcb* remover_de_cola_por_pid(t_list* cola, int pid);
+static void* atender_cliente(void* arg);
+
 typedef struct {
     t_contexto_planificador* ctx;
     int socket_cliente;
@@ -17,7 +20,7 @@ static void validar_y_cargar_configuracion(t_contexto_planificador* ctx, char* c
     ctx->logger = log_create("PLANIFICADOR.log", "PLANIFICADOR", 1, log_level_from_string(level_log));
 
     ctx->algoritmo_planificacion = config_get_string_value(ctx->config, "ALGORITMO_PLANIFICACION");
-    ctx->quantum = config_get_int_value(ctx->config, "QUANTUM");
+    ctx->quantum = config_get_int_value(ctx->config, "RR_QUANTUM");
 }
 
 void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config_path) {
@@ -61,12 +64,55 @@ void conectar_con_servidores(t_contexto_planificador* ctx) {
     }
 }
 
-// Creador de prueba de PCB
-void crear_proceso_demo(t_contexto_planificador* ctx, int pid) {
+// Función constructora del PCB (Privada/Auxiliar o Pública)
+t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid) {
     t_pcb* pcb = malloc(sizeof(t_pcb));
+    if (pcb == NULL) {
+        log_error(ctx->logger, "Error al asignar memoria para el PCB PID %d", pid);
+        return NULL;
+    }
+
     pcb->pid = pid;
-    pcb->estado = ESTADO_READY;
+    pcb->estado = ESTADO_NEW; 
     pcb->quantum = ctx->quantum;
+
+    // Inicialización de registros en 0
+    pcb->registros.PC = 0;
+    pcb->registros.AX = 0;
+    pcb->registros.BX = 0;
+    pcb->registros.CX = 0;
+    pcb->registros.DX = 0;
+    pcb->registros.P0 = 0;
+    pcb->registros.P1 = 0;
+    pcb->registros.P2 = 0;
+    pcb->registros.P3 = 0;
+    pcb->registros.P4 = 0;
+    pcb->registros.P5 = 0;
+    pcb->registros.E1 = 0;
+    pcb->registros.E2 = 0;
+    pcb->registros.E3 = 0;
+
+    return pcb;
+}
+
+// 
+void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, int pid) {
+    t_pcb* pcb = crear_pcb(ctx, pid);
+    if (pcb == NULL) return;
+
+    // Paso por NEW (Largo Plazo)
+    pthread_mutex_lock(&ctx->m_new);
+    list_add(ctx->cola_new, pcb);
+    pthread_mutex_unlock(&ctx->m_new);
+
+    log_info(ctx->logger, "## Se crea el proceso PID: %d en NEW", pcb->pid);
+
+    // Transición de NEW a READY
+    pthread_mutex_lock(&ctx->m_new);
+    list_remove_element(ctx->cola_new, pcb);
+    pthread_mutex_unlock(&ctx->m_new);
+
+    pcb->estado = ESTADO_READY;
 
     pthread_mutex_lock(&ctx->m_ready);
     list_add(ctx->cola_ready, pcb);
@@ -135,6 +181,24 @@ static void* hilo_corto_plazo(void* arg) {
         t_buffer* buf = buffer_create();
         buffer_add_int(buf, pcb->pid);
         buffer_add_int(buf, pcb->quantum);
+
+        // Enviar los registros inicializados / actualizados
+        buffer_add_int(buf, pcb->registros.PC);
+        buffer_add_int(buf, pcb->registros.P0);
+        buffer_add_int(buf, pcb->registros.P1);
+        buffer_add_int(buf, pcb->registros.P2);
+        buffer_add_int(buf, pcb->registros.P3);
+        buffer_add_int(buf, pcb->registros.P4);
+        buffer_add_int(buf, pcb->registros.P5);
+        buffer_add_int(buf, pcb->registros.AX);
+        buffer_add_int(buf, pcb->registros.BX);
+        buffer_add_int(buf, pcb->registros.CX);
+        buffer_add_int(buf, pcb->registros.DX);
+        buffer_add_int(buf, pcb->registros.E1);
+        buffer_add_int(buf, pcb->registros.E2);
+        buffer_add_int(buf, pcb->registros.E3);
+
+
         enviar_paquete(ctx->socket_cores[core_id], EJECUTAR_PCB, buf);
         buffer_destroy(buf);
     }
@@ -194,13 +258,46 @@ static void* atender_cliente(void* arg) {
 
                 log_info(ctx->logger, "## Desalojo de PCB PID %d por Fin de Quantum en CORE %d", pid, core_id);
 
+
+                // Remover de cola EXEC y pasarlo a READY
+                pthread_mutex_lock(&ctx->m_exec);
+                t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
+                pthread_mutex_unlock(&ctx->m_exec);
+
+                if (pcb != NULL) {
+
+                    
+                    pcb->registros.PC = buffer_read_int(r);
+                    pcb->registros.P0 = buffer_read_int(r);
+                    pcb->registros.P1 = buffer_read_int(r);
+                    pcb->registros.P2 = buffer_read_int(r);
+                    pcb->registros.P3 = buffer_read_int(r);
+                    pcb->registros.P4 = buffer_read_int(r);
+                    pcb->registros.P5 = buffer_read_int(r);
+                    pcb->registros.AX = buffer_read_int(r);
+                    pcb->registros.BX = buffer_read_int(r);
+                    pcb->registros.CX = buffer_read_int(r);
+                    pcb->registros.DX = buffer_read_int(r);
+                    pcb->registros.E1 = buffer_read_int(r);
+                    pcb->registros.E2 = buffer_read_int(r);
+                    pcb->registros.E3 = buffer_read_int(r);
+
+                    pcb->estado = ESTADO_READY;
+                    pthread_mutex_lock(&ctx->m_ready);
+                    list_add(ctx->cola_ready, pcb);
+                    pthread_cond_signal(&ctx->cond_hilos_ready);
+                    pthread_mutex_unlock(&ctx->m_ready);
+        
+                    log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
+                }
+
+
                 // Liberar Core
                 pthread_mutex_lock(&ctx->m_cores);
                 ctx->core_libre[core_id] = true;
                 pthread_mutex_unlock(&ctx->m_cores);
 
-                // Reingresar a READY
-                crear_proceso_demo(ctx, pid);
+                
                 break;
             }
             case FIN_PROCESO: {
@@ -211,6 +308,38 @@ static void* atender_cliente(void* arg) {
                 buffer_destroy(buf);
 
                 log_info(ctx->logger, "## PCB PID %d finalizó su ejecución en CORE %d", pid, core_id);
+                
+                //  Quitar de EXEC y mover a EXIT
+                    pthread_mutex_lock(&ctx->m_exec);
+                    t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
+                    pthread_mutex_unlock(&ctx->m_exec);        
+
+                if (pcb != NULL) {
+
+
+                    pcb->registros.PC = buffer_read_int(r);
+                    pcb->registros.P0 = buffer_read_int(r);
+                    pcb->registros.P1 = buffer_read_int(r);
+                    pcb->registros.P2 = buffer_read_int(r);
+                    pcb->registros.P3 = buffer_read_int(r);
+                    pcb->registros.P4 = buffer_read_int(r);
+                    pcb->registros.P5 = buffer_read_int(r);
+                    pcb->registros.AX = buffer_read_int(r);
+                    pcb->registros.BX = buffer_read_int(r);
+                    pcb->registros.CX = buffer_read_int(r);
+                    pcb->registros.DX = buffer_read_int(r);
+                    pcb->registros.E1 = buffer_read_int(r);
+                    pcb->registros.E2 = buffer_read_int(r);
+                    pcb->registros.E3 = buffer_read_int(r);
+
+
+                    pcb->estado = ESTADO_EXIT;
+                    pthread_mutex_lock(&ctx->m_exit);
+                    list_add(ctx->cola_exit, pcb);
+                    pthread_mutex_unlock(&ctx->m_exit);
+
+                log_info(ctx->logger, "## Finaliza el proceso PID: %d (Pasa a EXIT)", pcb->pid);
+                    }
 
                 // Liberar Core
                 pthread_mutex_lock(&ctx->m_cores);
@@ -245,4 +374,15 @@ void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
             pthread_detach(hilo);
         }
     }
+}
+
+
+static t_pcb* remover_de_cola_por_pid(t_list* cola, int pid) {
+    for (int i = 0; i < list_size(cola); i++) {
+        t_pcb* pcb = list_get(cola, i);
+        if (pcb->pid == pid) {
+            return list_remove(cola, i);
+        }
+    }
+    return NULL;
 }
