@@ -1,7 +1,7 @@
 #include "main.h"
 
 int main(int argc, char* argv[]) {
-    t_contexto_comunicacion ctx;
+    t_contexto_planificador ctx;
     //inicializar_entorno_planificador(&ctx, argv[1]);
     //conectar_con_servidores(&ctx);
     prepararConfiguraciones(&ctx,argc,argv[1]);

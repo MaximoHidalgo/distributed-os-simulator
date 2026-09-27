@@ -19,6 +19,7 @@ enum {
 };
 
 typedef enum {
+    SIN_ESTADO,
     ESTADO_NEW,
     ESTADO_READY,
     ESTADO_EXEC,

@@ -45,8 +45,32 @@ typedef struct {
   int prioridad_proceso;
 }t_inf_planificacion;
 
-//informacion que necesita el so para administrar el proceso = pcb
 typedef struct {
+    uint32_t PC;
+    uint32_t P0;
+    uint32_t P1;
+    uint32_t P2;
+    uint32_t P3;
+    uint32_t P4;
+    uint32_t P5;
+    uint32_t AX;
+    uint32_t BX;
+    uint32_t CX;
+    uint32_t DX;
+    uint32_t E1;
+    uint32_t E2;
+    uint32_t E3;
+} t_registros;
+
+// Informacion que necesita el so para administrar el proceso = PCB
+typedef struct {
+  // --- Campos Checkpoint 2 ---
+  int pid;
+  t_estado estado;
+  int quantum;
+  t_registros registros;
+
+  // --- Campos para algoritmos (Davi) ---
   t_inf_planificacion* info_plani; //info para planificacion
   t_registroDeTiempo* times;
   int tamanioMaxMemDinamica; //tamanio maximo de memoria dinamica
