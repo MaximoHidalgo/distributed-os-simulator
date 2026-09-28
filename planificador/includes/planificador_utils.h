@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
+#include <semaphore.h>
 #include <utils/sockets.h>
 #include <utils/hello.h>
 #include <string.h>
@@ -43,6 +44,7 @@ typedef struct {
     pthread_mutex_t m_exit;
 
     pthread_cond_t cond_hilos_ready; // Variable de condición para despertar al planificador
+    sem_t sem_cores_libres; // Para no hacer busy waiting de cores
 } t_contexto_planificador;
 
 typedef struct {

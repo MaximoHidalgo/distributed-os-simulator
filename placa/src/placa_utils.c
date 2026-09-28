@@ -167,6 +167,15 @@ static void* atender_cliente(void* arg) {
                     buffer_destroy(buffer);
                 }
                 break;
+            case PEDIR_TAM_PAGINA:
+                if (modulo_id == CORE) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer* resp_buf = buffer_create();
+                    buffer_add_int(resp_buf, ctx->tam_pagina);
+                    enviar_paquete(socket_cliente, PEDIR_TAM_PAGINA, resp_buf);
+                    buffer_destroy(buffer);
+                }
+                break;
             case LEER_INSTRUCCION:
                 if (modulo_id == CORE) {
                     t_buffer* buffer = recibir_buffer(socket_cliente);

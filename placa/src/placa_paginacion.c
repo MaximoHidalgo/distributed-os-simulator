@@ -39,6 +39,12 @@ void inicializar_paginacion(t_contexto_placa* ctx) {
     log_info(ctx->logger, "Paginacion inicializada. Marcos RAM: %d | Bloques Offload: %d", frames_totales, bloques_totales);
 }
 
+static void destruir_tabla_paginas(void* tp_ptr) {
+    t_tabla_pagina* tp = (t_tabla_pagina*)tp_ptr;
+    if (tp->paginas) list_destroy_and_destroy_elements(tp->paginas, free);
+    free(tp);
+}
+
 void limpiar_paginacion(t_contexto_placa* ctx) {
     if (ctx->memoria_principal) free(ctx->memoria_principal);
     
@@ -51,7 +57,7 @@ void limpiar_paginacion(t_contexto_placa* ctx) {
     if (ctx->paginas_en_ram) free(ctx->paginas_en_ram);
 
     // [TODO] iterar el diccionario y destruir la lista de paginas de cada job
-    if (ctx->tablas_paginas) dictionary_destroy(ctx->tablas_paginas);
+    if (ctx->tablas_paginas) dictionary_destroy_and_destroy_elements(ctx->tablas_paginas, destruir_tabla_paginas);
 }
 
 #include <sys/time.h>
@@ -81,7 +87,7 @@ int buscar_bloque_offload_libre(t_contexto_placa* ctx) {
             return i;
         }
     }
-    return -1; // TODO: Manejar offload lleno
+    return -1;
 }
 
 t_pagina* elegir_victima_reemplazo(t_contexto_placa* ctx) {
@@ -182,7 +188,12 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
         pag->pid = pid;
         pag->nro_pagina = nro_pagina;
         pag->presente = false;
-        pag->bloque_offload = buscar_bloque_offload_libre(ctx);
+        int bloque = buscar_bloque_offload_libre(ctx);
+        if (bloque == -1) {
+            log_error(ctx->logger, "OUT OF MEMORY: Archivo de Offload Lleno. No se pueden alojar mas paginas.");
+            exit(EXIT_FAILURE);
+        }
+        pag->bloque_offload = bloque;
         pag->lockeado = false;
         list_add(tp->paginas, pag);
     }

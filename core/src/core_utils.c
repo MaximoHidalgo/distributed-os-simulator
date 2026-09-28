@@ -51,6 +51,21 @@ void conectar_con_servidores_core(t_contexto_core* ctx) {
     if (ctx->socket_placa != -1) {
         int resp = realizar_handshake(ctx->socket_placa, CORE, ctx->id_core);
         atender_respuesta_handshake(resp, ctx->logger, "PLACA");
+        
+        // Pedir tamanio de pagina
+        t_buffer* buf = buffer_create();
+        enviar_paquete(ctx->socket_placa, PEDIR_TAM_PAGINA, buf);
+        buffer_destroy(buf);
+        
+        int op = recibir_operacion(ctx->socket_placa);
+        if (op == PEDIR_TAM_PAGINA) {
+            t_buffer* resp_buf = recibir_buffer(ctx->socket_placa);
+            t_buffer_reader* reader = buffer_reader_create(resp_buf);
+            ctx->tam_pagina = buffer_read_int(reader);
+            log_info(ctx->logger, "Tamaño de Pagina configurado: %d", ctx->tam_pagina);
+            buffer_reader_destroy(reader);
+            buffer_destroy(resp_buf);
+        }
     } else {
         log_error(ctx->logger, "Error conectando a la Placa");
         exit(EXIT_FAILURE);

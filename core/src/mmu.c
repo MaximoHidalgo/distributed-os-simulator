@@ -65,7 +65,7 @@ t_list* traducir_rango_logico(t_contexto_core* ctx, uint32_t jid, uint32_t dir_l
 }
 
 int mmu_leer_memoria(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* dest) {
-    uint32_t tam_pagina = 64; // Según conf
+    uint32_t tam_pagina = ctx->tam_pagina;
     t_list* fisicas = traducir_rango_logico(ctx, jid, dir_logica, size, tam_pagina);
     if (fisicas == NULL) return -1; // Page Fault
     
@@ -99,7 +99,7 @@ int mmu_leer_memoria(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, ui
 }
 
 int mmu_escribir_memoria(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* src) {
-    uint32_t tam_pagina = 64; // Según conf
+    uint32_t tam_pagina = ctx->tam_pagina;
     t_list* fisicas = traducir_rango_logico(ctx, jid, dir_logica, size, tam_pagina);
     if (fisicas == NULL) return -1; // Page Fault
     

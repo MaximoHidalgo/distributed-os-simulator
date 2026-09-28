@@ -54,8 +54,10 @@ void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config
     pthread_mutex_init(&ctx->m_exec, NULL);
     pthread_mutex_init(&ctx->m_blocked, NULL);
     pthread_mutex_init(&ctx->m_exit, NULL);
+    pthread_mutex_init(&ctx->m_cores, NULL);
 
    pthread_cond_init(&ctx->cond_hilos_ready, NULL);
+   sem_init(&ctx->sem_cores_libres, 0, 0);
 }
 
 void conectar_con_servidores(t_contexto_planificador* ctx) {
@@ -260,11 +262,19 @@ static void* hilo_corto_plazo(void* arg) {
             pthread_cond_wait(&ctx->cond_hilos_ready, &ctx->m_ready);
         }
 
+        // Esperar por un core libre usando el semáforo
+        pthread_mutex_unlock(&ctx->m_ready);
+        sem_wait(&ctx->sem_cores_libres);
+        pthread_mutex_lock(&ctx->m_ready);
+
+        // Volver a verificar la cola ready por si las dudas (aunque no debería estar vacía)
+        if (list_is_empty(ctx->cola_ready)) {
+            sem_post(&ctx->sem_cores_libres); // Devolvemos el permiso
+            continue;
+        }
+
         int core_id = obtener_core_libre(ctx);
         if (core_id == -1) {
-            // Si no hay cores disponibles, liberamos la cola y esperamos un momento
-            pthread_mutex_unlock(&ctx->m_ready);
-            usleep(50000);
             continue;
         }
 
@@ -331,6 +341,7 @@ static void* atender_cliente(void* arg) {
             ctx->socket_cores[core_id] = socket_cliente;
             ctx->core_libre[core_id] = true;
             pthread_mutex_unlock(&ctx->m_cores);
+            sem_post(&ctx->sem_cores_libres);
         } else {
             enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
             liberarSocket(socket_cliente);
@@ -410,6 +421,7 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
                 pthread_mutex_lock(&ctx->m_cores);
                 ctx->core_libre[core_id] = true;
                 pthread_mutex_unlock(&ctx->m_cores);
+                sem_post(&ctx->sem_cores_libres);
 
                 
                 break;
@@ -460,6 +472,7 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
                 pthread_mutex_lock(&ctx->m_cores);
                 ctx->core_libre[core_id] = true;
                 pthread_mutex_unlock(&ctx->m_cores);
+                sem_post(&ctx->sem_cores_libres);
                 break;
             }
             case PAGE_FAULT: {
@@ -527,6 +540,7 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
                 pthread_mutex_lock(&ctx->m_cores);
                 ctx->core_libre[core_id] = true;
                 pthread_mutex_unlock(&ctx->m_cores);
+                sem_post(&ctx->sem_cores_libres);
                 break;
             }
             default:

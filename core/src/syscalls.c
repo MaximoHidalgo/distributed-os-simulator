@@ -40,7 +40,7 @@ int syscall_load_batch(t_instruccion* instr, t_job_actual* job, t_contexto_core*
     // LOAD_BATCH (NombreArchivo, RegistroBase, RegistroTamaño)
     uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro2);
     uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro3);
-    uint32_t tam_pagina = 1024; // TODO: Mock
+    uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
     if (fisicas == NULL) return 1; // Page fault
@@ -58,7 +58,7 @@ int syscall_report(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx
     // REPORT (RegistroBase, RegistroTamaño)
     uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro1);
     uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro2);
-    uint32_t tam_pagina = 1024; // TODO: Mock
+    uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
     if (fisicas == NULL) return 1; // Page fault
@@ -71,7 +71,7 @@ int syscall_save_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_
     // SAVE_CHECKPOINT (ID, RegistroBase, RegistroTamaño)
     uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro2);
     uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro3);
-    uint32_t tam_pagina = 1024; // TODO: Mock
+    uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
     if (fisicas == NULL) return 1; // Page fault
@@ -84,7 +84,7 @@ int syscall_load_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_
     // LOAD_CHECKPOINT (ID, RegistroBase, RegistroTamaño)
     uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro2);
     uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro3);
-    uint32_t tam_pagina = 1024; // TODO: Mock
+    uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
     if (fisicas == NULL) return 1; // Page fault
