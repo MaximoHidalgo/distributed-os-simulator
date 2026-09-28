@@ -6,6 +6,7 @@
 #include <utils/dominio/estructuras_comunes.h>
 #include <stdint.h>
 #include <commons/temporal.h>
+#include <commons/collections/list.h>
 
 typedef struct {
   int cantLlamadasAlSistema; //cantidad de llamadas al sistema
@@ -69,6 +70,17 @@ typedef struct {
   uint32_t pagina_fault_pendiente;
 } t_pcb;
 
+// Forward declarations of t_contexto_planificador to avoid circular dependencies
+typedef struct t_contexto_planificador t_contexto_planificador;
+
 void inicializar_contexto_ejecucion(t_contexto_ejecucion*);
+
+t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid);
+t_pcb* remover_de_cola_por_pid(t_list* cola, int pid);
+t_pcb* buscar_pcb_en_cola(t_list* cola, int pid);
+void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path);
+int obtener_core_libre(t_contexto_planificador* ctx);
+void incrementar_syscall(t_contexto_planificador* ctx, int pid);
+void incrementar_alloc(t_contexto_planificador* ctx, int pid, int tamanio);
 
 #endif

@@ -14,7 +14,7 @@
 #include "proceso.h"
 #include "enum_planificador.h"
 
-typedef struct {
+typedef struct t_contexto_planificador {
     t_config* config;
     t_log* logger;
     int socket_servidor;

@@ -1,4 +1,8 @@
-#include "main.h"
+#include "planificador_init.h"
+#include "planificador_server.h"
+#include "planificador_sched.h"
+#include "planificador_syscalls.h"
+#include "planificador_proceso_inicial.h"
 
 int main(int argc, char* argv[]) {
     t_contexto_planificador ctx;
