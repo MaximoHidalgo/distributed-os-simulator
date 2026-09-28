@@ -18,9 +18,9 @@ void atender_respuesta_desalojo(t_pcb* proceso, t_contexto_planificador* ctx_com
         case PAGE_FAULT:
             proceso->info_plani->estado_proceso_actual = ESTADO_BLOCKED;
             
-            // Pasar a cola BLOCKED
-            // (Asumimos por ahora que se puede manejar con las estructuras de colas ya creadas)
-            // queue_push(ctx_comunicacion->colas->cola_blocked, proceso); //TODO: Manejar esto correctamente con mutex
+            pthread_mutex_lock(&ctx_comunicacion->m_blocked);
+            list_add(ctx_comunicacion->cola_blocked, proceso);
+            pthread_mutex_unlock(&ctx_comunicacion->m_blocked);
             
             t_buffer* buf = buffer_create();
             buffer_add_int(buf, proceso->pid);

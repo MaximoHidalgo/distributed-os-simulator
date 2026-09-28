@@ -30,6 +30,8 @@ static void validar_y_cargar_configuracion(t_contexto_planificador* ctx, char* c
 
     ctx->algoritmo_planificacion = config_get_string_value(ctx->config, "ALGORITMO_PLANIFICACION");
     ctx->quantum = config_get_int_value(ctx->config, "RR_QUANTUM");
+    ctx->hrrn_alfa = config_get_double_value(ctx->config, "HRRN_ALFA");
+    ctx->estimacion_inicial = config_get_double_value(ctx->config, "ESTIMACION_INICIAL");
 }
 
 void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config_path) {
@@ -44,11 +46,13 @@ void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config
     ctx->cola_new = list_create();
     ctx->cola_ready = list_create();
     ctx->cola_exec = list_create();
+    ctx->cola_blocked = list_create();
     ctx->cola_exit = list_create();
 
     pthread_mutex_init(&ctx->m_new, NULL);
     pthread_mutex_init(&ctx->m_ready, NULL);
     pthread_mutex_init(&ctx->m_exec, NULL);
+    pthread_mutex_init(&ctx->m_blocked, NULL);
     pthread_mutex_init(&ctx->m_exit, NULL);
 
    pthread_cond_init(&ctx->cond_hilos_ready, NULL);
@@ -83,7 +87,20 @@ static void* hilo_escuchar_placa(void* arg) {
             int pid = buffer_read_int(reader);
             log_info(ctx->logger, "Placa resolvio PAGE_FAULT para PID %d, moviendo a READY", pid);
             
-            // TODO: Buscar proceso en cola BLOCKED y mover a READY
+            t_pcb* pcb_desbloqueado = NULL;
+            pthread_mutex_lock(&ctx->m_blocked);
+            for (int i = 0; i < list_size(ctx->cola_blocked); i++) {
+                t_pcb* pcb = list_get(ctx->cola_blocked, i);
+                if (pcb->pid == pid) {
+                    pcb_desbloqueado = list_remove(ctx->cola_blocked, i);
+                    break;
+                }
+            }
+            pthread_mutex_unlock(&ctx->m_blocked);
+            
+            if (pcb_desbloqueado != NULL) {
+                encolar_en_ready(ctx, pcb_desbloqueado);
+            }
             
             buffer_reader_destroy(reader);
             buffer_destroy(buffer);
@@ -119,6 +136,15 @@ t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid) {
     pcb->info_plani->id_proceso = pid;
     pcb->info_plani->estado_proceso_actual = ESTADO_NEW;
     pcb->info_plani->estado_proceso_anterior = SIN_ESTADO;
+    pcb->info_plani->estimacion_proxima_rafaga = ctx->estimacion_inicial;
+    
+    pcb->times = malloc(sizeof(t_registroDeTiempo));
+    pcb->times->tiempo_espera_en_ready = NULL;
+    pcb->times->tiempo_en_ejecucion = NULL;
+    // (Opcionalmente NULL inicializar el resto si se usan luego)
+    pcb->times->tiempo_estado_anterior = NULL;
+    pcb->times->tiempo_estado_actual = NULL;
+    pcb->times->tiempo_espera_en_new = NULL;
 
     pcb->pid = pid;
     pcb->estado = ESTADO_NEW; 
@@ -143,6 +169,25 @@ t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid) {
     return pcb;
 }
 
+void encolar_en_ready(t_contexto_planificador* ctx, t_pcb* pcb) {
+    if (pcb->times->tiempo_espera_en_ready != NULL) {
+        temporal_destroy(pcb->times->tiempo_espera_en_ready);
+    }
+    pcb->times->tiempo_espera_en_ready = temporal_create();
+    pcb->estado = ESTADO_READY;
+    
+    pthread_mutex_lock(&ctx->m_ready);
+    list_add(ctx->cola_ready, pcb);
+    
+    // Sort READY queue if HRRN
+    if (strcasecmp(ctx->algoritmo_planificacion, "HRRN") == 0) {
+        // We will implement sort later here or in selection
+    }
+    
+    pthread_cond_signal(&ctx->cond_hilos_ready);
+    pthread_mutex_unlock(&ctx->m_ready);
+}
+
 // 
 void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, int pid) {
     t_pcb* pcb = crear_pcb(ctx, pid);
@@ -160,24 +205,34 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, int pid) {
     list_remove_element(ctx->cola_new, pcb);
     pthread_mutex_unlock(&ctx->m_new);
 
-    pcb->estado = ESTADO_READY;
-
-    pthread_mutex_lock(&ctx->m_ready);
-    list_add(ctx->cola_ready, pcb);
-    
-    // Despertamos al planificador de corto plazo
-    pthread_cond_signal(&ctx->cond_hilos_ready);
-    pthread_mutex_unlock(&ctx->m_ready);
+    encolar_en_ready(ctx, pcb);
 
     log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
 }
 
-// Algoritmo de Corto Plazo: FIFO / RR
-static t_pcb* seleccionar_proximo_ejecutar(t_contexto_planificador* ctx) {
-    pthread_mutex_lock(&ctx->m_ready);
-    t_pcb* pcb = list_remove(ctx->cola_ready, 0); // Tanto FIFO como RR toman el primero
-    pthread_mutex_unlock(&ctx->m_ready);
-    return pcb;
+// Algoritmo de Corto Plazo: HRRN / FIFO / RR
+static t_pcb* seleccionar_proximo_ejecutar_unlocked(t_contexto_planificador* ctx) {
+    if (list_is_empty(ctx->cola_ready)) return NULL;
+
+    if (strcasecmp(ctx->algoritmo_planificacion, "HRRN") == 0) {
+        int max_index = 0;
+        double max_rr = -1.0;
+        
+        for (int i = 0; i < list_size(ctx->cola_ready); i++) {
+            t_pcb* p = list_get(ctx->cola_ready, i);
+            int64_t w = temporal_gettime(p->times->tiempo_espera_en_ready);
+            double s = p->info_plani->estimacion_proxima_rafaga;
+            double rr = 1.0 + ((double)w / s);
+            
+            if (rr > max_rr) {
+                max_rr = rr;
+                max_index = i;
+            }
+        }
+        return list_remove(ctx->cola_ready, max_index);
+    } else { // FIFO o RR
+        return list_remove(ctx->cola_ready, 0); 
+    }
 }
 
 static int obtener_core_libre(t_contexto_planificador* ctx) {
@@ -213,9 +268,11 @@ static void* hilo_corto_plazo(void* arg) {
             continue;
         }
 
-        // Extraemos el primer elemento de la cola
-        t_pcb* pcb = list_remove(ctx->cola_ready, 0);
+        // Extraemos el siguiente elemento según algoritmo
+        t_pcb* pcb = seleccionar_proximo_ejecutar_unlocked(ctx);
         pthread_mutex_unlock(&ctx->m_ready);
+        
+        if (pcb == NULL) continue;
 
         pcb->estado = ESTADO_EXEC;
 
@@ -296,6 +353,17 @@ static void* atender_cliente(void* arg) {
             break;
         }
 
+void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
+    if (pcb->times->tiempo_en_ejecucion != NULL) {
+        int64_t t_real = temporal_gettime(pcb->times->tiempo_en_ejecucion);
+        temporal_destroy(pcb->times->tiempo_en_ejecucion);
+        pcb->times->tiempo_en_ejecucion = NULL;
+        
+        pcb->info_plani->estimacion_proxima_rafaga = ctx->hrrn_alfa * (double)t_real + (1.0 - ctx->hrrn_alfa) * pcb->info_plani->estimacion_proxima_rafaga;
+        log_info(ctx->logger, "PID %d, T_real = %ld, Nueva Estimacion = %f", pcb->pid, (long)t_real, pcb->info_plani->estimacion_proxima_rafaga);
+    }
+}
+
         switch (op_code) {
             case FIN_QUANTUM: {
                 t_buffer* buf = recibir_buffer(socket_cliente);
@@ -313,6 +381,7 @@ static void* atender_cliente(void* arg) {
                 pthread_mutex_unlock(&ctx->m_exec);
 
                 if (pcb != NULL) {
+                    actualizar_estimacion_rafaga(ctx, pcb);
 
                     
                     pcb->registros.PC = buffer_read_int(r);
@@ -331,10 +400,7 @@ static void* atender_cliente(void* arg) {
                     pcb->registros.E3 = buffer_read_int(r);
 
                     pcb->estado = ESTADO_READY;
-                    pthread_mutex_lock(&ctx->m_ready);
-                    list_add(ctx->cola_ready, pcb);
-                    pthread_cond_signal(&ctx->cond_hilos_ready);
-                    pthread_mutex_unlock(&ctx->m_ready);
+                    encolar_en_ready(ctx, pcb);
         
                     log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
                 }
@@ -363,6 +429,7 @@ static void* atender_cliente(void* arg) {
                     pthread_mutex_unlock(&ctx->m_exec);        
 
                 if (pcb != NULL) {
+                    actualizar_estimacion_rafaga(ctx, pcb);
 
 
                     pcb->registros.PC = buffer_read_int(r);
@@ -390,6 +457,73 @@ static void* atender_cliente(void* arg) {
                     }
 
                 // Liberar Core
+                pthread_mutex_lock(&ctx->m_cores);
+                ctx->core_libre[core_id] = true;
+                pthread_mutex_unlock(&ctx->m_cores);
+                break;
+            }
+            case PAGE_FAULT: {
+                t_buffer* buf = recibir_buffer(socket_cliente);
+                t_buffer_reader* r = buffer_reader_create(buf);
+                int pid = buffer_read_int(r);
+                int pagina_fault = buffer_read_int(r);
+                
+                // Leemos los registros (simil FIN_QUANTUM)
+                int pc_val = buffer_read_int(r);
+                int p0_val = buffer_read_int(r);
+                int p1_val = buffer_read_int(r);
+                int p2_val = buffer_read_int(r);
+                int p3_val = buffer_read_int(r);
+                int p4_val = buffer_read_int(r);
+                int p5_val = buffer_read_int(r);
+                int ax_val = buffer_read_int(r);
+                int bx_val = buffer_read_int(r);
+                int cx_val = buffer_read_int(r);
+                int dx_val = buffer_read_int(r);
+                int e1_val = buffer_read_int(r);
+                int e2_val = buffer_read_int(r);
+                int e3_val = buffer_read_int(r);
+                buffer_reader_destroy(r);
+                buffer_destroy(buf);
+                
+                log_info(ctx->logger, "## Page Fault PID: %d - Pagina: %d", pid, pagina_fault);
+                
+                pthread_mutex_lock(&ctx->m_exec);
+                t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
+                pthread_mutex_unlock(&ctx->m_exec);
+                
+                if (pcb != NULL) {
+                    actualizar_estimacion_rafaga(ctx, pcb);
+                    
+                    pcb->registros.PC = pc_val;
+                    pcb->registros.P0 = p0_val;
+                    pcb->registros.P1 = p1_val;
+                    pcb->registros.P2 = p2_val;
+                    pcb->registros.P3 = p3_val;
+                    pcb->registros.P4 = p4_val;
+                    pcb->registros.P5 = p5_val;
+                    pcb->registros.AX = ax_val;
+                    pcb->registros.BX = bx_val;
+                    pcb->registros.CX = cx_val;
+                    pcb->registros.DX = dx_val;
+                    pcb->registros.E1 = e1_val;
+                    pcb->registros.E2 = e2_val;
+                    pcb->registros.E3 = e3_val;
+                    
+                    pcb->estado = ESTADO_BLOCKED;
+                    
+                    pthread_mutex_lock(&ctx->m_blocked);
+                    list_add(ctx->cola_blocked, pcb);
+                    pthread_mutex_unlock(&ctx->m_blocked);
+                    
+                    // Enviar resolver a Placa
+                    t_buffer* b_placa = buffer_create();
+                    buffer_add_int(b_placa, pid);
+                    buffer_add_int(b_placa, pagina_fault);
+                    enviar_paquete(ctx->socket_placa, RESOLVER_PAGE_FAULT, b_placa);
+                    buffer_destroy(b_placa);
+                }
+                
                 pthread_mutex_lock(&ctx->m_cores);
                 ctx->core_libre[core_id] = true;
                 pthread_mutex_unlock(&ctx->m_cores);

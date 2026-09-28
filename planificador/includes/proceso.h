@@ -29,6 +29,7 @@ typedef struct {
   int estado_proceso_actual;
   int estado_proceso_anterior;
   int prioridad_proceso;
+  double estimacion_proxima_rafaga;
 }t_inf_planificacion;
 
 typedef struct {

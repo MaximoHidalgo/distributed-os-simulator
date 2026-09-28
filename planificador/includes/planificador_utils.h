@@ -25,17 +25,21 @@ typedef struct {
     // Configuración del Planificador
     char* algoritmo_planificacion;
     int quantum;
+    double hrrn_alfa;
+    double estimacion_inicial;
 
     // Colas de Estados
     t_list* cola_new;
     t_list* cola_ready;
     t_list* cola_exec;
+    t_list* cola_blocked;
     t_list* cola_exit;
 
     // Mutex de Sincronización
     pthread_mutex_t m_new;
     pthread_mutex_t m_ready;
     pthread_mutex_t m_exec;
+    pthread_mutex_t m_blocked;
     pthread_mutex_t m_exit;
 
     pthread_cond_t cond_hilos_ready; // Variable de condición para despertar al planificador
@@ -65,5 +69,6 @@ void iniciar_planificacion(t_contexto_planificador* ctx, char* path_codigo);
 void iniciar_hilos_planificadores(t_contexto_planificador* ctx);
 t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid);
 void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, int pid);
+void encolar_en_ready(t_contexto_planificador* ctx, t_pcb* pcb);
 
 #endif
