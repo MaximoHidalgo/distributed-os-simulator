@@ -16,6 +16,8 @@ typedef struct {
     bool uso;           // bit de Uso (U) para algoritmo Clock
     bool lockeado;      // True si la página está participando en una instrucción I/O
     long tiempo_carga;  // Timestamp para LRU
+    int pid;            // ID del Proceso dueño
+    int nro_pagina;     // Numero de pagina del proceso
 } t_pagina;
 
 // Tabla de páginas de un Job
@@ -25,5 +27,8 @@ typedef struct {
 
 void inicializar_paginacion(t_contexto_placa* ctx);
 void limpiar_paginacion(t_contexto_placa* ctx);
+
+int obtener_marco_de_pagina(t_contexto_placa* ctx, int pid, int nro_pagina);
+void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina);
 
 #endif

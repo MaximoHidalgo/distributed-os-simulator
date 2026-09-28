@@ -203,10 +203,12 @@ static void* atender_cliente(void* arg) {
                     int nro_pagina = buffer_read_int(reader);
                     
                     log_info(ctx->logger, "CORE %d pide marco para PID %d Pagina %d", core_id, jid, nro_pagina);
+                    usleep(ctx->retardo_memoria * 1000); // Retardo de acceso a tabla de paginas
+                    
+                    int marco = obtener_marco_de_pagina(ctx, jid, nro_pagina);
                     t_buffer* resp_buf = buffer_create();
                     
-                    // [MOCK] Devolver el mismo numero de pagina como marco, a menos que forcemos PAGE FAULT
-                    buffer_add_int(resp_buf, nro_pagina); 
+                    buffer_add_int(resp_buf, marco); 
                     enviar_paquete(socket_cliente, PEDIR_MARCO, resp_buf);
                     
                     buffer_reader_destroy(reader);
@@ -222,13 +224,83 @@ static void* atender_cliente(void* arg) {
                     
                     log_info(ctx->logger, "PAGE FAULT peticion del Planificador para PID %d Pagina %d", pid, page);
                     
-                    // Simular carga a RAM (delay)
-                    usleep(1000 * 500);
+                    // Resolucion Real (Traer de Swap/Offload, Algoritmo LRU/Clock-M)
+                    resolver_page_fault(ctx, pid, page);
+                    
                     log_info(ctx->logger, "PAGE FAULT resuelto para PID %d", pid);
                     
                     t_buffer* resp_buf = buffer_create();
                     buffer_add_int(resp_buf, pid);
                     enviar_paquete(socket_cliente, RESOLVER_PAGE_FAULT, resp_buf);
+                    
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
+            case LEER_MEMORIA:
+                if (modulo_id == CORE) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int jid = buffer_read_int(reader);
+                    int cant_dfs = buffer_read_int(reader);
+                    
+                    log_info(ctx->logger, "CORE %d solicita LEER_MEMORIA (PID %d, %d accesos físicos)", core_id, jid, cant_dfs);
+                    usleep(ctx->retardo_memoria * 1000);
+                    
+                    void* stream = malloc(1024); // max for simple instructions
+                    int total_leido = 0;
+                    
+                    for(int i = 0; i < cant_dfs; i++) {
+                        int df = buffer_read_int(reader);
+                        int tam = buffer_read_int(reader);
+                        
+                        int marco = df / ctx->tam_pagina;
+                        t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[marco];
+                        if (pag != NULL) pag->uso = true;
+                        
+                        memcpy(stream + total_leido, ctx->memoria_principal + df, tam);
+                        total_leido += tam;
+                    }
+                    
+                    t_buffer* resp_buf = buffer_create();
+                    buffer_add_int(resp_buf, total_leido);
+                    buffer_add_stream(resp_buf, stream, total_leido);
+                    enviar_paquete(socket_cliente, LEER_MEMORIA, resp_buf);
+                    
+                    free(stream);
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
+            case ESCRIBIR_MEMORIA:
+                if (modulo_id == CORE) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int jid = buffer_read_int(reader);
+                    int cant_dfs = buffer_read_int(reader);
+                    
+                    log_info(ctx->logger, "CORE %d solicita ESCRIBIR_MEMORIA (PID %d, %d accesos físicos)", core_id, jid, cant_dfs);
+                    usleep(ctx->retardo_memoria * 1000);
+                    
+                    for(int i = 0; i < cant_dfs; i++) {
+                        int df = buffer_read_int(reader);
+                        int tam = buffer_read_int(reader);
+                        void* datos = buffer_read_stream(reader, tam);
+                        
+                        int marco = df / ctx->tam_pagina;
+                        t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[marco];
+                        if (pag != NULL) {
+                            pag->uso = true;
+                            pag->modificado = true;
+                        }
+                        
+                        memcpy(ctx->memoria_principal + df, datos, tam);
+                        free(datos);
+                    }
+                    
+                    t_buffer* resp_buf = buffer_create();
+                    buffer_add_int(resp_buf, 1); // ok
+                    enviar_paquete(socket_cliente, ESCRIBIR_MEMORIA, resp_buf);
                     
                     buffer_reader_destroy(reader);
                     buffer_destroy(buffer);

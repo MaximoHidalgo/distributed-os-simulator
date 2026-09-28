@@ -44,6 +44,10 @@ void buffer_add_string(t_buffer* buffer, char* value) {
     buffer_add(buffer, value, length);
 }
 
+void buffer_add_stream(t_buffer* buffer, void* stream, int size) {
+    buffer_add(buffer, stream, size);
+}
+
 void buffer_add_contexto(t_buffer* buffer, t_contexto_ejecucion* ctx) {
     buffer_add_uint32(buffer, ctx->PC);
     buffer_add_uint32(buffer, ctx->P0);
@@ -98,6 +102,12 @@ char* buffer_read_string(t_buffer_reader* reader) {
     char* str = malloc(length);
     memcpy(str, buffer_read(reader, length), length);
     return str;
+}
+
+void* buffer_read_stream(t_buffer_reader* reader, int size) {
+    void* stream = malloc(size);
+    memcpy(stream, buffer_read(reader, size), size);
+    return stream;
 }
 
 t_contexto_ejecucion buffer_read_contexto(t_buffer_reader* reader) {

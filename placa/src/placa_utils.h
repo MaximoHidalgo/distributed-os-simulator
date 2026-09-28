@@ -41,6 +41,10 @@ typedef struct {
 
     t_dictionary* tablas_paginas;
     t_dictionary* instrucciones_por_pid;
+    
+    // Inverted page table for replacement algorithms
+    void** paginas_en_ram; 
+    int puntero_clock;
 } t_contexto_placa;
 
 void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path);

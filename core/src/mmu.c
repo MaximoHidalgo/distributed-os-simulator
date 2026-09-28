@@ -65,26 +65,68 @@ t_list* traducir_rango_logico(t_contexto_core* ctx, uint32_t jid, uint32_t dir_l
 }
 
 int mmu_leer_memoria(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* dest) {
-    uint32_t tam_pagina = 1024; // TODO: Deberia venir del handshake con Placa
+    uint32_t tam_pagina = 64; // Según conf
     t_list* fisicas = traducir_rango_logico(ctx, jid, dir_logica, size, tam_pagina);
     if (fisicas == NULL) return -1; // Page Fault
     
-    // Acá iría la lógica de red para enviar OP_CODE LEER_MEMORIA a la Placa
-    // enviando (JID, fisicas) y esperando la respuesta.
-    // [MOCK PROVISORIO]: Solo rellenamos dest con ceros para simular lectura limpia
-    memset(dest, 0, size);
+    t_buffer* buf = buffer_create();
+    buffer_add_int(buf, jid);
+    buffer_add_int(buf, list_size(fisicas));
+    for(int i=0; i<list_size(fisicas); i++) {
+        t_traduccion_fisica* t = list_get(fisicas, i);
+        buffer_add_int(buf, t->dir_fisica);
+        buffer_add_int(buf, t->tam_a_leer);
+    }
+    
+    enviar_paquete(ctx->socket_placa, LEER_MEMORIA, buf);
+    buffer_destroy(buf);
+    
+    // Esperar respuesta
+    int op = recibir_operacion(ctx->socket_placa);
+    if (op == LEER_MEMORIA) {
+        t_buffer* resp = recibir_buffer(ctx->socket_placa);
+        t_buffer_reader* r = buffer_reader_create(resp);
+        int total_leido = buffer_read_int(r);
+        void* datos = buffer_read_stream(r, total_leido);
+        memcpy(dest, datos, total_leido);
+        free(datos);
+        buffer_reader_destroy(r);
+        buffer_destroy(resp);
+    }
     
     list_destroy_and_destroy_elements(fisicas, free);
     return 0;
 }
 
 int mmu_escribir_memoria(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* src) {
-    uint32_t tam_pagina = 1024; // TODO: Deberia venir del handshake con Placa
+    uint32_t tam_pagina = 64; // Según conf
     t_list* fisicas = traducir_rango_logico(ctx, jid, dir_logica, size, tam_pagina);
     if (fisicas == NULL) return -1; // Page Fault
     
-    // [MOCK PROVISORIO]: Lógica de red para enviar OP_CODE ESCRIBIR_MEMORIA
-    // enviando (JID, fisicas, src) y esperando confirmacion.
+    t_buffer* buf = buffer_create();
+    buffer_add_int(buf, jid);
+    buffer_add_int(buf, list_size(fisicas));
+    int offset = 0;
+    for(int i=0; i<list_size(fisicas); i++) {
+        t_traduccion_fisica* t = list_get(fisicas, i);
+        buffer_add_int(buf, t->dir_fisica);
+        buffer_add_int(buf, t->tam_a_leer);
+        buffer_add_stream(buf, src + offset, t->tam_a_leer);
+        offset += t->tam_a_leer;
+    }
+    
+    enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf);
+    buffer_destroy(buf);
+    
+    // Esperar respuesta
+    int op = recibir_operacion(ctx->socket_placa);
+    if (op == ESCRIBIR_MEMORIA) {
+        t_buffer* resp = recibir_buffer(ctx->socket_placa);
+        t_buffer_reader* r = buffer_reader_create(resp);
+        buffer_read_int(r); // ok
+        buffer_reader_destroy(r);
+        buffer_destroy(resp);
+    }
     
     list_destroy_and_destroy_elements(fisicas, free);
     return 0;
