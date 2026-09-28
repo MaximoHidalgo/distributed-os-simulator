@@ -4,6 +4,8 @@
 #include <commons/log.h>
 #include <commons/config.h>
 #include <utils/dominio/estructuras_comunes.h>
+#include <utils/protocolo/protocolo.h>
+#include <utils/hello/hello.h>
 
 typedef struct {
     int id_core;
