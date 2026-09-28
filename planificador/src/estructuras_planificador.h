@@ -1,5 +1,5 @@
-#ifndef PLANIFICADOR_UTILS_H_
-#define PLANIFICADOR_UTILS_H_
+#ifndef ESTRUCTURAS_PLANIFICADOR_H_
+#define ESTRUCTURAS_PLANIFICADOR_H_
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,10 +7,13 @@
 #include <semaphore.h>
 #include <utils/sockets/sockets.h>
 #include <utils/hello/hello.h>
+#include <utils/protocolo/protocolo.h>
 #include <string.h>
 #include <commons/log.h>
 #include <commons/config.h>
 #include "proceso.h"
+#include "enum_planificador.h"
+
 typedef struct {
     t_config* config;
     t_log* logger;
@@ -81,21 +84,20 @@ typedef struct {
     int id_proceso;
 } t_pcb_core;
 
-void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config_path);
-void conectar_con_servidores(t_contexto_planificador* ctx);
-void prepararConfiguraciones(t_contexto_planificador* ctx, int argc, char* config_path);
-void iniciar_servidor_planificador(t_contexto_planificador* ctx);
-void iniciar_proceso_0(t_contexto_planificador* ctx, char* path_codigo);
-void comunicar_a_Core_proceso_inicial(t_pcb_core proceso, t_contexto_planificador* ctx);
-void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo);
-void iniciar_comunicacion_con_core(t_contexto_planificador* ctx);
-void iniciar_planificacion(t_contexto_planificador* ctx, char* path_codigo);
+typedef struct {
+    t_contexto_planificador* ctx;
+    int core_id;
+    int pid;
+} t_argumentos_quantum;
 
-// Faltantes de antes
-void iniciar_hilos_planificadores(t_contexto_planificador* ctx);
-void* hilo_largo_plazo(void* arg);
-t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid);
-void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path);
-void encolar_en_ready(t_contexto_planificador* ctx, t_pcb* pcb);
+typedef struct {
+    t_contexto_planificador* ctx;
+    t_pcb* pcb;
+    int operacion;
+    char* param;
+    t_list* fisicas;
+} t_syscall_args;
+
+extern int next_jid;
 
 #endif

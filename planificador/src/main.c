@@ -4,7 +4,7 @@ int main(int argc, char* argv[]) {
     t_contexto_planificador ctx;
     //inicializar_entorno_planificador(&ctx, argv[1]);
     //conectar_con_servidores(&ctx);
-    prepararConfiguraciones(&ctx,argc,argv[1]);
+    planificador_cargar_configuracion(&ctx,argc,argv[1]);
     //iniciar_proceso_0(argv[2]);
     // Iniciar el hilo planificador de corto plazo
     iniciar_hilos_planificadores(&ctx);
