@@ -1,5 +1,7 @@
 #include "placa_utils.h"
 #include "placa_consola.h"
+#include "placa_init.h"
+#include "placa_server.h"
 
 int main(int argc, char* argv[]) {
     if (argc < 2) return EXIT_FAILURE;

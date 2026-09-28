@@ -47,7 +47,5 @@ typedef struct {
     int puntero_clock;
 } t_contexto_placa;
 
-void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path);
-void iniciar_servidor_placa(t_contexto_placa* ctx);
 
 #endif

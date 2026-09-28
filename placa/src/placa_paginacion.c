@@ -3,8 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-void inicializar_paginacion(t_contexto_placa* ctx) {
-    // 1. Reservar Memoria Principal (RAM)
+static void inicializar_memoria_ram(t_contexto_placa* ctx, int* frames_totales) {
     ctx->memoria_principal = malloc(ctx->tam_memoria);
     if (!ctx->memoria_principal) {
         log_error(ctx->logger, "Fallo al reservar Memoria Principal");
@@ -12,28 +11,34 @@ void inicializar_paginacion(t_contexto_placa* ctx) {
     }
     memset(ctx->memoria_principal, 0, ctx->tam_memoria);
 
-    // 2. Inicializar Bitarray de Marcos (RAM)
-    int frames_totales = ctx->tam_memoria / ctx->tam_pagina;
-    int bytes_bitarray_mem = (int)ceil((double)frames_totales / 8.0);
+    *frames_totales = ctx->tam_memoria / ctx->tam_pagina;
+    int bytes_bitarray_mem = (int)ceil((double)(*frames_totales) / 8.0);
     ctx->bitarray_mem_raw = malloc(bytes_bitarray_mem);
-    memset(ctx->bitarray_mem_raw, 0, bytes_bitarray_mem); // 0 = libre
+    memset(ctx->bitarray_mem_raw, 0, bytes_bitarray_mem); 
     ctx->frames_libres = bitarray_create_with_mode(ctx->bitarray_mem_raw, bytes_bitarray_mem, LSB_FIRST);
     
-    // Inicializar tabla invertida (para clock/lru)
-    ctx->paginas_en_ram = malloc(sizeof(void*) * frames_totales);
-    for(int i = 0; i < frames_totales; i++) {
+    ctx->paginas_en_ram = malloc(sizeof(void*) * (*frames_totales));
+    for(int i = 0; i < *frames_totales; i++) {
         ctx->paginas_en_ram[i] = NULL;
     }
     ctx->puntero_clock = 0;
+}
 
-    // 3. Inicializar Bitarray de Offload
-    int bloques_totales = ctx->tam_offload / ctx->tam_pagina;
-    int bytes_bitarray_off = (int)ceil((double)bloques_totales / 8.0);
+static void inicializar_offload_paginacion(t_contexto_placa* ctx, int* bloques_totales) {
+    *bloques_totales = ctx->tam_offload / ctx->tam_pagina;
+    int bytes_bitarray_off = (int)ceil((double)(*bloques_totales) / 8.0);
     ctx->bitarray_off_raw = malloc(bytes_bitarray_off);
-    memset(ctx->bitarray_off_raw, 0, bytes_bitarray_off); // 0 = libre
+    memset(ctx->bitarray_off_raw, 0, bytes_bitarray_off);
     ctx->offload_libres = bitarray_create_with_mode(ctx->bitarray_off_raw, bytes_bitarray_off, LSB_FIRST);
+}
 
-    // 4. Inicializar diccionario de tablas de paginas
+void inicializar_paginacion(t_contexto_placa* ctx) {
+    int frames_totales = 0;
+    int bloques_totales = 0;
+
+    inicializar_memoria_ram(ctx, &frames_totales);
+    inicializar_offload_paginacion(ctx, &bloques_totales);
+
     ctx->tablas_paginas = dictionary_create();
 
     log_info(ctx->logger, "Paginacion inicializada. Marcos RAM: %d | Bloques Offload: %d", frames_totales, bloques_totales);
@@ -90,57 +95,60 @@ int buscar_bloque_offload_libre(t_contexto_placa* ctx) {
     return -1;
 }
 
-t_pagina* elegir_victima_reemplazo(t_contexto_placa* ctx) {
-    int frames_totales = ctx->tam_memoria / ctx->tam_pagina;
-    
-    if (strcasecmp(ctx->algoritmo_reemplazo, "LRU") == 0) {
-        long min_tiempo = -1;
-        t_pagina* victima = NULL;
-        for(int i = 0; i < frames_totales; i++) {
-            t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[i];
-            if (pag != NULL && !pag->lockeado) {
-                if (min_tiempo == -1 || pag->tiempo_carga < min_tiempo) {
-                    min_tiempo = pag->tiempo_carga;
-                    victima = pag;
-                }
+static t_pagina* elegir_victima_lru(t_contexto_placa* ctx, int frames_totales) {
+    long min_tiempo = -1;
+    t_pagina* victima = NULL;
+    for(int i = 0; i < frames_totales; i++) {
+        t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[i];
+        if (pag != NULL && !pag->lockeado) {
+            if (min_tiempo == -1 || pag->tiempo_carga < min_tiempo) {
+                min_tiempo = pag->tiempo_carga;
+                victima = pag;
             }
         }
-        return victima;
-    } else { // CLOCK-M
-        t_pagina* victima = NULL;
+    }
+    return victima;
+}
+
+static t_pagina* elegir_victima_clock_m(t_contexto_placa* ctx, int frames_totales) {
+    t_pagina* victima = NULL;
+    while(victima == NULL) {
+        int puntero_inicial = ctx->puntero_clock;
+        do {
+            t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[ctx->puntero_clock];
+            if (pag != NULL && !pag->lockeado && !pag->uso && !pag->modificado) {
+                victima = pag;
+                break;
+            }
+            ctx->puntero_clock = (ctx->puntero_clock + 1) % frames_totales;
+        } while(ctx->puntero_clock != puntero_inicial);
         
-        while(victima == NULL) {
-            // Pasada 1: 0, 0 sin modificar U
-            int puntero_inicial = ctx->puntero_clock;
-            do {
-                t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[ctx->puntero_clock];
-                if (pag != NULL && !pag->lockeado && !pag->uso && !pag->modificado) {
+        if (victima != NULL) break;
+        
+        puntero_inicial = ctx->puntero_clock;
+        do {
+            t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[ctx->puntero_clock];
+            if (pag != NULL && !pag->lockeado) {
+                if (!pag->uso && pag->modificado) {
                     victima = pag;
                     break;
                 }
-                ctx->puntero_clock = (ctx->puntero_clock + 1) % frames_totales;
-            } while(ctx->puntero_clock != puntero_inicial);
-            
-            if (victima != NULL) break;
-            
-            // Pasada 2: 0, 1 modificando U
-            puntero_inicial = ctx->puntero_clock;
-            do {
-                t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[ctx->puntero_clock];
-                if (pag != NULL && !pag->lockeado) {
-                    if (!pag->uso && pag->modificado) {
-                        victima = pag;
-                        break;
-                    }
-                    pag->uso = false; // Bajar bit de uso
-                }
-                ctx->puntero_clock = (ctx->puntero_clock + 1) % frames_totales;
-            } while(ctx->puntero_clock != puntero_inicial);
-        }
-        
-        // El puntero quedara apuntando a la pagina siguiente luego de desalojar
-        ctx->puntero_clock = (victima->frame + 1) % frames_totales;
-        return victima;
+                pag->uso = false;
+            }
+            ctx->puntero_clock = (ctx->puntero_clock + 1) % frames_totales;
+        } while(ctx->puntero_clock != puntero_inicial);
+    }
+    
+    ctx->puntero_clock = (victima->frame + 1) % frames_totales;
+    return victima;
+}
+
+t_pagina* elegir_victima_reemplazo(t_contexto_placa* ctx) {
+    int frames_totales = ctx->tam_memoria / ctx->tam_pagina;
+    if (strcasecmp(ctx->algoritmo_reemplazo, "LRU") == 0) {
+        return elegir_victima_lru(ctx, frames_totales);
+    } else {
+        return elegir_victima_clock_m(ctx, frames_totales);
     }
 }
 
@@ -164,7 +172,7 @@ int obtener_marco_de_pagina(t_contexto_placa* ctx, int pid, int nro_pagina) {
     return -1;
 }
 
-void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
+static t_pagina* buscar_o_crear_pagina(t_contexto_placa* ctx, int pid, int nro_pagina) {
     char key_pid[10];
     sprintf(key_pid, "%d", pid);
     t_tabla_pagina* tp = dictionary_get(ctx->tablas_paginas, key_pid);
@@ -197,39 +205,44 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
         pag->lockeado = false;
         list_add(tp->paginas, pag);
     }
+    return pag;
+}
+
+static void reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pagina, int* frame_libre) {
+    t_pagina* victima = elegir_victima_reemplazo(ctx);
+    log_info(ctx->logger, "REEMPLAZO - PID %d Pagina %d a Offload, Victima PID %d Pagina %d (Frame %d)", pid, nro_pagina, victima->pid, victima->nro_pagina, victima->frame);
+    
+    usleep(ctx->retardo_offload * 1000); 
+    void* ram_src = ctx->memoria_principal + (victima->frame * ctx->tam_pagina);
+    escribir_bloque_offload(ctx, victima->bloque_offload, ram_src);
+    
+    victima->presente = false;
+    victima->uso = false;
+    victima->modificado = false;
+    
+    *frame_libre = victima->frame;
+}
+
+void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
+    t_pagina* pag = buscar_o_crear_pagina(ctx, pid, nro_pagina);
     
     int frame_libre = buscar_marco_libre(ctx);
     if (frame_libre == -1) {
-        t_pagina* victima = elegir_victima_reemplazo(ctx);
-        log_info(ctx->logger, "REEMPLAZO - PID %d Pagina %d a Offload, Victima PID %d Pagina %d (Frame %d)", pid, nro_pagina, victima->pid, victima->nro_pagina, victima->frame);
-        
-        // Escribir victima a offload
-        usleep(ctx->retardo_offload * 1000); // Retardo Offload
-        void* ram_src = ctx->memoria_principal + (victima->frame * ctx->tam_pagina);
-        escribir_bloque_offload(ctx, victima->bloque_offload, ram_src);
-        
-        victima->presente = false;
-        victima->uso = false;
-        victima->modificado = false;
-        
-        frame_libre = victima->frame;
+        reemplazar_pagina_en_ram(ctx, pid, nro_pagina, &frame_libre);
     } else {
         log_info(ctx->logger, "RAM NO LLENA - Asignando marco libre %d a PID %d Pag %d", frame_libre, pid, nro_pagina);
     }
     
-    // Leer pagina a RAM
-    usleep(ctx->retardo_offload * 1000); // Retardo Offload lectura
+    usleep(ctx->retardo_offload * 1000); 
     void* ram_dest = ctx->memoria_principal + (frame_libre * ctx->tam_pagina);
     leer_bloque_offload(ctx, pag->bloque_offload, ram_dest);
     
-    // Actualizar pag
     pag->frame = frame_libre;
     pag->presente = true;
     pag->uso = true;
     pag->modificado = false;
     pag->tiempo_carga = obtener_tiempo_actual();
     
-    // Poner en tabla invertida
     ctx->paginas_en_ram[frame_libre] = pag;
 }
 
@@ -244,28 +257,15 @@ void crear_job_en_memoria(t_contexto_placa* ctx, int pid) {
     log_info(ctx->logger, "## JID: %d - Job Creado", pid);
 }
 
-int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio) {
-    char key_pid[10];
-    sprintf(key_pid, "%d", pid);
-    t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
-    if (!tabla) return -1;
-    
-    int paginas_necesarias = (int)ceil((double)tamanio / ctx->tam_pagina);
-    
-    // Check offload space
+static int contar_bloques_libres_offload(t_contexto_placa* ctx, int max_bit) {
     int bloques_libres = 0;
-    int max_bit = bitarray_get_max_bit(ctx->offload_libres);
     for (int i=0; i < max_bit; i++) {
         if (!bitarray_test_bit(ctx->offload_libres, i)) bloques_libres++;
     }
-    
-    if (bloques_libres < paginas_necesarias) {
-        return -1;
-    }
-    
-    int start_page = list_size(tabla->paginas);
-    int dir_logica = start_page * ctx->tam_pagina;
-    
+    return bloques_libres;
+}
+
+static void asignar_paginas_en_offload(t_contexto_placa* ctx, t_tabla_pagina* tabla, int pid, int start_page, int paginas_necesarias, int max_bit) {
     for (int i = 0; i < paginas_necesarias; i++) {
         t_pagina* pag = malloc(sizeof(t_pagina));
         pag->frame = -1;
@@ -277,7 +277,6 @@ int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio) {
         pag->pid = pid;
         pag->nro_pagina = start_page + i;
         
-        // Asignar bloque en offload
         for (int j=0; j < max_bit; j++) {
             if (!bitarray_test_bit(ctx->offload_libres, j)) {
                 bitarray_set_bit(ctx->offload_libres, j);
@@ -288,6 +287,26 @@ int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio) {
         
         list_add(tabla->paginas, pag);
     }
+}
+
+int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio) {
+    char key_pid[10];
+    sprintf(key_pid, "%d", pid);
+    t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
+    if (!tabla) return -1;
+    
+    int paginas_necesarias = (int)ceil((double)tamanio / ctx->tam_pagina);
+    int max_bit = bitarray_get_max_bit(ctx->offload_libres);
+    int bloques_libres = contar_bloques_libres_offload(ctx, max_bit);
+    
+    if (bloques_libres < paginas_necesarias) {
+        return -1;
+    }
+    
+    int start_page = list_size(tabla->paginas);
+    int dir_logica = start_page * ctx->tam_pagina;
+    
+    asignar_paginas_en_offload(ctx, tabla, pid, start_page, paginas_necesarias, max_bit);
     
     char key_dir[20];
     sprintf(key_dir, "%d", dir_logica);
@@ -297,6 +316,25 @@ int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio) {
     
     log_info(ctx->logger, "## JID: %d - Asignación - Dirección Lógica: %d - Tamaño: %d", pid, dir_logica, tamanio);
     return dir_logica;
+}
+
+static void liberar_paginas_asignadas(t_contexto_placa* ctx, t_tabla_pagina* tabla, int start_page, int paginas_liberar) {
+    for (int i = 0; i < paginas_liberar; i++) {
+        int idx = start_page + i;
+        if (idx < list_size(tabla->paginas)) {
+            t_pagina* pag = list_get(tabla->paginas, idx);
+            if (pag->presente && pag->frame != -1) {
+                bitarray_clean_bit(ctx->frames_libres, pag->frame);
+                ctx->paginas_en_ram[pag->frame] = NULL;
+                pag->presente = false;
+                pag->frame = -1;
+            }
+            if (pag->bloque_offload != -1) {
+                bitarray_clean_bit(ctx->offload_libres, pag->bloque_offload);
+                pag->bloque_offload = -1;
+            }
+        }
+    }
 }
 
 void liberar_espacio(t_contexto_placa* ctx, int pid, int dir_logica) {
@@ -316,22 +354,8 @@ void liberar_espacio(t_contexto_placa* ctx, int pid, int dir_logica) {
     int start_page = dir_logica / ctx->tam_pagina;
     int paginas_liberar = (int)ceil((double)tamanio / ctx->tam_pagina);
     
-    for (int i = 0; i < paginas_liberar; i++) {
-        int idx = start_page + i;
-        if (idx < list_size(tabla->paginas)) {
-            t_pagina* pag = list_get(tabla->paginas, idx);
-            if (pag->presente && pag->frame != -1) {
-                bitarray_clean_bit(ctx->frames_libres, pag->frame);
-                ctx->paginas_en_ram[pag->frame] = NULL;
-                pag->presente = false;
-                pag->frame = -1;
-            }
-            if (pag->bloque_offload != -1) {
-                bitarray_clean_bit(ctx->offload_libres, pag->bloque_offload);
-                pag->bloque_offload = -1;
-            }
-        }
-    }
+    liberar_paginas_asignadas(ctx, tabla, start_page, paginas_liberar);
+    
     log_info(ctx->logger, "## JID: %d - Liberación - Dirección Lógica: %d - Tamaño: %d", pid, dir_logica, tamanio);
 }
 
