@@ -10,6 +10,7 @@
 #include <commons/config.h>
 #include <commons/collections/dictionary.h>
 #include <commons/bitarray.h>
+#include <commons/string.h>
 
 typedef struct {
     t_config* config;
@@ -39,6 +40,7 @@ typedef struct {
     t_bitarray* offload_libres;
 
     t_dictionary* tablas_paginas;
+    t_dictionary* instrucciones_por_pid;
 } t_contexto_placa;
 
 void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path);

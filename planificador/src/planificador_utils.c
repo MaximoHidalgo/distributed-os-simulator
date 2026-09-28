@@ -403,10 +403,11 @@ void iniciar_proceso_0(t_contexto_planificador* ctx, char* path_codigo){
   iniciar_planificacion(ctx, path_codigo);
   
 }
-void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, char*path_codigo){
+void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo) {
   t_buffer* buffer = buffer_create();
-  buffer_add_string(buffer,path_codigo);
-  enviar_paquete(ctx->socket_placa,PATH_CODIGO,buffer);
+  buffer_add_int(buffer, pid);
+  buffer_add_string(buffer, path_codigo);
+  enviar_paquete(ctx->socket_placa, PATH_CODIGO, buffer);
 }
 
 void iniciar_comunicacion_con_core(t_contexto_planificador* ctx){
@@ -503,7 +504,7 @@ int obtener_codigo_de_algoritmo(char* tipo_algoritmo){
 }
 
 void iniciar_planificacion(t_contexto_planificador* ctx, char*path_codigo){
-  iniciar_comunicacion_con_placa(ctx,path_codigo);
+  iniciar_comunicacion_con_placa(ctx, 0, path_codigo);
   iniciar_comunicacion_con_core(ctx);
 }
 

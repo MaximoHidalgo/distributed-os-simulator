@@ -59,6 +59,7 @@ static void validar_y_cargar_configuracion(t_contexto_placa* ctx, char* config_p
 void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path) {
     for (int i = 0; i < 10; i++) ctx->socket_cores[i] = -1;
     validar_y_cargar_configuracion(ctx, config_path);
+    ctx->instrucciones_por_pid = dictionary_create();
     inicializar_archivo_offload(ctx);
     inicializar_paginacion(ctx);
 }
@@ -135,6 +136,64 @@ static void* atender_cliente(void* arg) {
             case MENSAJE:
                 if (modulo_id == PLANIFICADOR) procesar_mensaje_planificador(ctx, socket_cliente);
                 else if (modulo_id == CORE) procesar_mensaje_core(ctx, socket_cliente, core_id);
+                break;
+            case PATH_CODIGO:
+                if (modulo_id == PLANIFICADOR) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int pid = buffer_read_int(reader);
+                    char* path = buffer_read_string(reader);
+                    
+                    // Parsear archivo de pseudocodigo
+                    FILE* f = fopen(path, "r");
+                    if (f != NULL) {
+                        t_list* instrucciones = list_create();
+                        char linea[256];
+                        while(fgets(linea, sizeof(linea), f) != NULL) {
+                            if(linea[strlen(linea)-1] == '\n') linea[strlen(linea)-1] = '\0';
+                            list_add(instrucciones, string_duplicate(linea));
+                        }
+                        fclose(f);
+                        char key_pid[10];
+                        sprintf(key_pid, "%d", pid);
+                        dictionary_put(ctx->instrucciones_por_pid, key_pid, instrucciones);
+                        log_info(ctx->logger, "Instrucciones cargadas para PID %d desde %s", pid, path);
+                    } else {
+                        log_error(ctx->logger, "No se pudo abrir el archivo %s para PID %d", path, pid);
+                    }
+                    
+                    free(path);
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
+            case LEER_INSTRUCCION:
+                if (modulo_id == CORE) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int jid = buffer_read_int(reader);
+                    int pc = buffer_read_int(reader);
+                    
+                    char key_pid[10];
+                    sprintf(key_pid, "%d", jid);
+                    t_list* instrucciones = dictionary_get(ctx->instrucciones_por_pid, key_pid);
+                    
+                    char* instr_text = "EXIT";
+                    if (instrucciones != NULL && pc >= 0 && pc < list_size(instrucciones)) {
+                        instr_text = list_get(instrucciones, pc);
+                        log_info(ctx->logger, "CORE %d pidio instruccion PID: %d, PC: %d -> '%s'", core_id, jid, pc, instr_text);
+                    } else {
+                        log_warning(ctx->logger, "Instruccion no encontrada o PC fuera de limite para PID %d PC %d", jid, pc);
+                    }
+                    
+                    // Enviar instruccion
+                    t_buffer* resp_buf = buffer_create();
+                    buffer_add_string(resp_buf, instr_text);
+                    enviar_paquete(socket_cliente, LEER_INSTRUCCION, resp_buf);
+                    
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
                 break;
             default:
                 log_warning(ctx->logger, "Operacion desconocida recibida");

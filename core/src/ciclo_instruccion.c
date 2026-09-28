@@ -81,19 +81,23 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
 char* fetch(t_job_actual* job, t_contexto_core* ctx) {
     log_info(ctx->logger, "## JID: %d - FETCH - Program Counter: %d", job->jid, job->ctx_ejecucion->PC);
     
-    // Acá iría la petición a Placa. Para el Checkpoint 2, Placa tiene que darnos la instrucción por texto.
-    // Como Placa espera un Mensaje o Operacion, armamos el pedido:
+    t_buffer* buffer = buffer_create();
+    buffer_add_int(buffer, job->jid);
+    buffer_add_int(buffer, job->ctx_ejecucion->PC);
+    enviar_paquete(ctx->socket_placa, LEER_INSTRUCCION, buffer);
     
-    // t_buffer* buffer = buffer_create();
-    // buffer_add_uint32(buffer, job->jid);
-    // buffer_add_uint32(buffer, job->ctx_ejecucion->PC);
-    // enviar_paquete(ctx->socket_placa, MENSAJE, buffer);  // <- Adaptar OP_CODE según cómo lo espere Placa
-    
-    // int op_code = recibir_operacion(ctx->socket_placa);
-    // return extraer_instruccion_del_paquete(ctx->socket_placa); // <- Retorna el char*
-    
-    // [TODO MOCK PROVISORIO HASTA ENCHUFAR LA PLACA]
-    return string_duplicate("NOOP 1"); 
+    int op_code = recibir_operacion(ctx->socket_placa);
+    if (op_code == LEER_INSTRUCCION) {
+        t_buffer* buffer_resp = recibir_buffer(ctx->socket_placa);
+        t_buffer_reader* reader = buffer_reader_create(buffer_resp);
+        char* instruccion = buffer_read_string(reader);
+        buffer_reader_destroy(reader);
+        buffer_destroy(buffer_resp);
+        return instruccion;
+    } else {
+        log_error(ctx->logger, "Error leyendo instruccion de la placa (JID %d, PC %d)", job->jid, job->ctx_ejecucion->PC);
+        return NULL;
+    }
 }
 
 t_instruccion* decode(char* instruccion_texto) {

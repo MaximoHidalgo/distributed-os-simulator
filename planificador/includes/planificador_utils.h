@@ -57,7 +57,7 @@ void prepararConfiguraciones(t_contexto_planificador* ctx, int argc, char* confi
 void iniciar_servidor_planificador(t_contexto_planificador* ctx);
 void iniciar_proceso_0(t_contexto_planificador* ctx, char* path_codigo);
 void comunicar_a_Core_proceso_inicial(t_pcb_core proceso, t_contexto_planificador* ctx);
-void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, char* path_codigo);
+void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo);
 void iniciar_comunicacion_con_core(t_contexto_planificador* ctx);
 void iniciar_planificacion(t_contexto_planificador* ctx, char* path_codigo);
 
