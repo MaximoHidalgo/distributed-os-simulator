@@ -16,6 +16,9 @@
 #define DESALOJO_SYSCALL_LOAD_BATCH 5
 #define DESALOJO_SYSCALL_LABEL 6
 #define DESALOJO_SYSCALL_REPORT 7
+#define DESALOJO_SYSCALL_SAVE_CHECKPOINT 8
+#define DESALOJO_SYSCALL_LOAD_CHECKPOINT 9
+#define DESALOJO_SYSCALL_DELETE_CHECKPOINT 10
 
 void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx);
 char* fetch(t_job_actual* job, t_contexto_core* ctx);

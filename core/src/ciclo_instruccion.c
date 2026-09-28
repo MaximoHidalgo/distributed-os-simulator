@@ -81,13 +81,16 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
         else if (desalojar == DESALOJO_SYSCALL_LOAD_BATCH) operacion_a_enviar = SYSCALL_LOAD_BATCH;
         else if (desalojar == DESALOJO_SYSCALL_LABEL) operacion_a_enviar = SYSCALL_LABEL;
         else if (desalojar == DESALOJO_SYSCALL_REPORT) operacion_a_enviar = SYSCALL_REPORT;
+        else if (desalojar == DESALOJO_SYSCALL_SAVE_CHECKPOINT) operacion_a_enviar = SYSCALL_SAVE_CHECKPOINT;
+        else if (desalojar == DESALOJO_SYSCALL_LOAD_CHECKPOINT) operacion_a_enviar = SYSCALL_LOAD_CHECKPOINT;
+        else if (desalojar == DESALOJO_SYSCALL_DELETE_CHECKPOINT) operacion_a_enviar = SYSCALL_DELETE_CHECKPOINT;
         
         t_buffer* buffer = buffer_create();
         buffer_add_int(buffer, job->jid);
         buffer_add_contexto(buffer, job->ctx_ejecucion);
         if (desalojar == DESALOJO_PAGE_FAULT) {
             buffer_add_int(buffer, ctx->pagina_fault);
-        } else if (desalojar == DESALOJO_SYSCALL_LOAD_BATCH || desalojar == DESALOJO_SYSCALL_LABEL || desalojar == DESALOJO_SYSCALL_REPORT) {
+        } else if (desalojar == DESALOJO_SYSCALL_LOAD_BATCH || desalojar == DESALOJO_SYSCALL_LABEL || desalojar == DESALOJO_SYSCALL_REPORT || desalojar == DESALOJO_SYSCALL_SAVE_CHECKPOINT || desalojar == DESALOJO_SYSCALL_LOAD_CHECKPOINT) {
             buffer_add_string(buffer, job->syscall_param);
             int cant_fisicas = list_size(job->syscall_fisicas);
             buffer_add_int(buffer, cant_fisicas);
@@ -97,6 +100,9 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
                 buffer_add_int(buffer, f->tam_a_leer);
             }
             list_destroy_and_destroy_elements(job->syscall_fisicas, free);
+        } else if (desalojar == DESALOJO_SYSCALL_DELETE_CHECKPOINT) {
+            buffer_add_string(buffer, job->syscall_param);
+            buffer_add_int(buffer, 0); // cant_fisicas = 0
         }
         enviar_paquete(ctx->socket_planificador, operacion_a_enviar, buffer);
         buffer_destroy(buffer);
