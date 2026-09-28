@@ -26,11 +26,31 @@ static void validar_y_cargar_configuracion(t_contexto_planificador* ctx, char* c
         exit(EXIT_FAILURE);
     }
     
-    char* level_log = NULL; //cambio "INFO" por NULL;
+    char* level_log = "INFO";
     if (config_has_property(ctx->config, "LOG_LEVEL")) {
         level_log = config_get_string_value(ctx->config, "LOG_LEVEL");
     }
     ctx->logger = log_create("PLANIFICADOR.log", "PLANIFICADOR", 1, log_level_from_string(level_log));
+
+    if (!config_has_property(ctx->config, "ALGORITMO_PLANIFICACION") ||
+        !config_has_property(ctx->config, "RR_QUANTUM") ||
+        !config_has_property(ctx->config, "HRRN_ALFA") ||
+        !config_has_property(ctx->config, "ESTIMACION_INICIAL") ||
+        !config_has_property(ctx->config, "GRADO_MULTIPROGRAMACION") ||
+        !config_has_property(ctx->config, "IP_PLACA") ||
+        !config_has_property(ctx->config, "PUERTO_PLACA") ||
+        !config_has_property(ctx->config, "IP_STORAGE") ||
+        !config_has_property(ctx->config, "PUERTO_STORAGE") ||
+        !config_has_property(ctx->config, "PATH_DATOS") ||
+        !config_has_property(ctx->config, "RETARDO_LOADER") ||
+        !config_has_property(ctx->config, "PATH_REPORTES") ||
+        !config_has_property(ctx->config, "PUERTO_ESCUCHA")) {
+        
+        log_error(ctx->logger, "Error: Faltan claves criticas en el archivo de configuracion del Planificador.");
+        log_destroy(ctx->logger);
+        config_destroy(ctx->config);
+        exit(EXIT_FAILURE);
+    }
 
     ctx->algoritmo_planificacion = config_get_string_value(ctx->config, "ALGORITMO_PLANIFICACION");
     ctx->quantum = config_get_int_value(ctx->config, "RR_QUANTUM");
