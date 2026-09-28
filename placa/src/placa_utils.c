@@ -249,7 +249,7 @@ static void* atender_cliente(void* arg) {
                 }
                 break;
             case LEER_MEMORIA:
-                if (modulo_id == CORE) {
+                if (modulo_id == CORE || modulo_id == PLANIFICADOR) {
                     t_buffer* buffer = recibir_buffer(socket_cliente);
                     t_buffer_reader* reader = buffer_reader_create(buffer);
                     int jid = buffer_read_int(reader);
@@ -284,7 +284,7 @@ static void* atender_cliente(void* arg) {
                 }
                 break;
             case ESCRIBIR_MEMORIA:
-                if (modulo_id == CORE) {
+                if (modulo_id == CORE || modulo_id == PLANIFICADOR) {
                     t_buffer* buffer = recibir_buffer(socket_cliente);
                     t_buffer_reader* reader = buffer_reader_create(buffer);
                     int jid = buffer_read_int(reader);

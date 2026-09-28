@@ -1,6 +1,7 @@
 #include "ciclo_instruccion.h"
 #include <sys/socket.h>
 #include <errno.h>
+#include "mmu.h"
 
 // -------------------------------------------------------------
 // PRIVATE FUNCTIONS
@@ -91,8 +92,9 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
             int cant_fisicas = list_size(job->syscall_fisicas);
             buffer_add_int(buffer, cant_fisicas);
             for (int i=0; i<cant_fisicas; i++) {
-                int* f = list_get(job->syscall_fisicas, i);
-                buffer_add_int(buffer, *f);
+                t_traduccion_fisica* f = list_get(job->syscall_fisicas, i);
+                buffer_add_int(buffer, f->dir_fisica);
+                buffer_add_int(buffer, f->tam_a_leer);
             }
             list_destroy_and_destroy_elements(job->syscall_fisicas, free);
         }

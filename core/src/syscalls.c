@@ -93,9 +93,17 @@ int syscall_load_batch(t_instruccion* instr, t_job_actual* job, t_contexto_core*
 }
 
 int syscall_label(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
-    // LABEL (NombreEtiqueta)
-    strncpy(job->syscall_param, instr->parametro1, 255);
-    job->syscall_fisicas = list_create(); // Empty
+    // LABEL (RegistroBase, RegistroTamaño)
+    uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro1);
+    uint32_t size = leer_registro(job->ctx_ejecucion, instr->parametro2);
+    uint32_t tam_pagina = ctx->tam_pagina;
+    
+    t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
+    if (fisicas == NULL) return DESALOJO_PAGE_FAULT; // Page fault
+    
+    job->syscall_fisicas = fisicas;
+    job->syscall_param[0] = '\0'; // Not needed
+
     return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LABEL", DESALOJO_SYSCALL_LABEL);
 }
 

@@ -63,6 +63,16 @@ void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config
    sem_init(&ctx->sem_cores_libres, 0, 0);
    sem_init(&ctx->sem_multiprogramacion, 0, ctx->grado_multiprogramacion);
    sem_init(&ctx->sem_new_jobs, 0, 0);
+
+   ctx->cola_loader = list_create();
+   ctx->cola_labeler = list_create();
+   ctx->cola_logger = list_create();
+   pthread_mutex_init(&ctx->m_loader, NULL);
+   pthread_mutex_init(&ctx->m_labeler, NULL);
+   pthread_mutex_init(&ctx->m_logger, NULL);
+   sem_init(&ctx->sem_loader, 0, 0);
+   sem_init(&ctx->sem_labeler, 0, 0);
+   sem_init(&ctx->sem_logger, 0, 0);
 }
 
 void conectar_con_servidores(t_contexto_planificador* ctx) {
@@ -273,42 +283,239 @@ typedef struct {
     t_list* fisicas;
 } t_syscall_args;
 
-static void* hilo_manejo_syscall(void* arg) {
-    t_syscall_args* args = (t_syscall_args*)arg;
-    t_contexto_planificador* ctx = args->ctx;
-    t_pcb* pcb = args->pcb;
+static void* hilo_servicio_loader(void* arg) {
+    t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
+    char* path_datos = config_get_string_value(ctx->config, "PATH_DATOS");
+    int retardo_loader = config_get_int_value(ctx->config, "RETARDO_LOADER");
 
-    if (args->operacion == SYSCALL_LOAD_BATCH) {
-        log_info(ctx->logger, "## JID: %d - Ejecutando LOAD_BATCH (%s)", pcb->pid, args->param);
-        // En una implementación real, se leería el archivo args->param y se enviarían peticiones ESCRIBIR_MEMORIA a la Placa
-        // Aquí simulamos un retardo bloqueante básico
-        usleep(500000); 
-    } else if (args->operacion == SYSCALL_LABEL) {
-        log_info(ctx->logger, "## JID: %d - Ejecutando LABEL", pcb->pid);
-        printf("\n[Syscall LABEL] JID %d solicita input de consola para la etiqueta '%s': ", pcb->pid, args->param);
-        char input[256];
-        if (fgets(input, sizeof(input), stdin)) {
-            input[strcspn(input, "\n")] = 0; // Remove newline
+    while (1) {
+        sem_wait(&ctx->sem_loader);
+        
+        pthread_mutex_lock(&ctx->m_loader);
+        t_syscall_args* args = list_remove(ctx->cola_loader, 0);
+        pthread_mutex_unlock(&ctx->m_loader);
+        
+        if (args) {
+            log_info(ctx->logger, "## JID: %d - Ejecutando LOAD_BATCH (%s)", args->pcb->pid, args->param);
+            
+            char full_path[512];
+            snprintf(full_path, sizeof(full_path), "%s/%s", path_datos, args->param);
+            
+            usleep(retardo_loader * 1000);
+            
+            FILE* f = fopen(full_path, "r");
+            if (f) {
+                int size_total = 0;
+                for (int i=0; i<list_size(args->fisicas); i++) {
+                    t_traduccion_fisica* tf = list_get(args->fisicas, i);
+                    size_total += tf->tam_a_leer;
+                }
+                
+                void* buffer = malloc(size_total);
+                memset(buffer, 0, size_total);
+                fread(buffer, 1, size_total, f);
+                fclose(f);
+                
+                pthread_mutex_lock(&ctx->m_placa_sync);
+                t_buffer* buf = buffer_create();
+                buffer_add_int(buf, args->pcb->pid);
+                buffer_add_int(buf, list_size(args->fisicas));
+                
+                int offset = 0;
+                for (int i=0; i<list_size(args->fisicas); i++) {
+                    t_traduccion_fisica* tf = list_get(args->fisicas, i);
+                    buffer_add_int(buf, tf->dir_fisica);
+                    buffer_add_int(buf, tf->tam_a_leer);
+                    buffer_add_stream(buf, buffer + offset, tf->tam_a_leer);
+                    offset += tf->tam_a_leer;
+                }
+                
+                enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf);
+                buffer_destroy(buf);
+                
+                int op = recibir_operacion(ctx->socket_placa);
+                t_buffer* resp = recibir_buffer(ctx->socket_placa);
+                buffer_destroy(resp);
+                pthread_mutex_unlock(&ctx->m_placa_sync);
+                
+                free(buffer);
+            } else {
+                log_error(ctx->logger, "No se pudo abrir el archivo %s", full_path);
+            }
+            
+            // Enviar deslockeo a Placa
+            pthread_mutex_lock(&ctx->m_placa_sync);
+            t_buffer* buf_deslock = buffer_create();
+            buffer_add_int(buf_deslock, args->pcb->pid);
+            enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buf_deslock);
+            buffer_destroy(buf_deslock);
+            pthread_mutex_unlock(&ctx->m_placa_sync);
+            
+            pthread_mutex_lock(&ctx->m_blocked);
+            list_remove_element(ctx->cola_blocked, args->pcb);
+            pthread_mutex_unlock(&ctx->m_blocked);
+
+            encolar_en_ready(ctx, args->pcb);
+            log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post LOAD_BATCH)", args->pcb->pid);
+
+            free(args->param);
+            list_destroy_and_destroy_elements(args->fisicas, free);
+            free(args);
         }
-        // Enviar input a memoria
-        usleep(100000);
-    } else if (args->operacion == SYSCALL_REPORT) {
-        log_info(ctx->logger, "## JID: %d - Ejecutando REPORT", pcb->pid);
-        // En una implementación real, se leería la memoria y se volcaría al archivo
-        usleep(300000);
     }
+    return NULL;
+}
 
-    // Al finalizar I/O, el proceso vuelve a READY
-    pthread_mutex_lock(&ctx->m_blocked);
-    list_remove_element(ctx->cola_blocked, pcb);
-    pthread_mutex_unlock(&ctx->m_blocked);
+static void* hilo_servicio_labeler(void* arg) {
+    t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
 
-    encolar_en_ready(ctx, pcb);
-    log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post-Syscall)", pcb->pid);
+    while (1) {
+        sem_wait(&ctx->sem_labeler);
+        
+        pthread_mutex_lock(&ctx->m_labeler);
+        t_syscall_args* args = list_remove(ctx->cola_labeler, 0);
+        pthread_mutex_unlock(&ctx->m_labeler);
+        
+        if (args) {
+            log_info(ctx->logger, "## JID: %d - Ejecutando LABEL", args->pcb->pid);
+            
+            int size_total = 0;
+            for (int i=0; i<list_size(args->fisicas); i++) {
+                t_traduccion_fisica* tf = list_get(args->fisicas, i);
+                size_total += tf->tam_a_leer;
+            }
+            
+            printf("\n## JID: %d - Ingrese %d caracteres: ", args->pcb->pid, size_total);
+            char* input = malloc(size_total + 256);
+            if (fgets(input, size_total + 256, stdin)) {
+                input[strcspn(input, "\n")] = 0;
+            }
+            
+            // Pad or truncate
+            void* buffer = malloc(size_total);
+            memset(buffer, 0, size_total);
+            int copy_len = strlen(input);
+            if (copy_len > size_total) copy_len = size_total;
+            memcpy(buffer, input, copy_len);
+            free(input);
+            
+            pthread_mutex_lock(&ctx->m_placa_sync);
+            t_buffer* buf = buffer_create();
+            buffer_add_int(buf, args->pcb->pid);
+            buffer_add_int(buf, list_size(args->fisicas));
+            
+            int offset = 0;
+            for (int i=0; i<list_size(args->fisicas); i++) {
+                t_traduccion_fisica* tf = list_get(args->fisicas, i);
+                buffer_add_int(buf, tf->dir_fisica);
+                buffer_add_int(buf, tf->tam_a_leer);
+                buffer_add_stream(buf, buffer + offset, tf->tam_a_leer);
+                offset += tf->tam_a_leer;
+            }
+            
+            enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf);
+            buffer_destroy(buf);
+            
+            int op = recibir_operacion(ctx->socket_placa);
+            t_buffer* resp = recibir_buffer(ctx->socket_placa);
+            buffer_destroy(resp);
+            pthread_mutex_unlock(&ctx->m_placa_sync);
+            
+            free(buffer);
+            
+            // Enviar deslockeo a Placa
+            pthread_mutex_lock(&ctx->m_placa_sync);
+            t_buffer* buf_deslock = buffer_create();
+            buffer_add_int(buf_deslock, args->pcb->pid);
+            enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buf_deslock);
+            buffer_destroy(buf_deslock);
+            pthread_mutex_unlock(&ctx->m_placa_sync);
+            
+            pthread_mutex_lock(&ctx->m_blocked);
+            list_remove_element(ctx->cola_blocked, args->pcb);
+            pthread_mutex_unlock(&ctx->m_blocked);
 
-    free(args->param);
-    list_destroy_and_destroy_elements(args->fisicas, free);
-    free(args);
+            encolar_en_ready(ctx, args->pcb);
+            log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post LABEL)", args->pcb->pid);
+
+            free(args->param);
+            list_destroy_and_destroy_elements(args->fisicas, free);
+            free(args);
+        }
+    }
+    return NULL;
+}
+
+static void* hilo_servicio_logger(void* arg) {
+    t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
+    char* path_reportes = config_get_string_value(ctx->config, "PATH_REPORTES");
+
+    while (1) {
+        sem_wait(&ctx->sem_logger);
+        
+        pthread_mutex_lock(&ctx->m_logger);
+        t_syscall_args* args = list_remove(ctx->cola_logger, 0);
+        pthread_mutex_unlock(&ctx->m_logger);
+        
+        if (args) {
+            log_info(ctx->logger, "## JID: %d - Ejecutando REPORT", args->pcb->pid);
+            
+            pthread_mutex_lock(&ctx->m_placa_sync);
+            t_buffer* buf = buffer_create();
+            buffer_add_int(buf, args->pcb->pid);
+            buffer_add_int(buf, list_size(args->fisicas));
+            for (int i=0; i<list_size(args->fisicas); i++) {
+                t_traduccion_fisica* tf = list_get(args->fisicas, i);
+                buffer_add_int(buf, tf->dir_fisica);
+                buffer_add_int(buf, tf->tam_a_leer);
+            }
+            
+            enviar_paquete(ctx->socket_placa, LEER_MEMORIA, buf);
+            buffer_destroy(buf);
+            
+            int op = recibir_operacion(ctx->socket_placa);
+            t_buffer* resp = recibir_buffer(ctx->socket_placa);
+            t_buffer_reader* r = buffer_reader_create(resp);
+            int total_leido = buffer_read_int(r);
+            void* datos = buffer_read_stream(r, total_leido);
+            buffer_reader_destroy(r);
+            buffer_destroy(resp);
+            pthread_mutex_unlock(&ctx->m_placa_sync);
+            
+            FILE* f = fopen(path_reportes, "a");
+            if (f) {
+                fprintf(f, "## JID: %d - ", args->pcb->pid);
+                unsigned char* ptr = (unsigned char*)datos;
+                for (int i=0; i<total_leido; i++) {
+                    fprintf(f, "%02X ", ptr[i]);
+                }
+                fprintf(f, "\n");
+                fclose(f);
+            } else {
+                log_error(ctx->logger, "No se pudo abrir el archivo %s", path_reportes);
+            }
+            free(datos);
+            
+            // Enviar deslockeo a Placa
+            pthread_mutex_lock(&ctx->m_placa_sync);
+            t_buffer* buf_deslock = buffer_create();
+            buffer_add_int(buf_deslock, args->pcb->pid);
+            enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buf_deslock);
+            buffer_destroy(buf_deslock);
+            pthread_mutex_unlock(&ctx->m_placa_sync);
+            
+            pthread_mutex_lock(&ctx->m_blocked);
+            list_remove_element(ctx->cola_blocked, args->pcb);
+            pthread_mutex_unlock(&ctx->m_blocked);
+
+            encolar_en_ready(ctx, args->pcb);
+            log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post REPORT)", args->pcb->pid);
+
+            free(args->param);
+            list_destroy_and_destroy_elements(args->fisicas, free);
+            free(args);
+        }
+    }
     return NULL;
 }
 
@@ -686,8 +893,9 @@ static void* atender_cliente(void* arg) {
                 int cant_fisicas = buffer_read_int(r);
                 t_list* fisicas = list_create();
                 for (int i=0; i<cant_fisicas; i++) {
-                    int* f = malloc(sizeof(int));
-                    *f = buffer_read_int(r);
+                    t_traduccion_fisica* f = malloc(sizeof(t_traduccion_fisica));
+                    f->dir_fisica = buffer_read_int(r);
+                    f->tam_a_leer = buffer_read_int(r);
                     list_add(fisicas, f);
                 }
 
@@ -728,10 +936,22 @@ static void* atender_cliente(void* arg) {
                     s_args->operacion = op_code;
                     s_args->param = string_duplicate(param);
                     s_args->fisicas = fisicas;
-                    
-                    pthread_t hilo_syscall;
-                    pthread_create(&hilo_syscall, NULL, hilo_manejo_syscall, s_args);
-                    pthread_detach(hilo_syscall);
+                    if (op_code == SYSCALL_LOAD_BATCH) {
+                        pthread_mutex_lock(&ctx->m_loader);
+                        list_add(ctx->cola_loader, s_args);
+                        pthread_mutex_unlock(&ctx->m_loader);
+                        sem_post(&ctx->sem_loader);
+                    } else if (op_code == SYSCALL_LABEL) {
+                        pthread_mutex_lock(&ctx->m_labeler);
+                        list_add(ctx->cola_labeler, s_args);
+                        pthread_mutex_unlock(&ctx->m_labeler);
+                        sem_post(&ctx->sem_labeler);
+                    } else if (op_code == SYSCALL_REPORT) {
+                        pthread_mutex_lock(&ctx->m_logger);
+                        list_add(ctx->cola_logger, s_args);
+                        pthread_mutex_unlock(&ctx->m_logger);
+                        sem_post(&ctx->sem_logger);
+                    }
                 } else {
                     list_destroy_and_destroy_elements(fisicas, free);
                 }
@@ -843,6 +1063,14 @@ static void* atender_cliente(void* arg) {
 }
 
 void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
+    pthread_t th_loader, th_labeler, th_logger;
+    pthread_create(&th_loader, NULL, hilo_servicio_loader, ctx);
+    pthread_detach(th_loader);
+    pthread_create(&th_labeler, NULL, hilo_servicio_labeler, ctx);
+    pthread_detach(th_labeler);
+    pthread_create(&th_logger, NULL, hilo_servicio_logger, ctx);
+    pthread_detach(th_logger);
+
     char* puerto_escucha = config_get_string_value(ctx->config, "PUERTO_ESCUCHA");
     ctx->socket_servidor = abrir_conexion(puerto_escucha);
     if (ctx->socket_servidor == -1) {

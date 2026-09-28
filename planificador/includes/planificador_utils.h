@@ -50,7 +50,25 @@ typedef struct {
     sem_t sem_cores_libres; // Para no hacer busy waiting de cores
     sem_t sem_multiprogramacion;
     sem_t sem_new_jobs;
+
+    // Servicios
+    t_list* cola_loader;
+    t_list* cola_labeler;
+    t_list* cola_logger;
+
+    pthread_mutex_t m_loader;
+    pthread_mutex_t m_labeler;
+    pthread_mutex_t m_logger;
+
+    sem_t sem_loader;
+    sem_t sem_labeler;
+    sem_t sem_logger;
 } t_contexto_planificador;
+
+typedef struct {
+    uint32_t dir_fisica;
+    uint32_t tam_a_leer;
+} t_traduccion_fisica;
 
 typedef struct {
     t_contexto_planificador* ctx;
