@@ -1,6 +1,13 @@
 #include "placa_offload.h"
 
 void inicializar_archivo_offload(t_contexto_placa* ctx) {
+    char comando[512];
+    snprintf(comando, sizeof(comando), "mkdir -p $(dirname %s)", ctx->path_offload);
+    int ret = system(comando);
+    if (ret != 0) {
+        log_warning(ctx->logger, "No se pudo asegurar la creacion del directorio para offload: %s", ctx->path_offload);
+    }
+    
     ctx->archivo_offload = fopen(ctx->path_offload, "wb+");
     
     if (ctx->archivo_offload == NULL) {

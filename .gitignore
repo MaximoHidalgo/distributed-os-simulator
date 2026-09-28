@@ -64,3 +64,6 @@ dkms.conf
 .agents
 skills-lock.json
 _notas_y_explicaciones
+*.dat
+data/
+bin/
