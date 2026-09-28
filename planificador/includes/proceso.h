@@ -62,6 +62,7 @@ typedef struct {
   int tamanioMaxMemDinamica; //tamanio maximo de memoria dinamica
   t_cantidadesDeInteres* cantidadesDeDatos;
   t_contexto_ejecucion* ctx_ejeucion;
+  uint32_t pagina_fault_pendiente;
 } t_pcb;
 
 void inicializar_contexto_ejecucion(t_contexto_ejecucion*);

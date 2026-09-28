@@ -15,6 +15,19 @@ void atender_respuesta_desalojo(t_pcb* proceso, t_contexto_planificador* ctx_com
             // BUG FIX: socket_cores[] tenia error de sintaxis, usamos el primer core conectado por ahora
             enviar_paquete(ctx_comunicacion->socket_cores[0], FINALIZAR_PROCESO, buffer2);
             break;
+        case PAGE_FAULT:
+            proceso->info_plani->estado_proceso_actual = ESTADO_BLOCKED;
+            
+            // Pasar a cola BLOCKED
+            // (Asumimos por ahora que se puede manejar con las estructuras de colas ya creadas)
+            // queue_push(ctx_comunicacion->colas->cola_blocked, proceso); //TODO: Manejar esto correctamente con mutex
+            
+            t_buffer* buf = buffer_create();
+            buffer_add_int(buf, proceso->pid);
+            buffer_add_int(buf, proceso->pagina_fault_pendiente);
+            enviar_paquete(ctx_comunicacion->socket_placa, RESOLVER_PAGE_FAULT, buf);
+            log_info(ctx_comunicacion->logger, "Enviada peticion de carga en RAM a Placa para PID %d, Pagina %d", proceso->pid, proceso->pagina_fault_pendiente);
+            break;
         default:
             log_info(ctx_comunicacion->logger, "OPERACION DESCONOCIDA.");
             log_info(ctx_comunicacion->logger, "Lugar del problema: recepcion de operacion luego de fin de quantum.");

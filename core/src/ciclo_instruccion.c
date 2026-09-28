@@ -41,6 +41,8 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
         
         if (res_execute == 1) {
             desalojar = DESALOJO_EXIT; // Asumimos que 1 devuelto por execute significa EXIT
+        } else if (res_execute == -1) {
+            desalojar = DESALOJO_PAGE_FAULT;
         }
 
         // Incrementamos el PC solo si no hubo desalojo y la instrucción NO modificó el PC (ej. JNZ)
@@ -66,15 +68,22 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
 
     // --- FIN DEL CICLO: DEVOLVER CONTEXTO AL PLANIFICADOR ---
     if (desalojar != DESALOJO_ERROR) {
-        int operacion_a_enviar = (desalojar == DESALOJO_EXIT) ? FIN_PROCESO : FIN_QUANTUM;
+        int operacion_a_enviar = 0;
+        if (desalojar == DESALOJO_EXIT) operacion_a_enviar = FIN_PROCESO;
+        else if (desalojar == DESALOJO_FIN_QUANTUM) operacion_a_enviar = FIN_QUANTUM;
+        else if (desalojar == DESALOJO_PAGE_FAULT) operacion_a_enviar = PAGE_FAULT;
         
         t_buffer* buffer = buffer_create();
         buffer_add_int(buffer, job->jid);
         buffer_add_contexto(buffer, job->ctx_ejecucion);
+        if (desalojar == DESALOJO_PAGE_FAULT) {
+            buffer_add_int(buffer, ctx->pagina_fault);
+        }
         enviar_paquete(ctx->socket_planificador, operacion_a_enviar, buffer);
         
         log_info(ctx->logger, "Devolviendo contexto del JID %d al Planificador (Motivo: %s)", 
-                 job->jid, (operacion_a_enviar == FIN_PROCESO) ? "EXIT" : "FIN QUANTUM");
+                 job->jid, (operacion_a_enviar == FIN_PROCESO) ? "EXIT" : 
+                           (operacion_a_enviar == PAGE_FAULT) ? "PAGE FAULT" : "FIN QUANTUM");
     }
 }
 

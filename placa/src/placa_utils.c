@@ -195,6 +195,45 @@ static void* atender_cliente(void* arg) {
                     buffer_destroy(buffer);
                 }
                 break;
+            case PEDIR_MARCO:
+                if (modulo_id == CORE) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int jid = buffer_read_int(reader);
+                    int nro_pagina = buffer_read_int(reader);
+                    
+                    log_info(ctx->logger, "CORE %d pide marco para PID %d Pagina %d", core_id, jid, nro_pagina);
+                    t_buffer* resp_buf = buffer_create();
+                    
+                    // [MOCK] Devolver el mismo numero de pagina como marco, a menos que forcemos PAGE FAULT
+                    buffer_add_int(resp_buf, nro_pagina); 
+                    enviar_paquete(socket_cliente, PEDIR_MARCO, resp_buf);
+                    
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
+            case RESOLVER_PAGE_FAULT:
+                if (modulo_id == PLANIFICADOR) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int pid = buffer_read_int(reader);
+                    int page = buffer_read_int(reader);
+                    
+                    log_info(ctx->logger, "PAGE FAULT peticion del Planificador para PID %d Pagina %d", pid, page);
+                    
+                    // Simular carga a RAM (delay)
+                    usleep(1000 * 500);
+                    log_info(ctx->logger, "PAGE FAULT resuelto para PID %d", pid);
+                    
+                    t_buffer* resp_buf = buffer_create();
+                    buffer_add_int(resp_buf, pid);
+                    enviar_paquete(socket_cliente, RESOLVER_PAGE_FAULT, resp_buf);
+                    
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
             default:
                 log_warning(ctx->logger, "Operacion desconocida recibida");
                 break;

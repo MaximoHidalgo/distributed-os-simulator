@@ -73,10 +73,36 @@ void conectar_con_servidores(t_contexto_planificador* ctx) {
     }
 }
 
+static void* hilo_escuchar_placa(void* arg) {
+    t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
+    while(1) {
+        int op_code = recibir_operacion(ctx->socket_placa);
+        if (op_code == RESOLVER_PAGE_FAULT) {
+            t_buffer* buffer = recibir_buffer(ctx->socket_placa);
+            t_buffer_reader* reader = buffer_reader_create(buffer);
+            int pid = buffer_read_int(reader);
+            log_info(ctx->logger, "Placa resolvio PAGE_FAULT para PID %d, moviendo a READY", pid);
+            
+            // TODO: Buscar proceso en cola BLOCKED y mover a READY
+            
+            buffer_reader_destroy(reader);
+            buffer_destroy(buffer);
+        } else if (op_code <= 0) {
+            log_error(ctx->logger, "Placa desconectada");
+            break;
+        }
+    }
+    return NULL;
+}
+
 void prepararConfiguraciones(t_contexto_planificador* ctx, int argc,char* config_path){
   if (argc < 2) return;
   inicializar_entorno_planificador(ctx,config_path);
   conectar_con_servidores(ctx);
+  
+  pthread_t thread_placa;
+  pthread_create(&thread_placa, NULL, hilo_escuchar_placa, ctx);
+  pthread_detach(thread_placa);
 }
 
 // Función eliminada por codigo de prueba de Davi malformado

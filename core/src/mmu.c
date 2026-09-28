@@ -6,17 +6,24 @@ int mmu_traducir(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32
     uint32_t nro_pagina = dir_logica / tam_pagina;
     uint32_t desplazamiento = dir_logica % tam_pagina;
 
-    // TODO: Aca iria la peticion a la Placa preguntando por el marco (Frame) de esta pagina.
-    // Ej: enviar_peticion_marco(ctx->socket_placa, jid, nro_pagina);
-    // int respuesta = recibir_operacion(ctx->socket_placa);
-    // int marco = extraer_marco(ctx->socket_placa);
+    // Pedir marco a la Placa
+    t_buffer* buffer = buffer_create();
+    buffer_add_int(buffer, jid);
+    buffer_add_int(buffer, nro_pagina);
+    enviar_paquete(ctx->socket_placa, PEDIR_MARCO, buffer);
     
-    // Si la placa responde PAGE FAULT:
-    // log_info(ctx->logger, "Page Fault JID: %d - Pagina: %d", jid, nro_pagina);
-    // return -1;
+    int respuesta = recibir_operacion(ctx->socket_placa);
+    if(respuesta == PAGE_FAULT) {
+        log_info(ctx->logger, "Page Fault JID: %d - Pagina: %d", jid, nro_pagina);
+        ctx->pagina_fault = nro_pagina;
+        return -1;
+    }
     
-    // [MOCK PROVISORIO]: Simulamos que el nro_marco = nro_pagina
-    uint32_t marco = nro_pagina; 
+    t_buffer* buffer_resp = recibir_buffer(ctx->socket_placa);
+    t_buffer_reader* reader = buffer_reader_create(buffer_resp);
+    uint32_t marco = buffer_read_int(reader);
+    buffer_reader_destroy(reader);
+    buffer_destroy(buffer_resp);
 
     *dir_fisica = (marco * tam_pagina) + desplazamiento;
     log_info(ctx->logger, "MMU Traducida - Logica: %d -> Fisica: %d", dir_logica, *dir_fisica);

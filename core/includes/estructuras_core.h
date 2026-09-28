@@ -11,6 +11,7 @@ typedef struct {
     t_log* logger;
     int socket_planificador;
     int socket_placa;
+    uint32_t pagina_fault;
 } t_contexto_core;
 
 // El contexto del Job actual (agregado para tener el JID a mano sin modificar el struct del Planificador)

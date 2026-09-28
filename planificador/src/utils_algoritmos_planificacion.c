@@ -36,7 +36,7 @@ void desalojar_proceso(t_pcb* proceso, int socket_core, int* respuesta_desalojo)
     int op_code = recibir_operacion(socket_core);
     *respuesta_desalojo = op_code;
     
-    if (op_code == FIN_QUANTUM || op_code == FIN_PROCESO || op_code == LIBERAR_CONTEXTO_EJECUCION) {
+    if (op_code == FIN_QUANTUM || op_code == FIN_PROCESO || op_code == LIBERAR_CONTEXTO_EJECUCION || op_code == PAGE_FAULT) {
         t_buffer* buffer = recibir_buffer(socket_core);
         t_buffer_reader* reader = buffer_reader_create(buffer);
         
@@ -47,6 +47,11 @@ void desalojar_proceso(t_pcb* proceso, int socket_core, int* respuesta_desalojo)
         
         t_contexto_ejecucion ctx = buffer_read_contexto(reader);
         *(proceso->ctx_ejeucion) = ctx; // Actualizar el PCB con el contexto devuelto!
+        
+        if (op_code == PAGE_FAULT) {
+            proceso->pagina_fault_pendiente = buffer_read_int(reader);
+            if (proceso->cantidadesDeDatos) proceso->cantidadesDeDatos->cantPagFault++;
+        }
         
         buffer_reader_destroy(reader);
         buffer_destroy(buffer);

@@ -12,6 +12,7 @@
 #define DESALOJO_FIN_QUANTUM 1
 #define DESALOJO_EXIT 2
 #define DESALOJO_ERROR 3
+#define DESALOJO_PAGE_FAULT 4
 
 void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx);
 char* fetch(t_job_actual* job, t_contexto_core* ctx);
