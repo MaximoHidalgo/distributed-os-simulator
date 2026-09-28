@@ -42,6 +42,7 @@ void inicializar_paginacion(t_contexto_placa* ctx) {
 static void destruir_tabla_paginas(void* tp_ptr) {
     t_tabla_pagina* tp = (t_tabla_pagina*)tp_ptr;
     if (tp->paginas) list_destroy_and_destroy_elements(tp->paginas, free);
+    if (tp->asignaciones) dictionary_destroy_and_destroy_elements(tp->asignaciones, free);
     free(tp);
 }
 
@@ -232,3 +233,144 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
     // Poner en tabla invertida
     ctx->paginas_en_ram[frame_libre] = pag;
 }
+
+void crear_job_en_memoria(t_contexto_placa* ctx, int pid) {
+    t_tabla_pagina* tabla = malloc(sizeof(t_tabla_pagina));
+    tabla->paginas = list_create();
+    tabla->asignaciones = dictionary_create();
+    
+    char key_pid[10];
+    sprintf(key_pid, "%d", pid);
+    dictionary_put(ctx->tablas_paginas, key_pid, tabla);
+    log_info(ctx->logger, "## JID: %d - Job Creado", pid);
+}
+
+int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio) {
+    char key_pid[10];
+    sprintf(key_pid, "%d", pid);
+    t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
+    if (!tabla) return -1;
+    
+    int paginas_necesarias = (int)ceil((double)tamanio / ctx->tam_pagina);
+    
+    // Check offload space
+    int bloques_libres = 0;
+    int max_bit = bitarray_get_max_bit(ctx->offload_libres);
+    for (int i=0; i < max_bit; i++) {
+        if (!bitarray_test_bit(ctx->offload_libres, i)) bloques_libres++;
+    }
+    
+    if (bloques_libres < paginas_necesarias) {
+        return -1;
+    }
+    
+    int start_page = list_size(tabla->paginas);
+    int dir_logica = start_page * ctx->tam_pagina;
+    
+    for (int i = 0; i < paginas_necesarias; i++) {
+        t_pagina* pag = malloc(sizeof(t_pagina));
+        pag->frame = -1;
+        pag->bloque_offload = -1;
+        pag->presente = false;
+        pag->modificado = false;
+        pag->uso = false;
+        pag->lockeado = false;
+        pag->pid = pid;
+        pag->nro_pagina = start_page + i;
+        
+        // Asignar bloque en offload
+        for (int j=0; j < max_bit; j++) {
+            if (!bitarray_test_bit(ctx->offload_libres, j)) {
+                bitarray_set_bit(ctx->offload_libres, j);
+                pag->bloque_offload = j;
+                break;
+            }
+        }
+        
+        list_add(tabla->paginas, pag);
+    }
+    
+    char key_dir[20];
+    sprintf(key_dir, "%d", dir_logica);
+    int* ptr_tam = malloc(sizeof(int));
+    *ptr_tam = tamanio;
+    dictionary_put(tabla->asignaciones, key_dir, ptr_tam);
+    
+    log_info(ctx->logger, "## JID: %d - Asignación - Dirección Lógica: %d - Tamaño: %d", pid, dir_logica, tamanio);
+    return dir_logica;
+}
+
+void liberar_espacio(t_contexto_placa* ctx, int pid, int dir_logica) {
+    char key_pid[10];
+    sprintf(key_pid, "%d", pid);
+    t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
+    if (!tabla) return;
+    
+    char key_dir[20];
+    sprintf(key_dir, "%d", dir_logica);
+    int* ptr_tam = dictionary_remove(tabla->asignaciones, key_dir);
+    if (!ptr_tam) return;
+    
+    int tamanio = *ptr_tam;
+    free(ptr_tam);
+    
+    int start_page = dir_logica / ctx->tam_pagina;
+    int paginas_liberar = (int)ceil((double)tamanio / ctx->tam_pagina);
+    
+    for (int i = 0; i < paginas_liberar; i++) {
+        int idx = start_page + i;
+        if (idx < list_size(tabla->paginas)) {
+            t_pagina* pag = list_get(tabla->paginas, idx);
+            if (pag->presente && pag->frame != -1) {
+                bitarray_clean_bit(ctx->frames_libres, pag->frame);
+                ctx->paginas_en_ram[pag->frame] = NULL;
+                pag->presente = false;
+                pag->frame = -1;
+            }
+            if (pag->bloque_offload != -1) {
+                bitarray_clean_bit(ctx->offload_libres, pag->bloque_offload);
+                pag->bloque_offload = -1;
+            }
+        }
+    }
+    log_info(ctx->logger, "## JID: %d - Liberación - Dirección Lógica: %d - Tamaño: %d", pid, dir_logica, tamanio);
+}
+
+void finalizar_job_en_memoria(t_contexto_placa* ctx, int pid) {
+    char key_pid[10];
+    sprintf(key_pid, "%d", pid);
+    t_tabla_pagina* tabla = dictionary_remove(ctx->tablas_paginas, key_pid);
+    if (tabla) {
+        for (int i = 0; i < list_size(tabla->paginas); i++) {
+            t_pagina* pag = list_get(tabla->paginas, i);
+            if (pag->presente && pag->frame != -1) {
+                bitarray_clean_bit(ctx->frames_libres, pag->frame);
+                ctx->paginas_en_ram[pag->frame] = NULL;
+            }
+            if (pag->bloque_offload != -1) {
+                bitarray_clean_bit(ctx->offload_libres, pag->bloque_offload);
+            }
+        }
+        destruir_tabla_paginas(tabla);
+    }
+    
+    // Also remove from instrucciones
+    t_list* instrucciones = dictionary_remove(ctx->instrucciones_por_pid, key_pid);
+    if (instrucciones) {
+        list_destroy_and_destroy_elements(instrucciones, free);
+    }
+}
+
+void deslockear_paginas(t_contexto_placa* ctx, int pid) {
+    char key_pid[10];
+    sprintf(key_pid, "%d", pid);
+    t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
+    if (tabla) {
+        for (int i = 0; i < list_size(tabla->paginas); i++) {
+            t_pagina* pag = list_get(tabla->paginas, i);
+            pag->lockeado = false;
+        }
+        log_info(ctx->logger, "## JID: %d - Deslockeo de páginas", pid);
+    }
+}
+

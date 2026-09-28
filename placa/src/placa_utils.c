@@ -137,7 +137,7 @@ static void* atender_cliente(void* arg) {
                 if (modulo_id == PLANIFICADOR) procesar_mensaje_planificador(ctx, socket_cliente);
                 else if (modulo_id == CORE) procesar_mensaje_core(ctx, socket_cliente, core_id);
                 break;
-            case PATH_CODIGO:
+            case CREAR_JOB:
                 if (modulo_id == PLANIFICADOR) {
                     t_buffer* buffer = recibir_buffer(socket_cliente);
                     t_buffer_reader* reader = buffer_reader_create(buffer);
@@ -158,6 +158,8 @@ static void* atender_cliente(void* arg) {
                         sprintf(key_pid, "%d", pid);
                         dictionary_put(ctx->instrucciones_por_pid, key_pid, instrucciones);
                         log_info(ctx->logger, "Instrucciones cargadas para PID %d desde %s", pid, path);
+                        
+                        crear_job_en_memoria(ctx, pid);
                     } else {
                         log_error(ctx->logger, "No se pudo abrir el archivo %s para PID %d", path, pid);
                     }
@@ -310,6 +312,67 @@ static void* atender_cliente(void* arg) {
                     t_buffer* resp_buf = buffer_create();
                     buffer_add_int(resp_buf, 1); // ok
                     enviar_paquete(socket_cliente, ESCRIBIR_MEMORIA, resp_buf);
+                    
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
+            case ASIGNAR_ESPACIO:
+                if (modulo_id == PLANIFICADOR) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int pid = buffer_read_int(reader);
+                    int tamanio = buffer_read_int(reader);
+                    
+                    int res = asignar_espacio(ctx, pid, tamanio);
+                    if (res != -1) {
+                        enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+                        t_buffer* resp_buf = buffer_create();
+                        buffer_add_int(resp_buf, res); // dir logica
+                        enviar_paquete(socket_cliente, ASIGNAR_ESPACIO, resp_buf);
+                        buffer_destroy(resp_buf);
+                    } else {
+                        enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
+                    }
+                    
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
+            case LIBERAR_ESPACIO:
+                if (modulo_id == PLANIFICADOR) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int pid = buffer_read_int(reader);
+                    int dir_logica = buffer_read_int(reader);
+                    
+                    liberar_espacio(ctx, pid, dir_logica);
+                    
+                    enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+                    
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
+            case FINALIZAR_JOB:
+                if (modulo_id == PLANIFICADOR) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int pid = buffer_read_int(reader);
+                    
+                    finalizar_job_en_memoria(ctx, pid);
+                    
+                    buffer_reader_destroy(reader);
+                    buffer_destroy(buffer);
+                }
+                break;
+            case DESLOCKEO_PAGINAS:
+                if (modulo_id == PLANIFICADOR || modulo_id == CORE) {
+                    t_buffer* buffer = recibir_buffer(socket_cliente);
+                    t_buffer_reader* reader = buffer_reader_create(buffer);
+                    int pid = buffer_read_int(reader);
+                    
+                    deslockear_paginas(ctx, pid);
                     
                     buffer_reader_destroy(reader);
                     buffer_destroy(buffer);

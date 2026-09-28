@@ -61,6 +61,12 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
             }
         }
 
+        // Deslockeo de páginas en Placa (al finalizar con éxito o por Page Fault)
+        t_buffer* buffer_deslock = buffer_create();
+        buffer_add_int(buffer_deslock, job->jid);
+        enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buffer_deslock);
+        buffer_destroy(buffer_deslock);
+
         // Limpiamos memoria de este ciclo
         free(instruccion_texto);
         destruir_instruccion(instruccion_decodificada);

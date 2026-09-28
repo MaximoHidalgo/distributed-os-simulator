@@ -23,6 +23,7 @@ typedef struct {
 // Tabla de páginas de un Job
 typedef struct {
     t_list* paginas; // Contiene punteros a t_pagina
+    t_dictionary* asignaciones; // Mapea dir_logica (string) a tamanio (int*)
 } t_tabla_pagina;
 
 void inicializar_paginacion(t_contexto_placa* ctx);
@@ -30,5 +31,11 @@ void limpiar_paginacion(t_contexto_placa* ctx);
 
 int obtener_marco_de_pagina(t_contexto_placa* ctx, int pid, int nro_pagina);
 void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina);
+
+void crear_job_en_memoria(t_contexto_placa* ctx, int pid);
+int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio);
+void liberar_espacio(t_contexto_placa* ctx, int pid, int dir_logica);
+void finalizar_job_en_memoria(t_contexto_placa* ctx, int pid);
+void deslockear_paginas(t_contexto_placa* ctx, int pid);
 
 #endif
