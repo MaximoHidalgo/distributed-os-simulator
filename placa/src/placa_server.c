@@ -13,16 +13,14 @@ static void* atender_cliente(void* arg) {
     int socket_cliente = hilo_info->socket_cliente;
     free(hilo_info);
 
-    int modulo_id;
-    if (recv(socket_cliente, &modulo_id, sizeof(int), MSG_WAITALL) <= 0) {
+    int modulo_id, core_id = 0;
+    if (!recibir_handshake(socket_cliente, &modulo_id, &core_id)) {
         log_error(ctx->logger, "Fallo al recibir handshake");
         liberarSocket(socket_cliente);
         return NULL;
     }
     
-    int core_id = 0;
     if (modulo_id == CORE) {
-        recv(socket_cliente, &core_id, sizeof(int), MSG_WAITALL);
         ctx->socket_cores[core_id] = socket_cliente;
         log_info(ctx->logger, "Conexion de CORE %d aceptada en socket %d", core_id, socket_cliente);
     } else if (modulo_id == PLANIFICADOR) {
