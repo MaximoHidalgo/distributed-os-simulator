@@ -30,10 +30,9 @@ int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) 
 // SYSCALLS BLOQUEANTES (El Core avisa al Planificador y Desaloja)
 // -------------------------------------------------------------
 
-static int desalojar_por_syscall(t_job_actual* job, t_contexto_core* ctx, char* log_msg) {
+static int desalojar_por_syscall(t_job_actual* job, t_contexto_core* ctx, char* log_msg, int codigo_desalojo) {
     log_info(ctx->logger, "## JID: %d - %s", job->jid, log_msg);
-    // [TODO] Enviar contexto al planificador con el motivo de Syscall correspondiente
-    return 1; // 1 forza el desalojo en ciclo_instruccion
+    return codigo_desalojo; 
 }
 
 int syscall_load_batch(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
@@ -43,15 +42,19 @@ int syscall_load_batch(t_instruccion* instr, t_job_actual* job, t_contexto_core*
     uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return 1; // Page fault
+    if (fisicas == NULL) return DESALOJO_PAGE_FAULT; // Page fault
     
-    list_destroy_and_destroy_elements(fisicas, free);
-    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LOAD_BATCH");
+    job->syscall_fisicas = fisicas;
+    strncpy(job->syscall_param, instr->parametro1, 255);
+
+    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LOAD_BATCH", DESALOJO_SYSCALL_LOAD_BATCH);
 }
 
 int syscall_label(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
     // LABEL (NombreEtiqueta)
-    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LABEL");
+    strncpy(job->syscall_param, instr->parametro1, 255);
+    job->syscall_fisicas = list_create(); // Empty
+    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LABEL", DESALOJO_SYSCALL_LABEL);
 }
 
 int syscall_report(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
@@ -61,10 +64,12 @@ int syscall_report(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx
     uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return 1; // Page fault
+    if (fisicas == NULL) return DESALOJO_PAGE_FAULT; // Page fault
     
-    list_destroy_and_destroy_elements(fisicas, free);
-    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: REPORT");
+    job->syscall_fisicas = fisicas;
+    job->syscall_param[0] = '\0';
+
+    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: REPORT", DESALOJO_SYSCALL_REPORT);
 }
 
 int syscall_save_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
@@ -77,7 +82,7 @@ int syscall_save_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_
     if (fisicas == NULL) return 1; // Page fault
     
     list_destroy_and_destroy_elements(fisicas, free);
-    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: SAVE_CHECKPOINT");
+    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: SAVE_CHECKPOINT", DESALOJO_EXIT);
 }
 
 int syscall_load_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
@@ -90,10 +95,10 @@ int syscall_load_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_
     if (fisicas == NULL) return 1; // Page fault
     
     list_destroy_and_destroy_elements(fisicas, free);
-    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LOAD_CHECKPOINT");
+    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: LOAD_CHECKPOINT", DESALOJO_EXIT);
 }
 
 int syscall_delete_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
     // DELETE_CHECKPOINT (ID)
-    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: DELETE_CHECKPOINT");
+    return desalojar_por_syscall(job, ctx, "Syscall Bloqueante: DELETE_CHECKPOINT", DESALOJO_EXIT);
 }

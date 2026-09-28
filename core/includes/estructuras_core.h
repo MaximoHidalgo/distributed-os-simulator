@@ -19,6 +19,8 @@ typedef struct {
 typedef struct {
     uint32_t jid;
     t_contexto_ejecucion* ctx_ejecucion;
+    t_list* syscall_fisicas; // Lista de enteros (t_fisica o algo así)
+    char syscall_param[256];
 } t_job_actual;
 
 typedef struct {

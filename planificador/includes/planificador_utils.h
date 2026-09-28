@@ -21,6 +21,7 @@ typedef struct {
     // Control de Cores
     int socket_cores[10];
     bool core_libre[10];
+    int core_pid[10];
     pthread_mutex_t m_cores;
 
     // Configuración del Planificador

@@ -1,5 +1,6 @@
 #include "planificador_utils.h"
 #include "colas_a_planificar.h"
+#include <commons/string.h>
 
 typedef enum {
     FIFO,
@@ -249,6 +250,76 @@ static int obtener_core_libre(t_contexto_planificador* ctx) {
     pthread_mutex_unlock(&ctx->m_cores);
     return -1;
 }
+typedef struct {
+    t_contexto_planificador* ctx;
+    t_pcb* pcb;
+    int operacion;
+    char* param;
+    t_list* fisicas;
+} t_syscall_args;
+
+static void* hilo_manejo_syscall(void* arg) {
+    t_syscall_args* args = (t_syscall_args*)arg;
+    t_contexto_planificador* ctx = args->ctx;
+    t_pcb* pcb = args->pcb;
+
+    if (args->operacion == SYSCALL_LOAD_BATCH) {
+        log_info(ctx->logger, "## JID: %d - Ejecutando LOAD_BATCH (%s)", pcb->pid, args->param);
+        // En una implementación real, se leería el archivo args->param y se enviarían peticiones ESCRIBIR_MEMORIA a la Placa
+        // Aquí simulamos un retardo bloqueante básico
+        usleep(500000); 
+    } else if (args->operacion == SYSCALL_LABEL) {
+        log_info(ctx->logger, "## JID: %d - Ejecutando LABEL", pcb->pid);
+        printf("\n[Syscall LABEL] JID %d solicita input de consola para la etiqueta '%s': ", pcb->pid, args->param);
+        char input[256];
+        if (fgets(input, sizeof(input), stdin)) {
+            input[strcspn(input, "\n")] = 0; // Remove newline
+        }
+        // Enviar input a memoria
+        usleep(100000);
+    } else if (args->operacion == SYSCALL_REPORT) {
+        log_info(ctx->logger, "## JID: %d - Ejecutando REPORT", pcb->pid);
+        // En una implementación real, se leería la memoria y se volcaría al archivo
+        usleep(300000);
+    }
+
+    // Al finalizar I/O, el proceso vuelve a READY
+    pthread_mutex_lock(&ctx->m_blocked);
+    list_remove_element(ctx->cola_blocked, pcb);
+    pthread_mutex_unlock(&ctx->m_blocked);
+
+    encolar_en_ready(ctx, pcb);
+    log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post-Syscall)", pcb->pid);
+
+    free(args->param);
+    list_destroy_and_destroy_elements(args->fisicas, free);
+    free(args);
+    return NULL;
+}
+
+typedef struct {
+    t_contexto_planificador* ctx;
+    int core_id;
+    int pid;
+} t_argumentos_quantum;
+
+static void* hilo_timer_quantum(void* arg) {
+    t_argumentos_quantum* args = (t_argumentos_quantum*)arg;
+    t_contexto_planificador* ctx = args->ctx;
+    int core_id = args->core_id;
+    int pid = args->pid;
+    free(args);
+
+    usleep(ctx->quantum * 1000); // Wait quantum
+
+    pthread_mutex_lock(&ctx->m_cores);
+    if (!ctx->core_libre[core_id] && ctx->core_pid[core_id] == pid) {
+        log_info(ctx->logger, "Enviando FIN_QUANTUM a Core %d (PID %d)", core_id, pid);
+        enviar_codigo(ctx->socket_cores[core_id], FIN_QUANTUM);
+    }
+    pthread_mutex_unlock(&ctx->m_cores);
+    return NULL;
+}
 
 // Hilo Planificador de Corto Plazo
 static void* hilo_corto_plazo(void* arg) {
@@ -316,6 +387,20 @@ static void* hilo_corto_plazo(void* arg) {
 
         enviar_paquete(ctx->socket_cores[core_id], EJECUTAR_PROCESO, buf);
         buffer_destroy(buf);
+        
+        pthread_mutex_lock(&ctx->m_cores);
+        ctx->core_pid[core_id] = pcb->pid;
+        pthread_mutex_unlock(&ctx->m_cores);
+
+        if (strcasecmp(ctx->algoritmo_planificacion, "RR") == 0) {
+            t_argumentos_quantum* args = malloc(sizeof(t_argumentos_quantum));
+            args->ctx = ctx;
+            args->core_id = core_id;
+            args->pid = pcb->pid;
+            pthread_t hilo_q;
+            pthread_create(&hilo_q, NULL, hilo_timer_quantum, args);
+            pthread_detach(hilo_q);
+        }
     }
     return NULL;
 }
@@ -340,6 +425,7 @@ static void* atender_cliente(void* arg) {
             pthread_mutex_lock(&ctx->m_cores);
             ctx->socket_cores[core_id] = socket_cliente;
             ctx->core_libre[core_id] = true;
+            ctx->core_pid[core_id] = -1;
             pthread_mutex_unlock(&ctx->m_cores);
             sem_post(&ctx->sem_cores_libres);
         } else {
@@ -359,6 +445,7 @@ static void* atender_cliente(void* arg) {
             pthread_mutex_lock(&ctx->m_cores);
             ctx->socket_cores[core_id] = -1;
             ctx->core_libre[core_id] = false;
+            ctx->core_pid[core_id] = -1;
             pthread_mutex_unlock(&ctx->m_cores);
             liberarSocket(socket_cliente);
             break;
@@ -420,6 +507,7 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
                 // Liberar Core
                 pthread_mutex_lock(&ctx->m_cores);
                 ctx->core_libre[core_id] = true;
+                ctx->core_pid[core_id] = -1;
                 pthread_mutex_unlock(&ctx->m_cores);
                 sem_post(&ctx->sem_cores_libres);
 
@@ -471,6 +559,7 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
                 // Liberar Core
                 pthread_mutex_lock(&ctx->m_cores);
                 ctx->core_libre[core_id] = true;
+                ctx->core_pid[core_id] = -1;
                 pthread_mutex_unlock(&ctx->m_cores);
                 sem_post(&ctx->sem_cores_libres);
                 break;
@@ -539,6 +628,93 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
                 
                 pthread_mutex_lock(&ctx->m_cores);
                 ctx->core_libre[core_id] = true;
+                ctx->core_pid[core_id] = -1;
+                pthread_mutex_unlock(&ctx->m_cores);
+                sem_post(&ctx->sem_cores_libres);
+                break;
+            }
+            case SYSCALL_LOAD_BATCH:
+            case SYSCALL_LABEL:
+            case SYSCALL_REPORT: {
+                t_buffer* buf = recibir_buffer(socket_cliente);
+                t_buffer_reader* r = buffer_reader_create(buf);
+                int pid = buffer_read_int(r);
+                
+                int pc_val = buffer_read_int(r);
+                int p0_val = buffer_read_int(r);
+                int p1_val = buffer_read_int(r);
+                int p2_val = buffer_read_int(r);
+                int p3_val = buffer_read_int(r);
+                int p4_val = buffer_read_int(r);
+                int p5_val = buffer_read_int(r);
+                int ax_val = buffer_read_int(r);
+                int bx_val = buffer_read_int(r);
+                int cx_val = buffer_read_int(r);
+                int dx_val = buffer_read_int(r);
+                int e1_val = buffer_read_int(r);
+                int e2_val = buffer_read_int(r);
+                int e3_val = buffer_read_int(r);
+                
+                char* param = buffer_read_string(r);
+                int cant_fisicas = buffer_read_int(r);
+                t_list* fisicas = list_create();
+                for (int i=0; i<cant_fisicas; i++) {
+                    int* f = malloc(sizeof(int));
+                    *f = buffer_read_int(r);
+                    list_add(fisicas, f);
+                }
+
+                buffer_reader_destroy(r);
+                buffer_destroy(buf);
+                
+                pthread_mutex_lock(&ctx->m_exec);
+                t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
+                pthread_mutex_unlock(&ctx->m_exec);
+                
+                if (pcb != NULL) {
+                    actualizar_estimacion_rafaga(ctx, pcb);
+                    
+                    pcb->registros.PC = pc_val;
+                    pcb->registros.P0 = p0_val;
+                    pcb->registros.P1 = p1_val;
+                    pcb->registros.P2 = p2_val;
+                    pcb->registros.P3 = p3_val;
+                    pcb->registros.P4 = p4_val;
+                    pcb->registros.P5 = p5_val;
+                    pcb->registros.AX = ax_val;
+                    pcb->registros.BX = bx_val;
+                    pcb->registros.CX = cx_val;
+                    pcb->registros.DX = dx_val;
+                    pcb->registros.E1 = e1_val;
+                    pcb->registros.E2 = e2_val;
+                    pcb->registros.E3 = e3_val;
+                    
+                    pcb->estado = ESTADO_BLOCKED;
+                    
+                    pthread_mutex_lock(&ctx->m_blocked);
+                    list_add(ctx->cola_blocked, pcb);
+                    pthread_mutex_unlock(&ctx->m_blocked);
+                    
+                    t_syscall_args* s_args = malloc(sizeof(t_syscall_args));
+                    s_args->ctx = ctx;
+                    s_args->pcb = pcb;
+                    s_args->operacion = op_code;
+                    s_args->param = string_duplicate(param);
+                    s_args->fisicas = fisicas;
+                    
+                    pthread_t hilo_syscall;
+                    pthread_create(&hilo_syscall, NULL, hilo_manejo_syscall, s_args);
+                    pthread_detach(hilo_syscall);
+                } else {
+                    list_destroy_and_destroy_elements(fisicas, free);
+                }
+                
+                free(param);
+                
+                // Liberar Core
+                pthread_mutex_lock(&ctx->m_cores);
+                ctx->core_libre[core_id] = true;
+                ctx->core_pid[core_id] = -1;
                 pthread_mutex_unlock(&ctx->m_cores);
                 sem_post(&ctx->sem_cores_libres);
                 break;

@@ -71,19 +71,29 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
         int operacion_a_enviar = 0;
         if (desalojar == DESALOJO_EXIT) operacion_a_enviar = FIN_PROCESO;
         else if (desalojar == DESALOJO_FIN_QUANTUM) operacion_a_enviar = FIN_QUANTUM;
-        else if (desalojar == DESALOJO_PAGE_FAULT) operacion_a_enviar = PAGE_FAULT;
+        else if (desalojar == DESALOJO_SYSCALL_LOAD_BATCH) operacion_a_enviar = SYSCALL_LOAD_BATCH;
+        else if (desalojar == DESALOJO_SYSCALL_LABEL) operacion_a_enviar = SYSCALL_LABEL;
+        else if (desalojar == DESALOJO_SYSCALL_REPORT) operacion_a_enviar = SYSCALL_REPORT;
         
         t_buffer* buffer = buffer_create();
         buffer_add_int(buffer, job->jid);
         buffer_add_contexto(buffer, job->ctx_ejecucion);
         if (desalojar == DESALOJO_PAGE_FAULT) {
             buffer_add_int(buffer, ctx->pagina_fault);
+        } else if (desalojar == DESALOJO_SYSCALL_LOAD_BATCH || desalojar == DESALOJO_SYSCALL_LABEL || desalojar == DESALOJO_SYSCALL_REPORT) {
+            buffer_add_string(buffer, job->syscall_param);
+            int cant_fisicas = list_size(job->syscall_fisicas);
+            buffer_add_int(buffer, cant_fisicas);
+            for (int i=0; i<cant_fisicas; i++) {
+                int* f = list_get(job->syscall_fisicas, i);
+                buffer_add_int(buffer, *f);
+            }
+            list_destroy_and_destroy_elements(job->syscall_fisicas, free);
         }
         enviar_paquete(ctx->socket_planificador, operacion_a_enviar, buffer);
+        buffer_destroy(buffer);
         
-        log_info(ctx->logger, "Devolviendo contexto del JID %d al Planificador (Motivo: %s)", 
-                 job->jid, (operacion_a_enviar == FIN_PROCESO) ? "EXIT" : 
-                           (operacion_a_enviar == PAGE_FAULT) ? "PAGE FAULT" : "FIN QUANTUM");
+        log_info(ctx->logger, "Devolviendo contexto del JID %d al Planificador (Motivo: %d)", job->jid, operacion_a_enviar);
     }
 }
 
