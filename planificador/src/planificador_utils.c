@@ -344,7 +344,7 @@ static void* hilo_servicio_loader(void* arg) {
                 enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf);
                 buffer_destroy(buf);
                 
-                int op = recibir_operacion(ctx->socket_placa);
+                (void)recibir_operacion(ctx->socket_placa);
                 t_buffer* resp = recibir_buffer(ctx->socket_placa);
                 buffer_destroy(resp);
                 pthread_mutex_unlock(&ctx->m_placa_sync);
@@ -427,7 +427,7 @@ static void* hilo_servicio_labeler(void* arg) {
             enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf);
             buffer_destroy(buf);
             
-            int op = recibir_operacion(ctx->socket_placa);
+            (void)recibir_operacion(ctx->socket_placa);
             t_buffer* resp = recibir_buffer(ctx->socket_placa);
             buffer_destroy(resp);
             pthread_mutex_unlock(&ctx->m_placa_sync);
@@ -484,7 +484,7 @@ static void* hilo_servicio_logger(void* arg) {
             enviar_paquete(ctx->socket_placa, LEER_MEMORIA, buf);
             buffer_destroy(buf);
             
-            int op = recibir_operacion(ctx->socket_placa);
+            (void)recibir_operacion(ctx->socket_placa);
             t_buffer* resp = recibir_buffer(ctx->socket_placa);
             t_buffer_reader* r = buffer_reader_create(resp);
             int total_leido = buffer_read_int(r);
@@ -1139,7 +1139,7 @@ static void* atender_cliente(void* arg) {
                 enviar_paquete(ctx->socket_placa, LIBERAR_ESPACIO, buf_placa);
                 buffer_destroy(buf_placa);
                 
-                int op_placa = recibir_operacion(ctx->socket_placa);
+                (void)recibir_operacion(ctx->socket_placa);
                 t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
                 buffer_destroy(buf_resp_placa);
                 pthread_mutex_unlock(&ctx->m_placa_sync);

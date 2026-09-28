@@ -5,7 +5,7 @@
 #include <commons/collections/list.h>
 #include "estructuras_core.h"
 #include "instrucciones.h"
-#include "utils/sockets.h"
+#include <utils/sockets/sockets.h>
 
 // Motivos de desalojo/interrupción locales
 #define CONTINUAR_CICLO 0

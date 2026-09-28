@@ -1,4 +1,4 @@
-#include "hello.h"
+#include "../hello/hello.h"
 
 void saludar(char* quien) {
     printf("Hola desde %s!!\n", quien);

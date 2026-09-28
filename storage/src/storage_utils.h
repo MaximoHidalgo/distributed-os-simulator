@@ -8,8 +8,8 @@
 #include <commons/config.h>
 #include <commons/log.h>
 
-#include <utils/sockets.h>
-#include <utils/hello.h>
+#include <utils/sockets/sockets.h>
+#include <utils/hello/hello.h>
 
 #include "filesystem.h"
 

@@ -3,7 +3,7 @@
 
 #include <stdlib.h>
 #include <stdint.h>
-#include "estructuras_comunes.h"
+#include "../dominio/estructuras_comunes.h"
 
 //=======================================================================================================
 //                      ESTRUCTURAS DE SERIALIZACION

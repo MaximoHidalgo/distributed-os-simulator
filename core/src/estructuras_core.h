@@ -3,7 +3,7 @@
 
 #include <commons/log.h>
 #include <commons/config.h>
-#include "utils/estructuras_comunes.h"
+#include <utils/dominio/estructuras_comunes.h>
 
 typedef struct {
     int id_core;

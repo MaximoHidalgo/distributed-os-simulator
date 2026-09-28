@@ -2,8 +2,8 @@
 #define PROCESO
 
 
-#include "utils/enum_general.h"
-#include "utils/estructuras_comunes.h"
+#include <utils/dominio/enum_general.h>
+#include <utils/dominio/estructuras_comunes.h>
 #include <stdint.h>
 #include <commons/temporal.h>
 

@@ -1,5 +1,5 @@
 #include "mmu.h"
-#include "utils/sockets.h"
+#include <utils/sockets/sockets.h>
 #include <stdlib.h>
 
 int mmu_traducir(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t tam_pagina, uint32_t* dir_fisica) {
