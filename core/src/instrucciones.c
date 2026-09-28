@@ -20,6 +20,7 @@ t_instruction INSTRUCTION_SET[] = {
     {"FORWARD", instr_forward},
     {"BACKWARD", instr_backward},
     {"UPDATE", instr_update},
+    {"INIT_JOB", syscall_init_job},
     {NULL, NULL}
 };
 

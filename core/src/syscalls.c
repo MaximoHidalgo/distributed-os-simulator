@@ -26,6 +26,22 @@ int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) 
     return 0; 
 }
 
+int syscall_init_job(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
+    log_info(ctx->logger, "## JID: %d - Ejecutando: INIT_JOB - Archivo: %s", job->jid, instr->parametro1);
+    
+    t_buffer* buffer = buffer_create();
+    buffer_add_string(buffer, instr->parametro1);
+    enviar_paquete(ctx->socket_planificador, SYSCALL_INIT_JOB, buffer);
+    buffer_destroy(buffer);
+
+    int op_code = recibir_operacion(ctx->socket_planificador);
+    if (op_code != HANDSHAKE_EXITOSO && op_code != CHECKPOINT_OK) { // We can use CHECKPOINT_OK or define a standard OK
+        log_error(ctx->logger, "Error al crear Job desde INIT_JOB");
+    }
+
+    return 0; // No bloquea al job original
+}
+
 // -------------------------------------------------------------
 // SYSCALLS BLOQUEANTES (El Core avisa al Planificador y Desaloja)
 // -------------------------------------------------------------

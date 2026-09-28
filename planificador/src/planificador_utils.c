@@ -33,6 +33,7 @@ static void validar_y_cargar_configuracion(t_contexto_planificador* ctx, char* c
     ctx->quantum = config_get_int_value(ctx->config, "RR_QUANTUM");
     ctx->hrrn_alfa = config_get_double_value(ctx->config, "HRRN_ALFA");
     ctx->estimacion_inicial = config_get_double_value(ctx->config, "ESTIMACION_INICIAL");
+    ctx->grado_multiprogramacion = config_get_int_value(ctx->config, "GRADO_MULTIPROGRAMACION");
 }
 
 void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config_path) {
@@ -59,6 +60,8 @@ void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config
 
    pthread_cond_init(&ctx->cond_hilos_ready, NULL);
    sem_init(&ctx->sem_cores_libres, 0, 0);
+   sem_init(&ctx->sem_multiprogramacion, 0, ctx->grado_multiprogramacion);
+   sem_init(&ctx->sem_new_jobs, 0, 0);
 }
 
 void conectar_con_servidores(t_contexto_planificador* ctx) {
@@ -192,9 +195,26 @@ void encolar_en_ready(t_contexto_planificador* ctx, t_pcb* pcb) {
 }
 
 // 
-void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, int pid) {
+static int next_jid = 0;
+
+void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path) {
+    int pid = next_jid++;
+
     t_pcb* pcb = crear_pcb(ctx, pid);
     if (pcb == NULL) return;
+
+    // Avisar a la Placa sobre la creación del Job
+    t_buffer* buf_placa = buffer_create();
+    buffer_add_int(buf_placa, pid);
+    buffer_add_string(buf_placa, path);
+    enviar_paquete(ctx->socket_placa, CREAR_JOB, buf_placa); // NEED TO DEFINE CREAR_JOB in enum_general.h
+    buffer_destroy(buf_placa);
+    // Wait for Placa OK
+    int op_placa = recibir_operacion(ctx->socket_placa);
+    if (op_placa != HANDSHAKE_EXITOSO && op_placa != CHECKPOINT_OK) {
+        log_error(ctx->logger, "Error al inicializar Job %d en Placa", pid);
+        // Free pcb...
+    }
 
     // Paso por NEW (Largo Plazo)
     pthread_mutex_lock(&ctx->m_new);
@@ -203,14 +223,8 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, int pid) {
 
     log_info(ctx->logger, "## Se crea el proceso PID: %d en NEW", pcb->pid);
 
-    // Transición de NEW a READY
-    pthread_mutex_lock(&ctx->m_new);
-    list_remove_element(ctx->cola_new, pcb);
-    pthread_mutex_unlock(&ctx->m_new);
-
-    encolar_en_ready(ctx, pcb);
-
-    log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
+    // Notificar al hilo de largo plazo que hay un nuevo Job en NEW
+    sem_post(&ctx->sem_new_jobs);
 }
 
 // Algoritmo de Corto Plazo: HRRN / FIFO / RR
@@ -406,9 +420,22 @@ static void* hilo_corto_plazo(void* arg) {
 }
 
 void iniciar_hilos_planificadores(t_contexto_planificador* ctx) {
-    pthread_t thread_cp;
+    pthread_t thread_cp, thread_lp;
     pthread_create(&thread_cp, NULL, hilo_corto_plazo, ctx);
     pthread_detach(thread_cp);
+    pthread_create(&thread_lp, NULL, hilo_largo_plazo, ctx);
+    pthread_detach(thread_lp);
+}
+
+void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
+    if (pcb->times->tiempo_en_ejecucion != NULL) {
+        int64_t t_real = temporal_gettime(pcb->times->tiempo_en_ejecucion);
+        temporal_destroy(pcb->times->tiempo_en_ejecucion);
+        pcb->times->tiempo_en_ejecucion = NULL;
+        
+        pcb->info_plani->estimacion_proxima_rafaga = ctx->hrrn_alfa * (double)t_real + (1.0 - ctx->hrrn_alfa) * pcb->info_plani->estimacion_proxima_rafaga;
+        log_info(ctx->logger, "PID %d, T_real = %ld, Nueva Estimacion = %f", pcb->pid, (long)t_real, pcb->info_plani->estimacion_proxima_rafaga);
+    }
 }
 
 static void* atender_cliente(void* arg) {
@@ -451,16 +478,6 @@ static void* atender_cliente(void* arg) {
             break;
         }
 
-void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
-    if (pcb->times->tiempo_en_ejecucion != NULL) {
-        int64_t t_real = temporal_gettime(pcb->times->tiempo_en_ejecucion);
-        temporal_destroy(pcb->times->tiempo_en_ejecucion);
-        pcb->times->tiempo_en_ejecucion = NULL;
-        
-        pcb->info_plani->estimacion_proxima_rafaga = ctx->hrrn_alfa * (double)t_real + (1.0 - ctx->hrrn_alfa) * pcb->info_plani->estimacion_proxima_rafaga;
-        log_info(ctx->logger, "PID %d, T_real = %ld, Nueva Estimacion = %f", pcb->pid, (long)t_real, pcb->info_plani->estimacion_proxima_rafaga);
-    }
-}
 
         switch (op_code) {
             case FIN_QUANTUM: {
@@ -554,6 +571,15 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
                     pthread_mutex_unlock(&ctx->m_exit);
 
                 log_info(ctx->logger, "## Finaliza el proceso PID: %d (Pasa a EXIT)", pcb->pid);
+                
+                // Notificar a placa para liberar memoria
+                t_buffer* buf_placa = buffer_create();
+                buffer_add_int(buf_placa, pcb->pid);
+                enviar_paquete(ctx->socket_placa, FINALIZAR_JOB, buf_placa);
+                buffer_destroy(buf_placa);
+
+                // Permitir que otro job pase de NEW a READY
+                sem_post(&ctx->sem_multiprogramacion);
                     }
 
                 // Liberar Core
@@ -719,6 +745,24 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
                 sem_post(&ctx->sem_cores_libres);
                 break;
             }
+            case SYSCALL_INIT_JOB: {
+                t_buffer* buf = recibir_buffer(socket_cliente);
+                t_buffer_reader* r = buffer_reader_create(buf);
+                char* path = buffer_read_string(r);
+                buffer_reader_destroy(r);
+                buffer_destroy(buf);
+                
+                log_info(ctx->logger, "## Solicitud de INIT_JOB recibida. Archivo: %s", path);
+                
+                // Enviar OK al core
+                enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+
+                // Ingresar proceso al sistema
+                ingresar_proceso_al_sistema(ctx, path);
+                
+                free(path);
+                break;
+            }
             default:
                 break;
         }
@@ -790,18 +834,22 @@ void procesar_llegada(t_pcb* proceso, t_contexto_planificador* ctx_comunicacion)
   //   break;
   // }
 }
-void planificador_largo_plazo(t_pcb* pcb, t_contexto_planificador* ctx_comunicacion){
-  // int estado_auxiliar;
-  // if(queue_is_empty(cola_ready)&&queue_is_empty(cola_block)){
-  //   pcb->info_plani->estado_proceso_anterior = pcb->info_plani->estado_proceso_actual;
-  //   pcb->info_plani->estado_proceso_actual = ESTADO_READY;
-  // }else if(pcb->info_plani->estado_proceso_actual == ESTADO_EXEC){
-  //   t_buffer* buffer = NULL;
-  //   buffer_add_int(buffer,pcb->info_plani->id_proceso); 
-  //   enviar_paquete(ctx_comunicacion->socket_placa,FINALIZAR_JOB,buffer);
-  //   pcb->info_plani->estado_proceso_anterior = pcb->info_plani->estado_proceso_actual;
-  //   pcb->info_plani->estado_proceso_actual = ESTADO_EXIT;
-  // }
+void* hilo_largo_plazo(void* arg) {
+    t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
+    while(1) {
+        sem_wait(&ctx->sem_new_jobs);
+        sem_wait(&ctx->sem_multiprogramacion);
+        
+        pthread_mutex_lock(&ctx->m_new);
+        t_pcb* pcb = list_remove(ctx->cola_new, 0);
+        pthread_mutex_unlock(&ctx->m_new);
+        
+        if (pcb) {
+            encolar_en_ready(ctx, pcb);
+            log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
+        }
+    }
+    return NULL;
 }
 
 void planificador_corto_plazo(t_pcb* proceso, t_contexto_planificador* ctx_comunicacion){

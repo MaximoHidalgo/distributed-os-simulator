@@ -29,6 +29,7 @@ typedef struct {
     int quantum;
     double hrrn_alfa;
     double estimacion_inicial;
+    int grado_multiprogramacion;
 
     // Colas de Estados
     t_list* cola_new;
@@ -46,6 +47,8 @@ typedef struct {
 
     pthread_cond_t cond_hilos_ready; // Variable de condición para despertar al planificador
     sem_t sem_cores_libres; // Para no hacer busy waiting de cores
+    sem_t sem_multiprogramacion;
+    sem_t sem_new_jobs;
 } t_contexto_planificador;
 
 typedef struct {
@@ -70,8 +73,9 @@ void iniciar_planificacion(t_contexto_planificador* ctx, char* path_codigo);
 
 // Faltantes de antes
 void iniciar_hilos_planificadores(t_contexto_planificador* ctx);
+void* hilo_largo_plazo(void* arg);
 t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid);
-void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, int pid);
+void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path);
 void encolar_en_ready(t_contexto_planificador* ctx, t_pcb* pcb);
 
 #endif
