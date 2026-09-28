@@ -57,6 +57,7 @@ void inicializar_entorno_planificador(t_contexto_planificador* ctx, char* config
     pthread_mutex_init(&ctx->m_blocked, NULL);
     pthread_mutex_init(&ctx->m_exit, NULL);
     pthread_mutex_init(&ctx->m_cores, NULL);
+    pthread_mutex_init(&ctx->m_placa_sync, NULL);
 
    pthread_cond_init(&ctx->cond_hilos_ready, NULL);
    sem_init(&ctx->sem_cores_libres, 0, 0);
@@ -761,6 +762,77 @@ static void* atender_cliente(void* arg) {
                 ingresar_proceso_al_sistema(ctx, path);
                 
                 free(path);
+                break;
+            }
+            case SYSCALL_ALLOC: {
+                t_buffer* buf = recibir_buffer(socket_cliente);
+                t_buffer_reader* r = buffer_reader_create(buf);
+                int pid = buffer_read_int(r);
+                int tamanio = buffer_read_int(r);
+                buffer_reader_destroy(r);
+                buffer_destroy(buf);
+                
+                log_info(ctx->logger, "## Solicitud de ALLOC recibida. PID: %d, Tamaño: %d", pid, tamanio);
+                
+                // Sync con Placa
+                pthread_mutex_lock(&ctx->m_placa_sync);
+                t_buffer* buf_placa = buffer_create();
+                buffer_add_int(buf_placa, pid);
+                buffer_add_int(buf_placa, tamanio);
+                enviar_paquete(ctx->socket_placa, ASIGNAR_ESPACIO, buf_placa);
+                buffer_destroy(buf_placa);
+                
+                int op_placa = recibir_operacion(ctx->socket_placa);
+                if (op_placa == HANDSHAKE_EXITOSO) { 
+                    t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
+                    t_buffer_reader* rp = buffer_reader_create(buf_resp_placa);
+                    int dir_logica = buffer_read_int(rp);
+                    buffer_reader_destroy(rp);
+                    buffer_destroy(buf_resp_placa);
+                    pthread_mutex_unlock(&ctx->m_placa_sync);
+                    
+                    enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+                    t_buffer* buf_resp_core = buffer_create();
+                    buffer_add_int(buf_resp_core, dir_logica);
+                    enviar_paquete(socket_cliente, ASIGNAR_ESPACIO, buf_resp_core); 
+                    buffer_destroy(buf_resp_core);
+                } else {
+                    t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
+                    buffer_destroy(buf_resp_placa); 
+                    pthread_mutex_unlock(&ctx->m_placa_sync);
+                    
+                    enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
+                }
+                break;
+            }
+            case SYSCALL_FREE: {
+                t_buffer* buf = recibir_buffer(socket_cliente);
+                t_buffer_reader* r = buffer_reader_create(buf);
+                int pid = buffer_read_int(r);
+                int dir_logica = buffer_read_int(r);
+                buffer_reader_destroy(r);
+                buffer_destroy(buf);
+                
+                log_info(ctx->logger, "## Solicitud de FREE recibida. PID: %d, Dir Logica: %d", pid, dir_logica);
+                
+                // Sync con Placa
+                pthread_mutex_lock(&ctx->m_placa_sync);
+                t_buffer* buf_placa = buffer_create();
+                buffer_add_int(buf_placa, pid);
+                buffer_add_int(buf_placa, dir_logica);
+                enviar_paquete(ctx->socket_placa, LIBERAR_ESPACIO, buf_placa);
+                buffer_destroy(buf_placa);
+                
+                int op_placa = recibir_operacion(ctx->socket_placa);
+                t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
+                buffer_destroy(buf_resp_placa);
+                pthread_mutex_unlock(&ctx->m_placa_sync);
+                
+                enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+                t_buffer* buf_resp_core = buffer_create();
+                enviar_paquete(socket_cliente, LIBERAR_ESPACIO, buf_resp_core);
+                buffer_destroy(buf_resp_core);
+                
                 break;
             }
             default:

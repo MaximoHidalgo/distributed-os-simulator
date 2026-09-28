@@ -5,23 +5,49 @@
 // SYSCALLS NO BLOQUEANTES (El Core espera respuesta síncrona del Planificador)
 // -------------------------------------------------------------
 
+static int desalojar_por_syscall(t_job_actual* job, t_contexto_core* ctx, char* log_msg, int codigo_desalojo);
+
+
 int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
-    uint32_t tamanio = atoi(instr->parametro1);
+    uint32_t tamanio = atoi(instr->parametro2);
     log_info(ctx->logger, "## JID: %d - Ejecutando: ALLOC - Tamaño: %d", job->jid, tamanio);
     
-    // [TODO] Enviar peticion ALLOC al Planificador con el tamaño
-    // Esperar respuesta. Si es OK -> return 0
-    // Si es ERROR (Out of Memory) -> setear desalojo por OUT_OF_MEMORY y return 1
+    t_buffer* buffer = buffer_create();
+    buffer_add_int(buffer, job->jid);
+    buffer_add_int(buffer, tamanio);
+    enviar_paquete(ctx->socket_planificador, SYSCALL_ALLOC, buffer);
+    buffer_destroy(buffer);
     
-    return 0; // Provisto que sale bien
+    int op_code = recibir_operacion(ctx->socket_planificador);
+    if (op_code == HANDSHAKE_EXITOSO) { 
+        t_buffer* resp = recibir_buffer(ctx->socket_planificador);
+        t_buffer_reader* r = buffer_reader_create(resp);
+        uint32_t dir_logica = buffer_read_int(r);
+        buffer_reader_destroy(r);
+        buffer_destroy(resp);
+        
+        asignar_valor_a_registro(job->ctx_ejecucion, instr->parametro1, dir_logica);
+        return 0;
+    } else {
+        return desalojar_por_syscall(job, ctx, "Falta de Memoria", DESALOJO_EXIT); // Termina por Out of Memory
+    }
 }
 
 int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
     uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro1);
     log_info(ctx->logger, "## JID: %d - Ejecutando: FREE - Dir Logica: %d", job->jid, dir_logica);
     
-    // [TODO] Enviar peticion FREE al Planificador con la direccion logica
-    // Esperar respuesta (OK o ERROR).
+    t_buffer* buffer = buffer_create();
+    buffer_add_int(buffer, job->jid);
+    buffer_add_int(buffer, dir_logica);
+    enviar_paquete(ctx->socket_planificador, SYSCALL_FREE, buffer);
+    buffer_destroy(buffer);
+    
+    int op_code = recibir_operacion(ctx->socket_planificador);
+    if (op_code == HANDSHAKE_EXITOSO) {
+        t_buffer* resp = recibir_buffer(ctx->socket_planificador);
+        buffer_destroy(resp);
+    }
     
     return 0; 
 }

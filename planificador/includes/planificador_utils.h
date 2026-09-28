@@ -44,6 +44,7 @@ typedef struct {
     pthread_mutex_t m_exec;
     pthread_mutex_t m_blocked;
     pthread_mutex_t m_exit;
+    pthread_mutex_t m_placa_sync;
 
     pthread_cond_t cond_hilos_ready; // Variable de condición para despertar al planificador
     sem_t sem_cores_libres; // Para no hacer busy waiting de cores
