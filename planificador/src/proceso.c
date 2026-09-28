@@ -21,6 +21,9 @@ void crear_proceso(t_pcb* proceso_nuevo, int id_proceso){
   proceso_nuevo->times->tiempo_estado_actual = temporal_create(); //tiempo transcurriendo
   proceso_nuevo->times->tiempo_estado_anterior = temporal_create();
   temporal_stop(proceso_nuevo->times->tiempo_estado_anterior); //tiempo de creacion
+  proceso_nuevo->times->acumulado_espera_ready = 0;
+  proceso_nuevo->times->acumulado_espera_new = 0;
+  proceso_nuevo->times->acumulado_ejecucion = 0;
 }
 
 void inicializar_contexto_ejecucion(t_contexto_ejecucion* ctx_ejecucion){

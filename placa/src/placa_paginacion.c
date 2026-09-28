@@ -57,7 +57,6 @@ void limpiar_paginacion(t_contexto_placa* ctx) {
     
     if (ctx->paginas_en_ram) free(ctx->paginas_en_ram);
 
-    // [TODO] iterar el diccionario y destruir la lista de paginas de cada job
     if (ctx->tablas_paginas) dictionary_destroy_and_destroy_elements(ctx->tablas_paginas, destruir_tabla_paginas);
 }
 

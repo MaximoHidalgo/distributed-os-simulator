@@ -19,6 +19,9 @@ typedef struct {
   t_temporal* tiempo_en_ejecucion;
   t_temporal* tiempo_espera_en_ready;
   t_temporal* tiempo_espera_en_new;
+  int64_t acumulado_espera_ready;
+  int64_t acumulado_espera_new;
+  int64_t acumulado_ejecucion;
 } t_registroDeTiempo;
 
 // t_contexto_ejecucion movido a estructuras_comunes.h

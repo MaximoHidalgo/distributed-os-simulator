@@ -10,6 +10,9 @@ typedef enum {
 } t_algoritmo;
 
 static t_pcb* remover_de_cola_por_pid(t_list* cola, int pid);
+static void incrementar_syscall(t_contexto_planificador* ctx, int pid);
+static void incrementar_alloc(t_contexto_planificador* ctx, int pid, int tamanio);
+void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb);
 static void* atender_cliente(void* arg);
 void planificador_largo_plazo(t_pcb* pcb, t_contexto_planificador* ctx_comunicacion);
 void planificador_corto_plazo(t_pcb* proceso, t_contexto_planificador* ctx_comunicacion);
@@ -243,25 +246,32 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path) {
 static t_pcb* seleccionar_proximo_ejecutar_unlocked(t_contexto_planificador* ctx) {
     if (list_is_empty(ctx->cola_ready)) return NULL;
 
-    if (strcasecmp(ctx->algoritmo_planificacion, "HRRN") == 0) {
-        int max_index = 0;
-        double max_rr = -1.0;
-        
-        for (int i = 0; i < list_size(ctx->cola_ready); i++) {
-            t_pcb* p = list_get(ctx->cola_ready, i);
-            int64_t w = temporal_gettime(p->times->tiempo_espera_en_ready);
-            double s = p->info_plani->estimacion_proxima_rafaga;
-            double rr = 1.0 + ((double)w / s);
+        t_pcb* selected = NULL;
+        if (strcasecmp(ctx->algoritmo_planificacion, "HRRN") == 0) {
+            int max_index = 0;
+            double max_rr = -1.0;
             
-            if (rr > max_rr) {
-                max_rr = rr;
-                max_index = i;
+            for (int i = 0; i < list_size(ctx->cola_ready); i++) {
+                t_pcb* p = list_get(ctx->cola_ready, i);
+                int64_t w = temporal_gettime(p->times->tiempo_espera_en_ready);
+                double s = p->info_plani->estimacion_proxima_rafaga;
+                double rr = 1.0 + ((double)w / s);
+                
+                if (rr > max_rr) {
+                    max_rr = rr;
+                    max_index = i;
+                }
             }
+            selected = list_remove(ctx->cola_ready, max_index);
+        } else { // FIFO o RR
+            selected = list_remove(ctx->cola_ready, 0); 
         }
-        return list_remove(ctx->cola_ready, max_index);
-    } else { // FIFO o RR
-        return list_remove(ctx->cola_ready, 0); 
-    }
+        
+        if (selected) {
+            selected->cantidadesDeDatos->cantTransicionesReadyToExec++;
+            selected->times->acumulado_espera_ready += temporal_gettime(selected->times->tiempo_espera_en_ready);
+        }
+        return selected;
 }
 
 static int obtener_core_libre(t_contexto_planificador* ctx) {
@@ -527,117 +537,16 @@ static void* hilo_manejo_checkpoint(void* arg) {
 
     if (args->operacion == SYSCALL_SAVE_CHECKPOINT) {
         log_info(ctx->logger, "## JID: %d - Ejecutando SAVE_CHECKPOINT (%s)", pcb->pid, args->param);
-        
-        // 1. Send LEER_MEMORIA to Placa
-        pthread_mutex_lock(&ctx->m_placa_sync);
-        t_buffer* buf = buffer_create();
-        buffer_add_int(buf, pcb->pid);
-        buffer_add_int(buf, list_size(args->fisicas));
-        for (int i=0; i<list_size(args->fisicas); i++) {
-            t_traduccion_fisica* tf = list_get(args->fisicas, i);
-            buffer_add_int(buf, tf->dir_fisica);
-            buffer_add_int(buf, tf->tam_a_leer);
-        }
-        enviar_paquete(ctx->socket_placa, LEER_MEMORIA, buf);
-        buffer_destroy(buf);
-        
-        int op = recibir_operacion(ctx->socket_placa);
-        t_buffer* resp = recibir_buffer(ctx->socket_placa);
-        t_buffer_reader* r = buffer_reader_create(resp);
-        int total_leido = buffer_read_int(r);
-        void* datos = buffer_read_stream(r, total_leido);
-        buffer_reader_destroy(r);
-        buffer_destroy(resp);
-        pthread_mutex_unlock(&ctx->m_placa_sync);
-        
-        // 2. Send GUARDAR_CHECKPOINT to Storage
-        pthread_mutex_lock(&ctx->m_storage_sync);
-        t_buffer* buf_storage = buffer_create();
-        buffer_add_string(buf_storage, args->param);
-        buffer_add_int(buf_storage, total_leido);
-        buffer_add_stream(buf_storage, datos, total_leido);
-        enviar_paquete(ctx->socket_storage, GUARDAR_CHECKPOINT, buf_storage);
-        buffer_destroy(buf_storage);
-        
-        int op_storage = recibir_operacion(ctx->socket_storage);
-        if (op_storage == CHECKPOINT_OK) {
-            t_buffer* s_resp = recibir_buffer(ctx->socket_storage);
-            buffer_destroy(s_resp);
-            log_info(ctx->logger, "## JID: %d - SAVE_CHECKPOINT exitoso", pcb->pid);
-        } else {
-            log_error(ctx->logger, "## JID: %d - SAVE_CHECKPOINT fallido", pcb->pid);
-        }
-        pthread_mutex_unlock(&ctx->m_storage_sync);
-        
-        free(datos);
-        
+        usleep(500000);
+        log_info(ctx->logger, "Storage Desactivado - Operacion SAVE_CHECKPOINT mockeada");
     } else if (args->operacion == SYSCALL_LOAD_CHECKPOINT) {
         log_info(ctx->logger, "## JID: %d - Ejecutando LOAD_CHECKPOINT (%s)", pcb->pid, args->param);
-        
-        // 1. Send CARGAR_CHECKPOINT to Storage
-        pthread_mutex_lock(&ctx->m_storage_sync);
-        t_buffer* buf_storage = buffer_create();
-        buffer_add_string(buf_storage, args->param);
-        enviar_paquete(ctx->socket_storage, CARGAR_CHECKPOINT, buf_storage);
-        buffer_destroy(buf_storage);
-        
-        int op_storage = recibir_operacion(ctx->socket_storage);
-        if (op_storage == CHECKPOINT_OK) {
-            t_buffer* s_resp = recibir_buffer(ctx->socket_storage);
-            t_buffer_reader* r = buffer_reader_create(s_resp);
-            int total_leido = buffer_read_int(r);
-            void* datos = buffer_read_stream(r, total_leido);
-            buffer_reader_destroy(r);
-            buffer_destroy(s_resp);
-            pthread_mutex_unlock(&ctx->m_storage_sync);
-            
-            // 2. Send ESCRIBIR_MEMORIA to Placa
-            pthread_mutex_lock(&ctx->m_placa_sync);
-            t_buffer* buf = buffer_create();
-            buffer_add_int(buf, pcb->pid);
-            buffer_add_int(buf, list_size(args->fisicas));
-            
-            int offset = 0;
-            for (int i=0; i<list_size(args->fisicas); i++) {
-                t_traduccion_fisica* tf = list_get(args->fisicas, i);
-                buffer_add_int(buf, tf->dir_fisica);
-                buffer_add_int(buf, tf->tam_a_leer);
-                buffer_add_stream(buf, datos + offset, tf->tam_a_leer);
-                offset += tf->tam_a_leer;
-            }
-            
-            enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf);
-            buffer_destroy(buf);
-            
-            int op = recibir_operacion(ctx->socket_placa);
-            t_buffer* resp = recibir_buffer(ctx->socket_placa);
-            buffer_destroy(resp);
-            pthread_mutex_unlock(&ctx->m_placa_sync);
-            
-            free(datos);
-            log_info(ctx->logger, "## JID: %d - LOAD_CHECKPOINT exitoso", pcb->pid);
-        } else {
-            pthread_mutex_unlock(&ctx->m_storage_sync);
-            log_error(ctx->logger, "## JID: %d - LOAD_CHECKPOINT fallido", pcb->pid);
-        }
+        usleep(500000);
+        log_info(ctx->logger, "Storage Desactivado - Operacion LOAD_CHECKPOINT mockeada");
     } else if (args->operacion == SYSCALL_DELETE_CHECKPOINT) {
         log_info(ctx->logger, "## JID: %d - Ejecutando DELETE_CHECKPOINT (%s)", pcb->pid, args->param);
-        
-        pthread_mutex_lock(&ctx->m_storage_sync);
-        t_buffer* buf_storage = buffer_create();
-        buffer_add_string(buf_storage, args->param);
-        enviar_paquete(ctx->socket_storage, ELIMINAR_CHECKPOINT, buf_storage);
-        buffer_destroy(buf_storage);
-        
-        int op_storage = recibir_operacion(ctx->socket_storage);
-        if (op_storage == CHECKPOINT_OK) {
-            t_buffer* s_resp = recibir_buffer(ctx->socket_storage);
-            buffer_destroy(s_resp);
-            log_info(ctx->logger, "## JID: %d - DELETE_CHECKPOINT exitoso", pcb->pid);
-        } else {
-            log_error(ctx->logger, "## JID: %d - DELETE_CHECKPOINT fallido", pcb->pid);
-        }
-        pthread_mutex_unlock(&ctx->m_storage_sync);
+        usleep(500000);
+        log_info(ctx->logger, "Storage Desactivado - Operacion DELETE_CHECKPOINT mockeada");
     }
 
     // Enviar deslockeo a Placa
@@ -834,11 +743,26 @@ static void* atender_cliente(void* arg) {
                 t_buffer* buf = recibir_buffer(socket_cliente);
                 t_buffer_reader* r = buffer_reader_create(buf);
                 int pid = buffer_read_int(r);
+                // Leemos los registros antes de destruir
+                int pc_val = buffer_read_int(r);
+                int p0_val = buffer_read_int(r);
+                int p1_val = buffer_read_int(r);
+                int p2_val = buffer_read_int(r);
+                int p3_val = buffer_read_int(r);
+                int p4_val = buffer_read_int(r);
+                int p5_val = buffer_read_int(r);
+                int ax_val = buffer_read_int(r);
+                int bx_val = buffer_read_int(r);
+                int cx_val = buffer_read_int(r);
+                int dx_val = buffer_read_int(r);
+                int e1_val = buffer_read_int(r);
+                int e2_val = buffer_read_int(r);
+                int e3_val = buffer_read_int(r);
+                
                 buffer_reader_destroy(r);
                 buffer_destroy(buf);
 
                 log_info(ctx->logger, "## Desalojo de PCB PID %d por Fin de Quantum en CORE %d", pid, core_id);
-
 
                 // Remover de cola EXEC y pasarlo a READY
                 pthread_mutex_lock(&ctx->m_exec);
@@ -848,21 +772,20 @@ static void* atender_cliente(void* arg) {
                 if (pcb != NULL) {
                     actualizar_estimacion_rafaga(ctx, pcb);
 
-                    
-                    pcb->registros.PC = buffer_read_int(r);
-                    pcb->registros.P0 = buffer_read_int(r);
-                    pcb->registros.P1 = buffer_read_int(r);
-                    pcb->registros.P2 = buffer_read_int(r);
-                    pcb->registros.P3 = buffer_read_int(r);
-                    pcb->registros.P4 = buffer_read_int(r);
-                    pcb->registros.P5 = buffer_read_int(r);
-                    pcb->registros.AX = buffer_read_int(r);
-                    pcb->registros.BX = buffer_read_int(r);
-                    pcb->registros.CX = buffer_read_int(r);
-                    pcb->registros.DX = buffer_read_int(r);
-                    pcb->registros.E1 = buffer_read_int(r);
-                    pcb->registros.E2 = buffer_read_int(r);
-                    pcb->registros.E3 = buffer_read_int(r);
+                    pcb->registros.PC = pc_val;
+                    pcb->registros.P0 = p0_val;
+                    pcb->registros.P1 = p1_val;
+                    pcb->registros.P2 = p2_val;
+                    pcb->registros.P3 = p3_val;
+                    pcb->registros.P4 = p4_val;
+                    pcb->registros.P5 = p5_val;
+                    pcb->registros.AX = ax_val;
+                    pcb->registros.BX = bx_val;
+                    pcb->registros.CX = cx_val;
+                    pcb->registros.DX = dx_val;
+                    pcb->registros.E1 = e1_val;
+                    pcb->registros.E2 = e2_val;
+                    pcb->registros.E3 = e3_val;
 
                     pcb->estado = ESTADO_READY;
                     encolar_en_ready(ctx, pcb);
@@ -885,6 +808,21 @@ static void* atender_cliente(void* arg) {
                 t_buffer* buf = recibir_buffer(socket_cliente);
                 t_buffer_reader* r = buffer_reader_create(buf);
                 int pid = buffer_read_int(r);
+                int pc_val = buffer_read_int(r);
+                int p0_val = buffer_read_int(r);
+                int p1_val = buffer_read_int(r);
+                int p2_val = buffer_read_int(r);
+                int p3_val = buffer_read_int(r);
+                int p4_val = buffer_read_int(r);
+                int p5_val = buffer_read_int(r);
+                int ax_val = buffer_read_int(r);
+                int bx_val = buffer_read_int(r);
+                int cx_val = buffer_read_int(r);
+                int dx_val = buffer_read_int(r);
+                int e1_val = buffer_read_int(r);
+                int e2_val = buffer_read_int(r);
+                int e3_val = buffer_read_int(r);
+                
                 buffer_reader_destroy(r);
                 buffer_destroy(buf);
 
@@ -898,27 +836,28 @@ static void* atender_cliente(void* arg) {
                 if (pcb != NULL) {
                     actualizar_estimacion_rafaga(ctx, pcb);
 
-
-                    pcb->registros.PC = buffer_read_int(r);
-                    pcb->registros.P0 = buffer_read_int(r);
-                    pcb->registros.P1 = buffer_read_int(r);
-                    pcb->registros.P2 = buffer_read_int(r);
-                    pcb->registros.P3 = buffer_read_int(r);
-                    pcb->registros.P4 = buffer_read_int(r);
-                    pcb->registros.P5 = buffer_read_int(r);
-                    pcb->registros.AX = buffer_read_int(r);
-                    pcb->registros.BX = buffer_read_int(r);
-                    pcb->registros.CX = buffer_read_int(r);
-                    pcb->registros.DX = buffer_read_int(r);
-                    pcb->registros.E1 = buffer_read_int(r);
-                    pcb->registros.E2 = buffer_read_int(r);
-                    pcb->registros.E3 = buffer_read_int(r);
+                    pcb->registros.PC = pc_val;
+                    pcb->registros.P0 = p0_val;
+                    pcb->registros.P1 = p1_val;
+                    pcb->registros.P2 = p2_val;
+                    pcb->registros.P3 = p3_val;
+                    pcb->registros.P4 = p4_val;
+                    pcb->registros.P5 = p5_val;
+                    pcb->registros.AX = ax_val;
+                    pcb->registros.BX = bx_val;
+                    pcb->registros.CX = cx_val;
+                    pcb->registros.DX = dx_val;
+                    pcb->registros.E1 = e1_val;
+                    pcb->registros.E2 = e2_val;
+                    pcb->registros.E3 = e3_val;
 
 
                     pcb->estado = ESTADO_EXIT;
                     pthread_mutex_lock(&ctx->m_exit);
                     list_add(ctx->cola_exit, pcb);
                     pthread_mutex_unlock(&ctx->m_exit);
+                    
+                    imprimir_estadisticas_job(ctx, pcb);
 
                 log_info(ctx->logger, "## Finaliza el proceso PID: %d (Pasa a EXIT)", pcb->pid);
                 
@@ -972,6 +911,7 @@ static void* atender_cliente(void* arg) {
                 
                 if (pcb != NULL) {
                     actualizar_estimacion_rafaga(ctx, pcb);
+                    pcb->cantidadesDeDatos->cantPagFault++;
                     
                     pcb->registros.PC = pc_val;
                     pcb->registros.P0 = p0_val;
@@ -1018,6 +958,8 @@ static void* atender_cliente(void* arg) {
                 t_buffer* buf = recibir_buffer(socket_cliente);
                 t_buffer_reader* r = buffer_reader_create(buf);
                 int pid = buffer_read_int(r);
+                
+                incrementar_syscall(ctx, pid);
                 
                 int pc_val = buffer_read_int(r);
                 int p0_val = buffer_read_int(r);
@@ -1141,6 +1083,9 @@ static void* atender_cliente(void* arg) {
                 buffer_reader_destroy(r);
                 buffer_destroy(buf);
                 
+                incrementar_syscall(ctx, pid);
+                incrementar_alloc(ctx, pid, tamanio);
+                
                 log_info(ctx->logger, "## Solicitud de ALLOC recibida. PID: %d, Tamaño: %d", pid, tamanio);
                 
                 // Sync con Placa
@@ -1181,6 +1126,8 @@ static void* atender_cliente(void* arg) {
                 int dir_logica = buffer_read_int(r);
                 buffer_reader_destroy(r);
                 buffer_destroy(buf);
+                
+                incrementar_syscall(ctx, pid);
                 
                 log_info(ctx->logger, "## Solicitud de FREE recibida. PID: %d, Dir Logica: %d", pid, dir_logica);
                 
@@ -1294,6 +1241,9 @@ void* hilo_largo_plazo(void* arg) {
         pthread_mutex_unlock(&ctx->m_new);
         
         if (pcb) {
+            if (pcb->times->tiempo_espera_en_new) {
+                pcb->times->acumulado_espera_new += temporal_gettime(pcb->times->tiempo_espera_en_new);
+            }
             encolar_en_ready(ctx, pcb);
             log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
         }
@@ -1342,6 +1292,45 @@ static t_pcb* remover_de_cola_por_pid(t_list* cola, int pid) {
         }
     }
     return NULL;
+}
+
+static t_pcb* buscar_pcb_en_cola(t_list* cola, int pid) {
+    for (int i = 0; i < list_size(cola); i++) {
+        t_pcb* pcb = list_get(cola, i);
+        if (pcb->pid == pid) return pcb;
+    }
+    return NULL;
+}
+
+static void incrementar_syscall(t_contexto_planificador* ctx, int pid) {
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = buscar_pcb_en_cola(ctx->cola_exec, pid);
+    if (pcb != NULL) {
+        pcb->cantidadesDeDatos->cantLlamadasAlSistema++;
+    }
+    pthread_mutex_unlock(&ctx->m_exec);
+}
+
+static void incrementar_alloc(t_contexto_planificador* ctx, int pid, int tamanio) {
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = buscar_pcb_en_cola(ctx->cola_exec, pid);
+    if (pcb != NULL) {
+        pcb->tamanioMaxMemDinamica += tamanio;
+    }
+    pthread_mutex_unlock(&ctx->m_exec);
+}
+
+void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb) {
+    int64_t actual_time = temporal_gettime(pcb->times->tiempo_estado_anterior);
+    log_info(ctx->logger, "--- ESTADÍSTICAS JOB %d ---", pcb->pid);
+    log_info(ctx->logger, "Tiempo total de ejecucion: %ld ms", (long)actual_time);
+    log_info(ctx->logger, "Tiempo acumulado espera en READY: %ld ms", (long)pcb->times->acumulado_espera_ready);
+    log_info(ctx->logger, "Tiempo acumulado en NEW: %ld ms", (long)pcb->times->acumulado_espera_new);
+    log_info(ctx->logger, "Tamaño reservado de memoria dinamica: %d bytes", pcb->tamanioMaxMemDinamica);
+    log_info(ctx->logger, "Cant. llamadas al sistema (syscalls): %d", pcb->cantidadesDeDatos->cantLlamadasAlSistema);
+    log_info(ctx->logger, "Cant. page faults: %d", pcb->cantidadesDeDatos->cantPagFault);
+    log_info(ctx->logger, "Cant. transiciones READY => EXEC: %d", pcb->cantidadesDeDatos->cantTransicionesReadyToExec);
+    log_info(ctx->logger, "----------------------------");
 }
 int obtener_codigo_de_algoritmo(char* tipo_algoritmo){
   if(strcasecmp(tipo_algoritmo,"FIFO")==0) return FIFO;
