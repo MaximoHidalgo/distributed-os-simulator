@@ -1,8 +1,10 @@
 #include "storage_utils.h"
 
+#include <string.h>
+
 typedef struct {
-    int socket_cliente;
     t_contexto_storage* ctx;
+    int socket_cliente;
 } t_hilo_cliente;
 
 static void validar_y_cargar_configuracion(t_contexto_storage* ctx, char* config_path) {
@@ -20,120 +22,382 @@ static void validar_y_cargar_configuracion(t_contexto_storage* ctx, char* config
 
     ctx->logger = log_create("STORAGE.log", "STORAGE", 1, log_level_from_string(level_log));
 
-    if (ctx->logger == NULL) {
-        config_destroy(ctx->config);
-        printf("Error: No se pudo crear el logger.\n");
-        exit(EXIT_FAILURE);
-    }
+    char* propiedades[] = {
+        "PUERTO_ESCUCHA",
+        "PATH_STORAGE",
+        "CANT_BLOQUES",
+        "TAM_BLOQUE",
+        "BLOQUES_DIRECTORIO",
+        "RETARDO_ACCESO_BLOQUE",
+        "RETARDO_COMMIT"
+    };
 
-    if (!config_has_property(ctx->config, "PUERTO_ESCUCHA") ||
-        !config_has_property(ctx->config, "PATH_STORAGE") ||
-        !config_has_property(ctx->config, "CANT_BLOQUES") ||
-        !config_has_property(ctx->config, "TAM_BLOQUE") ||
-        !config_has_property(ctx->config, "BLOQUES_DIRECTORIO")) {
-
-        log_error(ctx->logger, "Error: Falta una propiedad obligatoria en la configuracion.");
-        log_destroy(ctx->logger);
-        config_destroy(ctx->config);
-        exit(EXIT_FAILURE);
+    for (size_t i = 0; i < sizeof(propiedades) / sizeof(propiedades[0]); i++) {
+        if (!config_has_property(ctx->config, propiedades[i])) {
+            log_error(ctx->logger, "Falta la clave %s en la configuracion.", propiedades[i]);
+            exit(EXIT_FAILURE);
+        }
     }
 }
 
-void inicializar_entorno_storage(t_contexto_storage* ctx, char* config_path) {
-    validar_y_cargar_configuracion(ctx, config_path);
-
+static void inicializar_filesystem(t_contexto_storage* ctx) {
     char* path_storage = config_get_string_value(ctx->config, "PATH_STORAGE");
-    int cant_bloques = config_get_int_value(ctx->config, "CANT_BLOQUES");
-    int tam_bloque = config_get_int_value(ctx->config, "TAM_BLOQUE");
-    int bloques_directorio = config_get_int_value(ctx->config, "BLOQUES_DIRECTORIO");
+    uint32_t cant_bloques = config_get_int_value(ctx->config, "CANT_BLOQUES");
+    uint32_t tam_bloque = config_get_int_value(ctx->config, "TAM_BLOQUE");
+    uint32_t bloques_directorio = config_get_int_value(ctx->config, "BLOQUES_DIRECTORIO");
+    uint32_t retardo_acceso = config_get_int_value(ctx->config, "RETARDO_ACCESO_BLOQUE");
+    uint32_t retardo_commit = config_get_int_value(ctx->config, "RETARDO_COMMIT");
 
-    log_info(ctx->logger, "CANT_BLOQUES=%d", cant_bloques);
-    log_info(ctx->logger, "TAM_BLOQUE=%d", tam_bloque);
-    log_info(ctx->logger, "BLOQUES_DIRECTORIO=%d", bloques_directorio);
+    log_info(ctx->logger, "CANT_BLOQUES=%u", cant_bloques);
+    log_info(ctx->logger, "TAM_BLOQUE=%u", tam_bloque);
+    log_info(ctx->logger, "BLOQUES_DIRECTORIO=%u", bloques_directorio);
 
-    char path_storage_dat[512];
+    size_t longitud_storage = strlen(path_storage) + strlen("storage.dat") + 1;
+    size_t longitud_journal = strlen(path_storage) + strlen("journal.log") + 1;
 
-    snprintf(path_storage_dat, sizeof(path_storage_dat), "%sstorage.dat", path_storage);
+    char* path_filesystem = malloc(longitud_storage);
+    char* path_journal = malloc(longitud_journal);
 
-    ctx->filesystem = filesystem_inicializar(path_storage_dat, cant_bloques, tam_bloque, bloques_directorio);
+    if (path_filesystem == NULL || path_journal == NULL) {
+        free(path_filesystem);
+        free(path_journal);
+        log_error(ctx->logger, "No se pudo reservar memoria para los paths de Storage.");
+        exit(EXIT_FAILURE);
+    }
+
+    snprintf(path_filesystem, longitud_storage, "%sstorage.dat", path_storage);
+    snprintf(path_journal, longitud_journal, "%sjournal.log", path_storage);
+
+    ctx->journal = journal_inicializar(path_journal, retardo_commit, ctx->logger);
+    free(path_journal);
+
+    if (ctx->journal == NULL) {
+        free(path_filesystem);
+        log_error(ctx->logger, "No se pudo inicializar el Journal.");
+        exit(EXIT_FAILURE);
+    }
+
+    ctx->filesystem = filesystem_inicializar(
+        path_filesystem,
+        cant_bloques,
+        tam_bloque,
+        bloques_directorio,
+        retardo_acceso
+    );
+
+    free(path_filesystem);
 
     if (ctx->filesystem == NULL) {
         log_error(ctx->logger, "No se pudo inicializar el filesystem.");
-        log_destroy(ctx->logger);
-        config_destroy(ctx->config);
+        exit(EXIT_FAILURE);
+    }
+
+    filesystem_asignar_logger(ctx->filesystem, ctx->logger);
+    filesystem_asignar_journal(ctx->filesystem, ctx->journal);
+
+    if (!filesystem_recuperar_journal(ctx->filesystem)) {
+        log_error(ctx->logger, "No se pudo recuperar el Journal.");
         exit(EXIT_FAILURE);
     }
 
     log_info(ctx->logger, "Filesystem inicializado correctamente.");
 }
 
-static void* atender_conexion(void* arg) {
-    t_hilo_cliente* hilo_info = (t_hilo_cliente*)arg;
-    int socket_cliente = hilo_info->socket_cliente;
+void inicializar_entorno_storage(t_contexto_storage* ctx, char* config_path) {
+    memset(ctx, 0, sizeof(t_contexto_storage));
+    ctx->socket_servidor = -1;
+
+    validar_y_cargar_configuracion(ctx, config_path);
+    inicializar_filesystem(ctx);
+}
+
+static void procesar_mensaje(t_contexto_storage* ctx, int socket_cliente) {
+    t_buffer* buffer = recibir_buffer(socket_cliente);
+    t_buffer_reader* reader = buffer_reader_create(buffer);
+    char* mensaje = buffer_read_string(reader);
+
+    log_info(ctx->logger, "PLANIFICADOR DICE: %s", mensaje);
+
+    t_buffer* respuesta = buffer_create();
+    buffer_add_string(respuesta, "MENSAJE RECIBIDO");
+    enviar_paquete(socket_cliente, MENSAJE, respuesta);
+
+    free(mensaje);
+    buffer_reader_destroy(reader);
+    buffer_destroy(buffer);
+}
+
+static void procesar_guardar_checkpoint(t_contexto_storage* ctx, int socket_cliente) {
+    t_buffer* buffer = recibir_buffer(socket_cliente);
+    t_buffer_reader* reader = buffer_reader_create(buffer);
+    char* nombre = buffer_read_string(reader);
+    int tamanio = buffer_read_int(reader);
+    void* contenido = buffer_read(reader, tamanio);
+
+    log_info(ctx->logger, "## Solicitud Guardar Checkpoint: %s", nombre);
+
+    bool resultado = filesystem_guardar_checkpoint(
+        ctx->filesystem,
+        nombre,
+        contenido,
+        tamanio
+    );
+
+    if (resultado)
+        log_info(ctx->logger, "## Guardado Checkpoint: %s - Tamaño: %d completada", nombre, tamanio);
+
+    t_buffer* respuesta = buffer_create();
+
+    enviar_paquete(
+        socket_cliente,
+        resultado ? CHECKPOINT_OK : CHECKPOINT_ERROR,
+        respuesta
+    );
+
+    free(nombre);
+    buffer_reader_destroy(reader);
+    buffer_destroy(buffer);
+}
+
+static void procesar_cargar_checkpoint(t_contexto_storage* ctx, int socket_cliente) {
+    t_buffer* buffer = recibir_buffer(socket_cliente);
+    t_buffer_reader* reader = buffer_reader_create(buffer);
+    char* nombre = buffer_read_string(reader);
+
+    log_info(ctx->logger, "## Solicitud Cargar Checkpoint: %s", nombre);
+
+    void* contenido = NULL;
+    uint32_t tamanio = 0;
+
+    bool resultado = filesystem_cargar_checkpoint(
+        ctx->filesystem,
+        nombre,
+        &contenido,
+        &tamanio
+    );
+
+    t_buffer* respuesta = buffer_create();
+
+    if (resultado) {
+        buffer_add_int(respuesta, tamanio);
+
+        if (tamanio > 0)
+            buffer_add(respuesta, contenido, tamanio);
+
+        enviar_paquete(socket_cliente, CHECKPOINT_OK, respuesta);
+        log_info(ctx->logger, "## Carga Checkpoint: %s - Tamaño: %u completada", nombre, tamanio);
+    } else {
+        enviar_paquete(socket_cliente, CHECKPOINT_ERROR, respuesta);
+    }
+
+    free(contenido);
+    free(nombre);
+    buffer_reader_destroy(reader);
+    buffer_destroy(buffer);
+}
+
+static void procesar_eliminar_checkpoint(t_contexto_storage* ctx, int socket_cliente) {
+    t_buffer* buffer = recibir_buffer(socket_cliente);
+    t_buffer_reader* reader = buffer_reader_create(buffer);
+    char* nombre = buffer_read_string(reader);
+
+    log_info(ctx->logger, "## Solicitud Eliminacion Checkpoint: %s", nombre);
+
+    bool resultado = filesystem_eliminar_checkpoint(
+        ctx->filesystem,
+        nombre
+    );
+
+    t_buffer* respuesta = buffer_create();
+
+    enviar_paquete(
+        socket_cliente,
+        resultado ? CHECKPOINT_OK : CHECKPOINT_ERROR,
+        respuesta
+    );
+
+    free(nombre);
+    buffer_reader_destroy(reader);
+    buffer_destroy(buffer);
+}
+
+static bool convertir_hex(const char* texto, void** contenido, uint32_t* tamanio) {
+    size_t longitud = strlen(texto);
+
+    if (longitud == 0 || longitud % 2 != 0 || longitud > 40)
+        return false;
+
+    *tamanio = longitud / 2;
+    *contenido = malloc(*tamanio);
+
+    if (*contenido == NULL)
+        return false;
+
+    for (uint32_t i = 0; i < *tamanio; i++) {
+        unsigned int valor;
+
+        if (sscanf(texto + i * 2, "%2X", &valor) != 1) {
+            free(*contenido);
+            *contenido = NULL;
+            *tamanio = 0;
+            return false;
+        }
+
+        ((unsigned char*) *contenido)[i] = (unsigned char) valor;
+    }
+
+    return true;
+}
+
+static void ejecutar_cat(t_contexto_storage* ctx, char* nombre, uint32_t cantidad) {
+    void* contenido = NULL;
+    uint32_t tamanio = 0;
+
+    if (!filesystem_cargar_checkpoint(ctx->filesystem, nombre, &contenido, &tamanio)) {
+        printf("Checkpoint inexistente.\n");
+        return;
+    }
+
+    if (cantidad > tamanio)
+        cantidad = tamanio;
+
+    printf("Contenido: ");
+
+    for (uint32_t i = 0; i < cantidad; i++)
+        printf("%02X", ((unsigned char*) contenido)[i]);
+
+    printf("\n");
+    free(contenido);
+}
+
+static void* consola_storage(void* arg) {
+    t_contexto_storage* ctx = arg;
+    char linea[512];
+
+    printf("Storage Console\n");
+    printf("Comandos: INFO | LS | CAT <Checkpoint> <cantBytes> | WRITE <Checkpoint> <hex> | RM <Checkpoint>\n");
+
+    while (fgets(linea, sizeof(linea), stdin) != NULL) {
+        char* comando = strtok(linea, " \t\n");
+
+        if (comando == NULL)
+            continue;
+
+        if (strcmp(comando, "INFO") == 0) {
+            filesystem_info(ctx->filesystem);
+        } else if (strcmp(comando, "LS") == 0) {
+            filesystem_ls(ctx->filesystem);
+        } else if (strcmp(comando, "CAT") == 0) {
+            char* nombre = strtok(NULL, " \t\n");
+            char* cantidad = strtok(NULL, " \t\n");
+
+            if (nombre == NULL || cantidad == NULL) {
+                printf("Uso: CAT <CheckpointName> <cantBytes>\n");
+                continue;
+            }
+
+            ejecutar_cat(ctx, nombre, strtoul(cantidad, NULL, 10));
+        } else if (strcmp(comando, "WRITE") == 0) {
+            char* nombre = strtok(NULL, " \t\n");
+            char* hex = strtok(NULL, " \t\n");
+
+            if (nombre == NULL || hex == NULL) {
+                printf("Uso: WRITE <CheckpointName> <hexaContent>\n");
+                continue;
+            }
+
+            void* contenido = NULL;
+            uint32_t tamanio = 0;
+
+            if (!convertir_hex(hex, &contenido, &tamanio)) {
+                printf("Contenido hexadecimal invalido. Maximo: 20 bytes.\n");
+                continue;
+            }
+
+            if (filesystem_guardar_checkpoint(ctx->filesystem, nombre, contenido, tamanio))
+                printf("Checkpoint guardado.\n");
+            else
+                printf("No se pudo guardar el checkpoint.\n");
+
+            free(contenido);
+        } else if (strcmp(comando, "RM") == 0) {
+            char* nombre = strtok(NULL, " \t\n");
+
+            if (nombre == NULL) {
+                printf("Uso: RM <CheckpointName>\n");
+                continue;
+            }
+
+            if (filesystem_eliminar_checkpoint(ctx->filesystem, nombre))
+                printf("Checkpoint eliminado.\n");
+            else
+                printf("No se pudo eliminar el checkpoint.\n");
+        } else {
+            printf("Comando desconocido.\n");
+        }
+    }
+
+    return NULL;
+}
+
+static void* atender_cliente(void* arg) {
+    t_hilo_cliente* hilo_info = arg;
     t_contexto_storage* ctx = hilo_info->ctx;
+    int socket_cliente = hilo_info->socket_cliente;
 
     free(hilo_info);
 
     int modulo_id;
-    int id_opcional;
+    int modulo_numero;
 
-    if (!recibir_handshake(socket_cliente, &modulo_id, &id_opcional)) {
-        log_error(ctx->logger, "## Error al recibir handshake");
+    if (!recibir_handshake(socket_cliente, &modulo_id, &modulo_numero)) {
+        log_error(ctx->logger, "Error al recibir handshake.");
         liberarSocket(socket_cliente);
         return NULL;
     }
 
     if (modulo_id != PLANIFICADOR) {
         enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
-        log_error(ctx->logger, "## Handshake rechazado: modulo desconocido (%d)", modulo_id);
+        log_error(ctx->logger, "Handshake rechazado: modulo inesperado.");
         liberarSocket(socket_cliente);
         return NULL;
     }
 
     enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
-    log_info(ctx->logger, "## Módulo: PLANIFICADOR");
+    log_info(ctx->logger, "## Módulo: PLANIFICADOR conectado");
 
     while (1) {
         int op_code = recibir_operacion(socket_cliente);
 
-        if (op_code == -1) {
-            log_info(ctx->logger, "## Cliente desconectado");
+        if (op_code <= 0) {
+            log_info(ctx->logger, "## Desconexion de PLANIFICADOR");
+            liberarSocket(socket_cliente);
             break;
         }
 
         switch (op_code) {
-            case MENSAJE: {
-                t_buffer* buffer = recibir_buffer(socket_cliente);
-
-                if (buffer == NULL)
-                    break;
-
-                t_buffer_reader* reader = buffer_reader_create(buffer);
-                char* mensaje = buffer_read_string(reader);
-
-                log_info(ctx->logger, "PLANIFICADOR DICE: %s", mensaje);
-
-                free(mensaje);
-                buffer_reader_destroy(reader);
-                buffer_destroy(buffer);
-
-                t_buffer* buf_resp = buffer_create();
-                buffer_add_string(buf_resp, "STORAGE OK");
-                enviar_paquete(socket_cliente, MENSAJE, buf_resp);
-                buffer_destroy(buf_resp);
-
-                log_info(ctx->logger, "Mensaje enviado a Planificador");
-
+            case MENSAJE:
+                procesar_mensaje(ctx, socket_cliente);
                 break;
-            }
+
+            case GUARDAR_CHECKPOINT:
+                procesar_guardar_checkpoint(ctx, socket_cliente);
+                break;
+
+            case CARGAR_CHECKPOINT:
+                procesar_cargar_checkpoint(ctx, socket_cliente);
+                break;
+
+            case ELIMINAR_CHECKPOINT:
+                procesar_eliminar_checkpoint(ctx, socket_cliente);
+                break;
 
             default:
-                log_warning(ctx->logger, "Operacion desconocida recibida: %d", op_code);
+                log_warning(ctx->logger, "Operacion desconocida: %d", op_code);
                 break;
         }
     }
 
-    liberarSocket(socket_cliente);
     return NULL;
 }
 
@@ -143,35 +407,36 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
     ctx->socket_servidor = abrir_conexion(puerto_escucha);
 
     if (ctx->socket_servidor == -1) {
-        log_error(ctx->logger, "No se pudo iniciar el servidor de Storage");
+        log_error(ctx->logger, "Fallo al iniciar servidor de Storage.");
         exit(EXIT_FAILURE);
     }
+
+    pthread_t hilo_consola;
+
+    if (pthread_create(&hilo_consola, NULL, consola_storage, ctx) == 0)
+        pthread_detach(hilo_consola);
 
     log_info(ctx->logger, "Servidor de Storage escuchando en puerto %s", puerto_escucha);
 
     while (1) {
         int socket_cliente = aceptar_pedidos(ctx->socket_servidor);
 
-        if (socket_cliente == -1) {
-            log_error(ctx->logger, "Error al aceptar conexion");
+        if (socket_cliente == -1)
             continue;
-        }
 
         t_hilo_cliente* hilo_info = malloc(sizeof(t_hilo_cliente));
 
         if (hilo_info == NULL) {
-            log_error(ctx->logger, "No se pudo reservar memoria para la conexion");
             liberarSocket(socket_cliente);
             continue;
         }
 
-        hilo_info->socket_cliente = socket_cliente;
         hilo_info->ctx = ctx;
+        hilo_info->socket_cliente = socket_cliente;
 
         pthread_t hilo;
 
-        if (pthread_create(&hilo, NULL, atender_conexion, hilo_info) != 0) {
-            log_error(ctx->logger, "No se pudo crear el hilo para la conexion");
+        if (pthread_create(&hilo, NULL, atender_cliente, hilo_info) != 0) {
             free(hilo_info);
             liberarSocket(socket_cliente);
             continue;
