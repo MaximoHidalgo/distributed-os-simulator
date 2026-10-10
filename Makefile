@@ -12,11 +12,11 @@ all:
 	$(MAKE) -C planificador
 	$(MAKE) -C core
 	$(MAKE) -C placa
-	# $(MAKE) -C storage
+	$(MAKE) -C storage
 # Regla para levantar todo en terminales separadas
 run:
 	@echo "1. Levantando Storage..."
-	# $(TERMINAL) "cd storage && ./bin/storage ./configs/storage.config" &
+	$(TERMINAL) "cd storage && ./bin/storage ./configs/storage.config" &
 	sleep 2
 
 	@echo "2. Levantando Placa..."
@@ -37,7 +37,7 @@ run:
 # Regla para detener todos los procesos fácilmente
 stop:
 	@echo "Deteniendo todos los módulos del TP..."
-	-killall planificador core placa # storage
+	-killall planificador core placa storage
 	-killall xterm
 
 # Regla para limpiar binarios y objetos
@@ -47,7 +47,7 @@ clean:
 	$(MAKE) -C planificador clean
 	$(MAKE) -C core clean
 	$(MAKE) -C placa clean
-	# $(MAKE) -C storage clean
+	$(MAKE) -C storage clean
 	@echo "¡Limpieza completa!"
 
 # Regla explícita para compilar en modo DEBUG (para probar con Valgrind)
@@ -57,7 +57,7 @@ debug:
 	$(MAKE) -C planificador debug
 	$(MAKE) -C core debug
 	$(MAKE) -C placa debug
-	# $(MAKE) -C storage debug
+	$(MAKE) -C storage debug
 # Regla explícita para compilar en modo RELEASE (para la entrega final)
 release:
 	@echo "Compilando todos los módulos en modo RELEASE..."
@@ -65,7 +65,7 @@ release:
 	$(MAKE) -C planificador release
 	$(MAKE) -C core release
 	$(MAKE) -C placa release
-	# $(MAKE) -C storage release
+	$(MAKE) -C storage release
 # Regla para limpiar SOLO los archivos de log de todo el proyecto
 fueraLogs:
 	@echo "Limpiando solo los archivos de log..."
@@ -79,4 +79,4 @@ test:
 	$(MAKE) -C planificador test
 	$(MAKE) -C core test
 	$(MAKE) -C placa test
-	# $(MAKE) -C storage test
+	$(MAKE) -C storage test
