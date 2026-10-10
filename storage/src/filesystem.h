@@ -20,6 +20,13 @@ typedef struct __attribute__((packed)) {
     uint32_t bloque_inicial;
 } t_entrada_directorio;
 
+typedef enum {
+    FILESYSTEM_ERROR_NINGUNO,
+    FILESYSTEM_ERROR_DIRECTORIO,
+    FILESYSTEM_ERROR_FAT,
+    FILESYSTEM_ERROR_OTRO
+} t_filesystem_error;
+
 typedef struct t_filesystem t_filesystem;
 typedef struct t_journal t_journal;
 
@@ -51,6 +58,10 @@ bool filesystem_guardar_metadata(
     t_filesystem* filesystem
 );
 
+t_filesystem_error filesystem_obtener_ultimo_error(
+    t_filesystem* filesystem
+);
+
 bool filesystem_guardar_checkpoint(
     t_filesystem* filesystem,
     const char* nombre,
@@ -70,12 +81,21 @@ bool filesystem_eliminar_checkpoint(
     const char* nombre
 );
 
-void filesystem_info(
-    t_filesystem* filesystem
+bool filesystem_obtener_superbloque(
+    t_filesystem* filesystem,
+    t_superbloque* superbloque
 );
 
-void filesystem_ls(
-    t_filesystem* filesystem
+void filesystem_listar_directorio(t_filesystem* filesystem);
+
+bool filesystem_cat(
+    t_filesystem* filesystem,
+    const char* nombre,
+    uint32_t cantidad
 );
+
+void filesystem_info(t_filesystem* filesystem);
+
+void filesystem_ls(t_filesystem* filesystem);
 
 #endif
