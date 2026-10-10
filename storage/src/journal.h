@@ -20,7 +20,9 @@ t_journal* journal_inicializar(
     t_log* logger
 );
 
-void journal_destruir(t_journal* journal);
+void journal_destruir(
+    t_journal* journal
+);
 
 bool journal_recuperar(
     t_journal* journal,

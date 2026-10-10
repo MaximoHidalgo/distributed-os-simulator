@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include <commons/log.h>
+
 typedef struct __attribute__((packed)) {
     char firma[11];
     uint32_t tam_bloque;
@@ -19,17 +21,35 @@ typedef struct __attribute__((packed)) {
 } t_entrada_directorio;
 
 typedef struct t_filesystem t_filesystem;
+typedef struct t_journal t_journal;
 
 t_filesystem* filesystem_inicializar(
     const char* path,
     uint32_t cant_bloques,
     uint32_t tam_bloque,
-    uint32_t bloques_directorio
+    uint32_t bloques_directorio,
+    uint32_t retardo_acceso_bloque
 );
 
 void filesystem_destruir(t_filesystem* filesystem);
 
-bool filesystem_guardar_metadata(t_filesystem* filesystem);
+void filesystem_asignar_journal(
+    t_filesystem* filesystem,
+    t_journal* journal
+);
+
+void filesystem_asignar_logger(
+    t_filesystem* filesystem,
+    t_log* logger
+);
+
+bool filesystem_recuperar_journal(
+    t_filesystem* filesystem
+);
+
+bool filesystem_guardar_metadata(
+    t_filesystem* filesystem
+);
 
 bool filesystem_guardar_checkpoint(
     t_filesystem* filesystem,
@@ -48,6 +68,14 @@ bool filesystem_cargar_checkpoint(
 bool filesystem_eliminar_checkpoint(
     t_filesystem* filesystem,
     const char* nombre
+);
+
+void filesystem_info(
+    t_filesystem* filesystem
+);
+
+void filesystem_ls(
+    t_filesystem* filesystem
 );
 
 #endif
