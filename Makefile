@@ -13,24 +13,22 @@ all:
 	$(MAKE) -C core
 	$(MAKE) -C placa
 	$(MAKE) -C storage
-
 # Regla para levantar todo en terminales separadas
 run:
 	@echo "1. Levantando Storage..."
 	$(TERMINAL) "cd storage && ./bin/storage ./configs/storage.config" &
 	sleep 2
-
 	@echo "2. Levantando Placa..."
 	$(TERMINAL) "cd placa && ./bin/placa ./configs/placa.config" &
 	sleep 2
-
 	@echo "3. Levantando Planificador..."
 	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config" &
 	sleep 2
-
 	@echo "4. Levantando Core..."
 	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 1" &
-	
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 2" &
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 3" &
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 4" &
 	@echo "¡Se abrieron las terminales independientes!"
 
 # Regla para detener todos los procesos fácilmente
@@ -57,7 +55,6 @@ debug:
 	$(MAKE) -C core debug
 	$(MAKE) -C placa debug
 	$(MAKE) -C storage debug
-
 # Regla explícita para compilar en modo RELEASE (para la entrega final)
 release:
 	@echo "Compilando todos los módulos en modo RELEASE..."
@@ -66,7 +63,6 @@ release:
 	$(MAKE) -C core release
 	$(MAKE) -C placa release
 	$(MAKE) -C storage release
-
 # Regla para limpiar SOLO los archivos de log de todo el proyecto
 fueraLogs:
 	@echo "Limpiando solo los archivos de log..."

@@ -1,0 +1,393 @@
+#include "planificador_handlers.h"
+#include "planificador_syscalls.h"
+#include "planificador_sched.h"
+#include "proceso.h"
+#include <commons/string.h>
+
+void manejar_fin_quantum(t_contexto_planificador* ctx, int socket_cliente, int core_id) {
+    t_buffer* buf = recibir_buffer(socket_cliente);
+    t_buffer_reader* r = buffer_reader_create(buf);
+    int pid = buffer_read_int(r);
+    int pc_val = buffer_read_int(r);
+    int p0_val = buffer_read_int(r);
+    int p1_val = buffer_read_int(r);
+    int p2_val = buffer_read_int(r);
+    int p3_val = buffer_read_int(r);
+    int p4_val = buffer_read_int(r);
+    int p5_val = buffer_read_int(r);
+    int ax_val = buffer_read_int(r);
+    int bx_val = buffer_read_int(r);
+    int cx_val = buffer_read_int(r);
+    int dx_val = buffer_read_int(r);
+    int e1_val = buffer_read_int(r);
+    int e2_val = buffer_read_int(r);
+    int e3_val = buffer_read_int(r);
+    
+    buffer_reader_destroy(r);
+    buffer_destroy(buf);
+
+    log_info(ctx->logger, "## Desalojo de PCB PID %d por Fin de Quantum en CORE %d", pid, core_id);
+
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
+    pthread_mutex_unlock(&ctx->m_exec);
+
+    if (pcb != NULL) {
+        actualizar_estimacion_rafaga(ctx, pcb);
+
+        pcb->registros.PC = pc_val;
+        pcb->registros.P0 = p0_val;
+        pcb->registros.P1 = p1_val;
+        pcb->registros.P2 = p2_val;
+        pcb->registros.P3 = p3_val;
+        pcb->registros.P4 = p4_val;
+        pcb->registros.P5 = p5_val;
+        pcb->registros.AX = ax_val;
+        pcb->registros.BX = bx_val;
+        pcb->registros.CX = cx_val;
+        pcb->registros.DX = dx_val;
+        pcb->registros.E1 = e1_val;
+        pcb->registros.E2 = e2_val;
+        pcb->registros.E3 = e3_val;
+
+        pcb->estado = ESTADO_READY;
+        encolar_en_ready(ctx, pcb);
+
+        log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
+    }
+
+    pthread_mutex_lock(&ctx->m_cores);
+    ctx->core_libre[core_id] = true;
+    ctx->core_pid[core_id] = -1;
+    pthread_mutex_unlock(&ctx->m_cores);
+    sem_post(&ctx->sem_cores_libres);
+}
+
+void manejar_fin_proceso(t_contexto_planificador* ctx, int socket_cliente, int core_id) {
+    t_buffer* buf = recibir_buffer(socket_cliente);
+    t_buffer_reader* r = buffer_reader_create(buf);
+    int pid = buffer_read_int(r);
+    int pc_val = buffer_read_int(r);
+    int p0_val = buffer_read_int(r);
+    int p1_val = buffer_read_int(r);
+    int p2_val = buffer_read_int(r);
+    int p3_val = buffer_read_int(r);
+    int p4_val = buffer_read_int(r);
+    int p5_val = buffer_read_int(r);
+    int ax_val = buffer_read_int(r);
+    int bx_val = buffer_read_int(r);
+    int cx_val = buffer_read_int(r);
+    int dx_val = buffer_read_int(r);
+    int e1_val = buffer_read_int(r);
+    int e2_val = buffer_read_int(r);
+    int e3_val = buffer_read_int(r);
+    
+    buffer_reader_destroy(r);
+    buffer_destroy(buf);
+
+    log_info(ctx->logger, "## PCB PID %d finalizó su ejecución en CORE %d", pid, core_id);
+    
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
+    pthread_mutex_unlock(&ctx->m_exec);        
+
+    if (pcb != NULL) {
+        actualizar_estimacion_rafaga(ctx, pcb);
+
+        pcb->registros.PC = pc_val;
+        pcb->registros.P0 = p0_val;
+        pcb->registros.P1 = p1_val;
+        pcb->registros.P2 = p2_val;
+        pcb->registros.P3 = p3_val;
+        pcb->registros.P4 = p4_val;
+        pcb->registros.P5 = p5_val;
+        pcb->registros.AX = ax_val;
+        pcb->registros.BX = bx_val;
+        pcb->registros.CX = cx_val;
+        pcb->registros.DX = dx_val;
+        pcb->registros.E1 = e1_val;
+        pcb->registros.E2 = e2_val;
+        pcb->registros.E3 = e3_val;
+
+        pcb->estado = ESTADO_EXIT;
+        pthread_mutex_lock(&ctx->m_exit);
+        list_add(ctx->cola_exit, pcb);
+        pthread_mutex_unlock(&ctx->m_exit);
+        
+        imprimir_estadisticas_job(ctx, pcb);
+
+        log_info(ctx->logger, "## Finaliza el proceso PID: %d (Pasa a EXIT)", pcb->pid);
+        
+        t_buffer* buf_placa = buffer_create();
+        buffer_add_int(buf_placa, pcb->pid);
+        enviar_paquete(ctx->socket_placa, FINALIZAR_JOB, buf_placa);
+        buffer_destroy(buf_placa);
+
+        sem_post(&ctx->sem_multiprogramacion);
+    }
+
+    pthread_mutex_lock(&ctx->m_cores);
+    ctx->core_libre[core_id] = true;
+    ctx->core_pid[core_id] = -1;
+    pthread_mutex_unlock(&ctx->m_cores);
+    sem_post(&ctx->sem_cores_libres);
+}
+
+void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int core_id) {
+    t_buffer* buf = recibir_buffer(socket_cliente);
+    t_buffer_reader* r = buffer_reader_create(buf);
+    int pid = buffer_read_int(r);
+    int pagina_fault = buffer_read_int(r);
+    
+    int pc_val = buffer_read_int(r);
+    int p0_val = buffer_read_int(r);
+    int p1_val = buffer_read_int(r);
+    int p2_val = buffer_read_int(r);
+    int p3_val = buffer_read_int(r);
+    int p4_val = buffer_read_int(r);
+    int p5_val = buffer_read_int(r);
+    int ax_val = buffer_read_int(r);
+    int bx_val = buffer_read_int(r);
+    int cx_val = buffer_read_int(r);
+    int dx_val = buffer_read_int(r);
+    int e1_val = buffer_read_int(r);
+    int e2_val = buffer_read_int(r);
+    int e3_val = buffer_read_int(r);
+    buffer_reader_destroy(r);
+    buffer_destroy(buf);
+    
+    log_info(ctx->logger, "## Page Fault PID: %d - Pagina: %d", pid, pagina_fault);
+    
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
+    pthread_mutex_unlock(&ctx->m_exec);
+    
+    if (pcb != NULL) {
+        actualizar_estimacion_rafaga(ctx, pcb);
+        pcb->cantidadesDeDatos->cantPagFault++;
+        
+        pcb->registros.PC = pc_val;
+        pcb->registros.P0 = p0_val;
+        pcb->registros.P1 = p1_val;
+        pcb->registros.P2 = p2_val;
+        pcb->registros.P3 = p3_val;
+        pcb->registros.P4 = p4_val;
+        pcb->registros.P5 = p5_val;
+        pcb->registros.AX = ax_val;
+        pcb->registros.BX = bx_val;
+        pcb->registros.CX = cx_val;
+        pcb->registros.DX = dx_val;
+        pcb->registros.E1 = e1_val;
+        pcb->registros.E2 = e2_val;
+        pcb->registros.E3 = e3_val;
+        
+        pcb->estado = ESTADO_BLOCKED;
+        
+        pthread_mutex_lock(&ctx->m_blocked);
+        list_add(ctx->cola_blocked, pcb);
+        pthread_mutex_unlock(&ctx->m_blocked);
+        
+        t_buffer* b_placa = buffer_create();
+        buffer_add_int(b_placa, pid);
+        buffer_add_int(b_placa, pagina_fault);
+        enviar_paquete(ctx->socket_placa, RESOLVER_PAGE_FAULT, b_placa);
+        buffer_destroy(b_placa);
+    }
+    
+    pthread_mutex_lock(&ctx->m_cores);
+    ctx->core_libre[core_id] = true;
+    ctx->core_pid[core_id] = -1;
+    pthread_mutex_unlock(&ctx->m_cores);
+    sem_post(&ctx->sem_cores_libres);
+}
+
+void manejar_syscalls_bloqueantes(t_contexto_planificador* ctx, int socket_cliente, int core_id, int op_code) {
+    t_buffer* buf = recibir_buffer(socket_cliente);
+    t_buffer_reader* r = buffer_reader_create(buf);
+    int pid = buffer_read_int(r);
+    
+    incrementar_syscall(ctx, pid);
+    
+    int pc_val = buffer_read_int(r);
+    int p0_val = buffer_read_int(r);
+    int p1_val = buffer_read_int(r);
+    int p2_val = buffer_read_int(r);
+    int p3_val = buffer_read_int(r);
+    int p4_val = buffer_read_int(r);
+    int p5_val = buffer_read_int(r);
+    int ax_val = buffer_read_int(r);
+    int bx_val = buffer_read_int(r);
+    int cx_val = buffer_read_int(r);
+    int dx_val = buffer_read_int(r);
+    int e1_val = buffer_read_int(r);
+    int e2_val = buffer_read_int(r);
+    int e3_val = buffer_read_int(r);
+    
+    char* param = buffer_read_string(r);
+    int cant_fisicas = buffer_read_int(r);
+    t_list* fisicas = list_create();
+    for (int i=0; i<cant_fisicas; i++) {
+        t_traduccion_fisica* f = malloc(sizeof(t_traduccion_fisica));
+        f->dir_fisica = buffer_read_int(r);
+        f->tam_a_leer = buffer_read_int(r);
+        list_add(fisicas, f);
+    }
+
+    buffer_reader_destroy(r);
+    buffer_destroy(buf);
+    
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
+    pthread_mutex_unlock(&ctx->m_exec);
+    
+    if (pcb != NULL) {
+        actualizar_estimacion_rafaga(ctx, pcb);
+        
+        pcb->registros.PC = pc_val;
+        pcb->registros.P0 = p0_val;
+        pcb->registros.P1 = p1_val;
+        pcb->registros.P2 = p2_val;
+        pcb->registros.P3 = p3_val;
+        pcb->registros.P4 = p4_val;
+        pcb->registros.P5 = p5_val;
+        pcb->registros.AX = ax_val;
+        pcb->registros.BX = bx_val;
+        pcb->registros.CX = cx_val;
+        pcb->registros.DX = dx_val;
+        pcb->registros.E1 = e1_val;
+        pcb->registros.E2 = e2_val;
+        pcb->registros.E3 = e3_val;
+        
+        pcb->estado = ESTADO_BLOCKED;
+        
+        pthread_mutex_lock(&ctx->m_blocked);
+        list_add(ctx->cola_blocked, pcb);
+        pthread_mutex_unlock(&ctx->m_blocked);
+        
+        t_syscall_args* s_args = malloc(sizeof(t_syscall_args));
+        s_args->ctx = ctx;
+        s_args->pcb = pcb;
+        s_args->operacion = op_code;
+        s_args->param = string_duplicate(param);
+        s_args->fisicas = fisicas;
+        if (op_code == SYSCALL_LOAD_BATCH) {
+            pthread_mutex_lock(&ctx->m_loader);
+            list_add(ctx->cola_loader, s_args);
+            pthread_mutex_unlock(&ctx->m_loader);
+            sem_post(&ctx->sem_loader);
+        } else if (op_code == SYSCALL_LABEL) {
+            pthread_mutex_lock(&ctx->m_labeler);
+            list_add(ctx->cola_labeler, s_args);
+            pthread_mutex_unlock(&ctx->m_labeler);
+            sem_post(&ctx->sem_labeler);
+        } else if (op_code == SYSCALL_REPORT) {
+            pthread_mutex_lock(&ctx->m_logger);
+            list_add(ctx->cola_logger, s_args);
+            pthread_mutex_unlock(&ctx->m_logger);
+            sem_post(&ctx->sem_logger);
+        } else if (op_code == SYSCALL_SAVE_CHECKPOINT || op_code == SYSCALL_LOAD_CHECKPOINT || op_code == SYSCALL_DELETE_CHECKPOINT) {
+            pthread_t hilo_syscall;
+            pthread_create(&hilo_syscall, NULL, hilo_manejo_checkpoint, s_args);
+            pthread_detach(hilo_syscall);
+        }
+    } else {
+        list_destroy_and_destroy_elements(fisicas, free);
+    }
+    
+    free(param);
+    
+    pthread_mutex_lock(&ctx->m_cores);
+    ctx->core_libre[core_id] = true;
+    ctx->core_pid[core_id] = -1;
+    pthread_mutex_unlock(&ctx->m_cores);
+    sem_post(&ctx->sem_cores_libres);
+}
+
+void manejar_init_job(t_contexto_planificador* ctx, int socket_cliente) {
+    t_buffer* buf = recibir_buffer(socket_cliente);
+    t_buffer_reader* r = buffer_reader_create(buf);
+    char* path = buffer_read_string(r);
+    buffer_reader_destroy(r);
+    buffer_destroy(buf);
+    
+    log_info(ctx->logger, "## Solicitud de INIT_JOB recibida. Archivo: %s", path);
+    
+    enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+
+    ingresar_proceso_al_sistema(ctx, path);
+    
+    free(path);
+}
+
+void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
+    t_buffer* buf = recibir_buffer(socket_cliente);
+    t_buffer_reader* r = buffer_reader_create(buf);
+    int pid = buffer_read_int(r);
+    int tamanio = buffer_read_int(r);
+    buffer_reader_destroy(r);
+    buffer_destroy(buf);
+    
+    incrementar_syscall(ctx, pid);
+    incrementar_alloc(ctx, pid, tamanio);
+    
+    log_info(ctx->logger, "## Solicitud de ALLOC recibida. PID: %d, Tamaño: %d", pid, tamanio);
+    
+    pthread_mutex_lock(&ctx->m_placa_sync);
+    t_buffer* buf_placa = buffer_create();
+    buffer_add_int(buf_placa, pid);
+    buffer_add_int(buf_placa, tamanio);
+    enviar_paquete(ctx->socket_placa, ASIGNAR_ESPACIO, buf_placa);
+    buffer_destroy(buf_placa);
+    
+    int op_placa = recibir_operacion(ctx->socket_placa);
+    if (op_placa == HANDSHAKE_EXITOSO) { 
+        t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
+        t_buffer_reader* rp = buffer_reader_create(buf_resp_placa);
+        int dir_logica = buffer_read_int(rp);
+        buffer_reader_destroy(rp);
+        buffer_destroy(buf_resp_placa);
+        pthread_mutex_unlock(&ctx->m_placa_sync);
+        
+        enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+        t_buffer* buf_resp_core = buffer_create();
+        buffer_add_int(buf_resp_core, dir_logica);
+        enviar_paquete(socket_cliente, ASIGNAR_ESPACIO, buf_resp_core); 
+        buffer_destroy(buf_resp_core);
+    } else {
+        t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
+        buffer_destroy(buf_resp_placa); 
+        pthread_mutex_unlock(&ctx->m_placa_sync);
+        
+        enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
+    }
+}
+
+void manejar_free(t_contexto_planificador* ctx, int socket_cliente) {
+    t_buffer* buf = recibir_buffer(socket_cliente);
+    t_buffer_reader* r = buffer_reader_create(buf);
+    int pid = buffer_read_int(r);
+    int dir_logica = buffer_read_int(r);
+    buffer_reader_destroy(r);
+    buffer_destroy(buf);
+    
+    incrementar_syscall(ctx, pid);
+    
+    log_info(ctx->logger, "## Solicitud de FREE recibida. PID: %d, Dir Logica: %d", pid, dir_logica);
+    
+    pthread_mutex_lock(&ctx->m_placa_sync);
+    t_buffer* buf_placa = buffer_create();
+    buffer_add_int(buf_placa, pid);
+    buffer_add_int(buf_placa, dir_logica);
+    enviar_paquete(ctx->socket_placa, LIBERAR_ESPACIO, buf_placa);
+    buffer_destroy(buf_placa);
+    
+    (void)recibir_operacion(ctx->socket_placa);
+    t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
+    buffer_destroy(buf_resp_placa);
+    pthread_mutex_unlock(&ctx->m_placa_sync);
+    
+    enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+    t_buffer* buf_resp_core = buffer_create();
+    enviar_paquete(socket_cliente, LIBERAR_ESPACIO, buf_resp_core);
+    buffer_destroy(buf_resp_core);
+}

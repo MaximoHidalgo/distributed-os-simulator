@@ -1,4 +1,8 @@
-#include "core_utils.h"
+#include "estructuras_core.h"
+#include <utils/sockets/sockets.h>
+#include <stdlib.h>
+#include "core_init.h"
+#include "core_client.h"
 
 int main(int argc, char* argv[]) {
     if (argc < 3) return EXIT_FAILURE;

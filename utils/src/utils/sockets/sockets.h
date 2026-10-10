@@ -11,8 +11,8 @@
 #include <sys/socket.h>
 #include <netdb.h>
 #include <unistd.h>
-#include "enum_general.h"
-#include "protocolo.h"
+#include "../dominio/enum_general.h"
+#include "../protocolo/protocolo.h"
 
 //=======================================================================================================
 //                      FUNCIONES NECESARIA PARA LA CONEXION
