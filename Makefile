@@ -19,18 +19,17 @@ run:
 	@echo "1. Levantando Storage..."
 	$(TERMINAL) "cd storage && ./bin/storage ./configs/storage.config" &
 	sleep 2
-
 	@echo "2. Levantando Placa..."
 	$(TERMINAL) "cd placa && ./bin/placa ./configs/placa.config" &
 	sleep 2
-
 	@echo "3. Levantando Planificador..."
 	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config" &
 	sleep 2
-
 	@echo "4. Levantando Core..."
 	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 1" &
-	
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 2" &
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 3" &
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 4" &
 	@echo "¡Se abrieron las terminales independientes!"
 
 # Regla para detener todos los procesos fácilmente
