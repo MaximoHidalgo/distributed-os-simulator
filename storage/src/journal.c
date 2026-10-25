@@ -91,6 +91,8 @@ t_journal* journal_inicializar(const char* path, uint32_t retardo_commit, t_log*
     journal->archivo = fopen(path, "a+");
 
     if (journal->archivo == NULL) {
+        if (logger != NULL)
+            log_error(logger, "Error al abrir o crear archivo de journal en %s: %s", path, strerror(errno));
         pthread_mutex_destroy(&journal->mutex);
         free(journal->path);
         free(journal);

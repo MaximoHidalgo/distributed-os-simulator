@@ -67,3 +67,4 @@ _notas_y_explicaciones
 *.dat
 data/
 bin/
+*.pdf

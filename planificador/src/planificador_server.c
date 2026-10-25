@@ -45,16 +45,28 @@ void conectar_con_servidores(t_contexto_planificador* ctx) {
     char* ip_storage = config_get_string_value(ctx->config, "IP_STORAGE");
     char* puerto_storage = config_get_string_value(ctx->config, "PUERTO_STORAGE");
 
-    ctx->socket_placa = conectar(ip_placa, puerto_placa);
-    if (ctx->socket_placa != -1) {
-        int resp = realizar_handshake(ctx->socket_placa, PLANIFICADOR, 0);
-        atender_respuesta_handshake(resp, ctx->logger, "PLACA");
+    int intentos_placa = 0;
+    while (intentos_placa < 10) {
+        ctx->socket_placa = conectar(ip_placa, puerto_placa);
+        if (ctx->socket_placa != -1) {
+            int resp = realizar_handshake(ctx->socket_placa, PLANIFICADOR, 0);
+            atender_respuesta_handshake(resp, ctx->logger, "PLACA");
+            break;
+        }
+        intentos_placa++;
+        sleep(1);
     }
 
-    ctx->socket_storage = conectar(ip_storage, puerto_storage);
-    if (ctx->socket_storage != -1) {
-        int resp = realizar_handshake(ctx->socket_storage, PLANIFICADOR, 0);
-        atender_respuesta_handshake(resp, ctx->logger, "STORAGE");
+    int intentos_storage = 0;
+    while (intentos_storage < 20) {
+        ctx->socket_storage = conectar(ip_storage, puerto_storage);
+        if (ctx->socket_storage != -1) {
+            int resp = realizar_handshake(ctx->socket_storage, PLANIFICADOR, 0);
+            atender_respuesta_handshake(resp, ctx->logger, "STORAGE");
+            break;
+        }
+        intentos_storage++;
+        sleep(1);
     }
 }
 
