@@ -106,11 +106,6 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path) {
     buffer_add_string(buf_placa, path);
     enviar_paquete(ctx->socket_placa, CREAR_JOB, buf_placa);
     buffer_destroy(buf_placa);
-    
-    int op_placa = recibir_operacion(ctx->socket_placa);
-    if (op_placa != HANDSHAKE_EXITOSO && op_placa != CHECKPOINT_OK) {
-        log_error(ctx->logger, "Error al inicializar Job %d en Placa", pid);
-    }
 
     pthread_mutex_lock(&ctx->m_new);
     list_add(ctx->cola_new, pcb);

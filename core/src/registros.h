@@ -2,7 +2,7 @@
 #define REGISTROS_H_
 
 #include <commons/string.h>
-#include "planificador/src/proceso.h"
+#include "utils/src/utils/dominio/estructuras_comunes.h"
 #include <stddef.h>
 
 uint32_t leer_registro(t_contexto_ejecucion* contexto, char* nombre_registro);

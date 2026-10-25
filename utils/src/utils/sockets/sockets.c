@@ -118,9 +118,18 @@ t_buffer* recibir_buffer(int socket_cliente)
 {
 	t_buffer* buffer = buffer_create();
 
-	recv(socket_cliente, &(buffer->size), sizeof(int), MSG_WAITALL);
-	buffer->stream = malloc(buffer->size);
-	recv(socket_cliente, buffer->stream, buffer->size, MSG_WAITALL);
+	if (recv(socket_cliente, &(buffer->size), sizeof(int), MSG_WAITALL) <= 0) {
+		buffer->size = 0;
+		buffer->stream = NULL;
+		return buffer;
+	}
+
+	if (buffer->size > 0) {
+		buffer->stream = malloc(buffer->size);
+		recv(socket_cliente, buffer->stream, buffer->size, MSG_WAITALL);
+	} else {
+		buffer->stream = NULL;
+	}
 
 	return buffer;
 }

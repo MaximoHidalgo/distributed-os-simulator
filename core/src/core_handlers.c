@@ -11,7 +11,7 @@ void procesar_ejecutar_proceso(t_contexto_core* ctx, int socket_planificador) {
 
     log_info(ctx->logger, "Iniciando ejecucion JID: %d con PC: %d", jid, ctx_ejecucion.PC);
     
-    enviar_codigo(socket_planificador, EJECUTANDO_PROCESO);
+    // enviar_codigo(socket_planificador, EJECUTANDO_PROCESO);
 
     t_job_actual job;
     job.jid = jid;

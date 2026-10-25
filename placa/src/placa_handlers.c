@@ -41,6 +41,11 @@ void procesar_crear_job(t_contexto_placa* ctx, int socket_cliente) {
     char* path = buffer_read_string(reader);
     
     FILE* f = fopen(path, "r");
+    if (f == NULL && ctx->path_instrucciones != NULL) {
+        char full_path[512];
+        snprintf(full_path, sizeof(full_path), "%s/%s", ctx->path_instrucciones, path);
+        f = fopen(full_path, "r");
+    }
     if (f != NULL) {
         t_list* instrucciones = list_create();
         char linea[256];

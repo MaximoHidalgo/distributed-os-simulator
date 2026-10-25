@@ -53,24 +53,7 @@ void* hilo_corto_plazo(void* arg) {
         // Envío de paquete al Core
         t_buffer* buf = buffer_create();
         buffer_add_int(buf, pcb->pid);
-        buffer_add_int(buf, pcb->quantum);
-
-        // Enviar los registros inicializados / actualizados
-        buffer_add_int(buf, pcb->registros.PC);
-        buffer_add_int(buf, pcb->registros.P0);
-        buffer_add_int(buf, pcb->registros.P1);
-        buffer_add_int(buf, pcb->registros.P2);
-        buffer_add_int(buf, pcb->registros.P3);
-        buffer_add_int(buf, pcb->registros.P4);
-        buffer_add_int(buf, pcb->registros.P5);
-        buffer_add_int(buf, pcb->registros.AX);
-        buffer_add_int(buf, pcb->registros.BX);
-        buffer_add_int(buf, pcb->registros.CX);
-        buffer_add_int(buf, pcb->registros.DX);
-        buffer_add_int(buf, pcb->registros.E1);
-        buffer_add_int(buf, pcb->registros.E2);
-        buffer_add_int(buf, pcb->registros.E3);
-
+        buffer_add_contexto(buf, (t_contexto_ejecucion*)&pcb->registros);
 
         enviar_paquete(ctx->socket_cores[core_id], EJECUTAR_PROCESO, buf);
         buffer_destroy(buf);

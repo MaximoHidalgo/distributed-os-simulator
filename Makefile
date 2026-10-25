@@ -77,3 +77,16 @@ test:
 	$(MAKE) -C core test
 	$(MAKE) -C placa test
 	$(MAKE) -C storage test
+
+# Reglas para ejecutar la suite oficial de pruebas del Checkpoint 2
+test-cp2:
+	./run_test_cp2.sh 01 $(if $(SCRIPT),$(SCRIPT),01_noop.asm)
+
+test-fifo:
+	./run_test_cp2.sh 02
+
+test-rr:
+	./run_test_cp2.sh 03
+
+test-rr2:
+	./run_test_cp2.sh 04
