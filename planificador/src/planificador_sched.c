@@ -53,7 +53,7 @@ void* hilo_corto_plazo(void* arg) {
         // Envío de paquete al Core
         t_buffer* buf = buffer_create();
         buffer_add_int(buf, pcb->pid);
-        buffer_add_contexto(buf, (t_contexto_ejecucion*)&pcb->registros);
+        buffer_add_contexto(buf, &pcb->registros);
 
         enviar_paquete(ctx->socket_cores[core_id], EJECUTAR_PROCESO, buf);
         buffer_destroy(buf);

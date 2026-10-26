@@ -19,6 +19,7 @@ void procesar_mensaje_planificador(t_contexto_placa* ctx, int socket_cliente) {
             buffer_add_string(buf_core, "FIN DE CICLO");
             enviar_paquete(ctx->socket_cores[i], MENSAJE, buf_core);
             log_info(ctx->logger, "Mensaje enviado a CORE %d", i);
+            buffer_destroy(buf_core);
         }
     }
 }
@@ -74,6 +75,7 @@ void procesar_pedir_tam_pagina(t_contexto_placa* ctx, int socket_cliente) {
     t_buffer* resp_buf = buffer_create();
     buffer_add_int(resp_buf, ctx->tam_pagina);
     enviar_paquete(socket_cliente, PEDIR_TAM_PAGINA, resp_buf);
+    buffer_destroy(resp_buf);
     buffer_destroy(buffer);
 }
 
@@ -102,6 +104,7 @@ void procesar_leer_instruccion(t_contexto_placa* ctx, int socket_cliente, int co
     t_buffer* resp_buf = buffer_create();
     buffer_add_string(resp_buf, instr_text);
     enviar_paquete(socket_cliente, LEER_INSTRUCCION, resp_buf);
+    buffer_destroy(resp_buf);
     
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);
@@ -121,6 +124,7 @@ void procesar_pedir_marco(t_contexto_placa* ctx, int socket_cliente, int core_id
     
     buffer_add_int(resp_buf, marco); 
     enviar_paquete(socket_cliente, PEDIR_MARCO, resp_buf);
+    buffer_destroy(resp_buf);
     
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);
@@ -141,6 +145,7 @@ void procesar_resolver_page_fault(t_contexto_placa* ctx, int socket_cliente) {
     t_buffer* resp_buf = buffer_create();
     buffer_add_int(resp_buf, pid);
     enviar_paquete(socket_cliente, RESOLVER_PAGE_FAULT, resp_buf);
+    buffer_destroy(resp_buf);
 
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);
@@ -175,6 +180,7 @@ void procesar_leer_memoria(t_contexto_placa* ctx, int socket_cliente, int core_i
     buffer_add_int(resp_buf, total_leido);
     buffer_add_stream(resp_buf, stream, total_leido);
     enviar_paquete(socket_cliente, LEER_MEMORIA, resp_buf);
+    buffer_destroy(resp_buf);
 
     free(stream);
     buffer_reader_destroy(reader);
@@ -209,6 +215,7 @@ void procesar_escribir_memoria(t_contexto_placa* ctx, int socket_cliente, int co
     t_buffer* resp_buf = buffer_create();
     buffer_add_int(resp_buf, 1); 
     enviar_paquete(socket_cliente, ESCRIBIR_MEMORIA, resp_buf);
+    buffer_destroy(resp_buf);
 
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);
