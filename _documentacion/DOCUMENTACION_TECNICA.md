@@ -318,3 +318,36 @@ TERMINAL = xterm -hold -e bash -c
 * **`make all`**: Solo compila con `gcc`, no requiere `xterm`.
 * **`make run`**: Lanza cada módulo en ventanas independientes mediante `xterm`. El parámetro `-hold` es crítico porque evita que la ventana se cierre si un módulo finaliza abruptamente con error o Segfault, permitiendo inspeccionar la traza de logs.
 * **`make stop`**: Detiene todos los procesos concurrentes con `killall`. El prefijo `-` antes del comando (`-killall`) indica a `make` que ignore si un proceso no estaba corriendo al momento del cierre.
+
+---
+
+## 5. Suite de Tests Unitarios (CSpec) y Reglas de Generación
+
+Para garantizar la estabilidad y correctitud de cada módulo, se implementó una suite completa de pruebas unitarias utilizando el framework **CSpec**, siguiendo los estándares de diseño y generación del TP anterior.
+
+> [!NOTE]
+> La guía técnica completa con el detalle exhaustivo de cada test y patrones de mocking se encuentra en [`DOCUMENTACION_TESTS.md`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/_documentacion/DOCUMENTACION_TESTS.md).
+
+### 5.1 Reglas de Diseño y Generación (TP Anterior)
+1. **Mapeo 1:1 de archivos**: Para cada archivo `src/<archivo>.c` existe un archivo `tests/test_<archivo>.c` (a excepción de `main.c` que contiene el punto de entrada ejecutable).
+2. **Compatibilidad IntelliSense**: Todos los archivos de prueba incorporan macros de preprocesador `#ifdef __INTELLISENSE__` para evitar falsos positivos de sintaxis en el editor.
+3. **Aislamiento y Autolimpieza**: Cada contexto CSpec define bloques `before` y `after` que reservan y liberan recursos, garantizando que los tests sean independientes del orden de ejecución.
+4. **Mocking sin sockets de red reales**: Se utiliza `socketpair(AF_UNIX, SOCK_STREAM, 0, sv)` para probar la serialización, deserialización y atención de peticiones de red en memoria.
+
+### 5.2 Estructura de la Suite (27 Archivos / 88 Tests)
+* **`utils` (15 tests)**: Handshake, configuración, loggers, protocolo binario, buffers y sockets.
+* **`core` (31 tests)**: Registros de CPU, conjunto de instrucciones (SET, SUM, SUB, JNZ, NOOP, EXIT), MMU, ciclo de instrucción e interrupciones.
+* **`placa` (16 tests)**: Marcos físicos de RAM, tablas de páginas de Jobs, archivo de offload (swap), métricas de consola y peticiones de memoria.
+* **`planificador` (17 tests)**: PCBs, transiciones de estados, algoritmos de planificación (FIFO, RR, HRRN con fórmula $1 + \frac{W}{S}$), temporizador de quantum e hilo interruptor.
+* **`storage` (9 tests)**: Filesystem FAT32, formateo de superbloque, checkpoints multi-bloque, transacciones y crash recovery del Journal.
+
+### 5.3 Comandos de Ejecución
+* Ejecución global:
+  ```bash
+  make test-unitarios
+  ```
+* Ejecución individual por módulo:
+  ```bash
+  make -C <modulo> test
+  ```
+

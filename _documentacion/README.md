@@ -1,0 +1,62 @@
+# Carpeta de Documentación del Proyecto (EntrenadOS)
+
+Bienvenido al repositorio central de documentación de **EntrenadOS** (`tp-2026-2c-el-anteultimo-paradigma`). Aquí se centraliza todo el material técnico, conceptual, arquitectónico y operativo del proyecto.
+
+---
+
+## 1. Documentación General del Sistema
+
+* **[`DOCUMENTACION_TECNICA.md`](./DOCUMENTACION_TECNICA.md)**: Manual técnico y conceptual general del sistema (diseño de Placa, Sockets, Planificador, Storage, compilación, Makefiles y suite de tests).
+* **[`DOCUMENTACION_TESTS.md`](./DOCUMENTACION_TESTS.md)**: Guía completa de la suite de pruebas unitarias (**CSpec**), reglas de generación 1:1, compatibilidad con IntelliSense, patrones de mocking y detalle de los 88 tests.
+* **[`CONFIGURACIONES.md`](./CONFIGURACIONES.md)**: Guía de configuración para entornos de desarrollo locales vs la Máquina Virtual oficial.
+* **[`TP 2C2026 - EntrenadOS.pdf`](./TP%202C2026%20-%20EntrenadOS.pdf)**: Enunciado oficial de la cátedra de Sistemas Operativos (UTN FRBA).
+
+---
+
+## 2. Documentación Detallada por Módulo (`modulos/`)
+
+Cada uno de estos documentos detalla **qué hace cada archivo del módulo y cómo lo hace**, integrando los conceptos teóricos de Sistemas Operativos con el código fuente y las exigencias de la consigna oficial:
+
+* **[`modulos/UTILS.md`](./modulos/UTILS.md)**:
+  - Librería estática compartida (`libutils.a`).
+  - Sockets de Berkeley sobre TCP (`SOCK_STREAM`), framing de longitud prefijada.
+  - Motor de serialización binaria (`t_buffer`, `t_buffer_reader`).
+  - Handshake y contexto de ejecución (`t_contexto_ejecucion`).
+* **[`modulos/CORE.md`](./modulos/CORE.md)**:
+  - CPU Virtual y modelo de ejecución Von Neumann (Fetch, Decode, Execute, Check Interrupt).
+  - Registros de hardware (AX-DX, PC, P0-P5, E1-E3).
+  - Conjunto de instrucciones (aritméticas, bifurcación JNZ y Machine Learning).
+  - Unidad de Manejo de Memoria (MMU), paginación y detección de Page Faults.
+  - Llamadas al sistema (Syscalls) y desalojo cooperativo hacia el Planificador.
+* **[`modulos/PLACA.md`](./modulos/PLACA.md)**:
+  - Administrador de Memoria Central y memoria virtual paginada.
+  - Paginación bajo demanda, tablas de páginas por Job y marcos de RAM simulada.
+  - Archivo de intercambio persistente a disco (Offload / SWAP).
+  - Algoritmos de reemplazo de páginas (**CLOCK-M** y **LRU**).
+  - Lockeo de páginas durante operaciones I/O y consola local de métricas.
+* **[`modulos/PLANIFICADOR.md`](./modulos/PLANIFICADOR.md)**:
+  - Kernel del Sistema Operativo y modelo de 5 estados del proceso (PCB).
+  - Planificación de largo plazo y control del grado de multiprogramación con semáforos.
+  - Algoritmos de corto plazo: **FIFO**, **Round Robin** (con hilo de quantum) y **HRRN** (fórmula $1 + \frac{W}{S}$ con alisado exponencial $\alpha$).
+  - Dispatch a múltiples Cores concurrentes y atención de Syscalls.
+* **[`modulos/STORAGE.md`](./modulos/STORAGE.md)**:
+  - Subsistema de persistencia en disco y sistema de archivos **FAT32** (`FAT32_TRAIN`).
+  - Superbloque, tabla de asignación encadenada (FAT) y directorio de Checkpoints.
+  - Motor de **Journaling (Write-Ahead Logging / WAL)** con transacciones atómicas (`START`, `MOD`, `COMMIT`, `APPLIED`).
+  - Recuperación automática ante caídas (*Crash Recovery / Replay*).
+
+---
+
+## 3. Comandos de Prueba Rápida
+
+```bash
+# Ejecutar toda la suite de tests unitarios:
+make test-unitarios
+
+# O por módulo individual:
+make -C utils test
+make -C core test
+make -C placa test
+make -C planificador test
+make -C storage test
+```
