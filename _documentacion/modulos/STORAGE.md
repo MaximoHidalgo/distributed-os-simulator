@@ -159,11 +159,11 @@ typedef struct __attribute__((packed)) {
 ### 3.4 [`journal.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/journal.h) y [`journal.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/journal.c)
 * **Qué hace**: Motor de registro previo a la escritura (WAL) y reproducción tras caídas.
 * **Cómo lo hace**:
-  1. `journal_inicializar`: Abre el archivo de texto en `path` en modo appending `"a+"` y obtiene su file descriptor.
-  2. `journal_iniciar_asiento`: Genera un identificador atómico incremental (`proximo_id++`) y escribe la línea `START <id>\n`.
-  3. `journal_agregar_modificacion`: Escribe líneas con formato `MOD <id> <TIPO> <DATOS>\n`.
-  4. `journal_commit`: Escribe `COMMIT <id>\n`, aplica el retardo de commit configurado y asegura la persistencia en el medio físico mediante `fsync(journal->fd)`.
-  5. `journal_applied`: Escribe `APPLIED <id>\n` y fuerza `fsync()`.
+  1. `journal_inicializar`: Abre el archivo de texto en `path` en modo appending `"a+"`, inicializa el mutex `journal->mutex` y obtiene su file descriptor.
+  2. `journal_iniciar_asiento`: Genera un identificador atómico incremental protegido por `journal->mutex` (`proximo_id++`) y escribe la línea `RECORD_STARTED|<id>\n`.
+  3. `journal_agregar_modificacion`: Escribe líneas con formato `<TIPO>|<id>|<DATOS>\n`.
+  4. `journal_commit`: Escribe `RECORD_COMMITED|<id>\n`, aplica el retardo de commit configurado y asegura la persistencia en el medio físico mediante `fsync(journal->fd)`.
+  5. `journal_applied`: Escribe `RECORD_APPLIED|<id>\n` y fuerza `fsync()`.
   6. `journal_recuperar`:
      - Lee secuencialmente todas las líneas del log de journal.
      - Mantiene una tabla de estados por ID de transacción (`iniciado`, `commit`, `applied`).

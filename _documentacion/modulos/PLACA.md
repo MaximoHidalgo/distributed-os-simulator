@@ -110,9 +110,11 @@ typedef struct {
 * **Cómo lo hace**:
   1. `inicializar_archivo_offload`: Abre o crea el archivo binario en `path_offload` en modo `"w+b"`, truncándolo a exactamente `tam_offload` bytes mediante `ftruncate()`.
   2. `leer_bloque_offload(ctx, nro_bloque, destino)`:
+     - Protegido por el mutex `m_offload_file` para evitar que hilos concurrentes modifiquen el offset con `fseek`.
      - Calcula el offset: `nro_bloque * tam_pagina`.
      - Posiciona el cabezal con `fseek(..., SEEK_SET)` y lee con `fread()`.
   3. `escribir_bloque_offload(ctx, nro_bloque, buffer)`:
+     - Protegido por el mutex `m_offload_file`.
      - Posiciona el cabezal en el bloque y ejecuta `fwrite(buffer, 1, tam_pagina, archivo)`.
      - Llama a `fflush()` para asegurar la persistencia en el disco.
   4. `limpiar_archivo_offload`: Cierra el descriptor `FILE*` de forma segura.
@@ -120,38 +122,39 @@ typedef struct {
 ---
 
 ### 3.4 [`placa_paginacion.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.h) y [`placa_paginacion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.c)
-* **Qué hace**: Motor de paginación, tablas de páginas, reemplazos y resolución de Page Faults.
+* **Qué hace**: Motor de paginación, tablas de páginas, reemplazos y resolución de Page Faults con exclusión mutua (`m_paginacion`).
 * **Cómo lo hace**:
   1. `crear_job_en_memoria(ctx, pid)`:
-     - Crea la entrada en `tablas_paginas` con una lista vacía de `t_pagina*`.
+     - Crea la entrada en `tablas_paginas` con una lista vacía de `t_pagina*` bajo `m_paginacion`.
      - Lee el script de instrucciones del Job desde el disco y lo almacena en `instrucciones_por_pid`.
   2. `asignar_espacio(ctx, pid, tamanio)`:
-     - Calcula cuántas páginas contiguas requiere el tamaño solicitado: $\lceil \frac{\text{tamanio}}{\text{tam\_pagina}} \rceil$.
+     - Bajo `m_paginacion`, calcula cuántas páginas contiguas requiere el tamaño solicitado: $\lceil \frac{\text{tamanio}}{\text{tam\_pagina}} \rceil$.
      - Busca bloques libres contiguos en el archivo Offload mediante `bitarray_test_bit(ctx->offload_libres, ...)`.
      - Crea las estructuras `t_pagina` marcadas con `presente = false`.
      - Retorna la dirección lógica inicial.
   3. `obtener_marco_de_pagina(ctx, pid, nro_pagina)`:
-     - Si la página existe y `presente == true`, actualiza el bit de uso (`pag->uso = true`) y retorna el marco asignado.
+     - Bajo `m_paginacion`: si la página existe y `presente == true`, actualiza el bit de uso (`pag->uso = true`) y retorna el marco asignado.
      - Si no está presente, retorna `-1` (señal de Page Fault para la MMU).
   4. `resolver_page_fault(ctx, pid, nro_pagina)`:
+     - Protegido por `m_paginacion` y `m_memoria_ram`.
      - Busca un marco físico libre en RAM en `frames_libres`.
      - Si todos los marcos están ocupados, invoca a `reemplazar_pagina_en_ram()`: selecciona una víctima con `elegir_victima_reemplazo()` (CLOCK-M o LRU), escribe la víctima al Offload si estaba modificada, marca la víctima como ausente y asigna su marco al nuevo solicitante.
      - Aplica el retardo de Offload (`usleep(retardo_offload * 1000)`).
-     - Carga el contenido desde el Offload al marco físico de RAM.
+     - Carga el contenido desde el Offload al marco físico de RAM bajo `m_memoria_ram`.
      - Marca la nueva página como `presente = true`, `uso = true` y actualiza la tabla invertida.
-  5. `deslockear_paginas(ctx, pid)`: Recorre todas las páginas del Job y limpia `pag->lockeado = false`.
-  6. `finalizar_job_en_memoria(ctx, pid)`: Libera todos los marcos ocupados en RAM, limpia los bits del Offload y destruye la tabla de páginas.
+  5. `deslockear_paginas(ctx, pid)`: Recorre todas las páginas del Job y limpia `pag->lockeado = false` bajo `m_paginacion`.
+  6. `finalizar_job_en_memoria(ctx, pid)`: Libera todos los marcos ocupados en RAM, limpia los bits del Offload y destruye la tabla de páginas bajo `m_paginacion`.
 
 ---
 
 ### 3.5 [`placa_handlers.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.h) y [`placa_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c)
-* **Qué hace**: Atiende las peticiones binarias recibidas por red.
+* **Qué hace**: Atiende las peticiones binarias recibidas por red con sincronización de memoria RAM.
 * **Cómo lo hace**:
   - `procesar_pedir_tam_pagina`: Devuelve un entero de 4 bytes con `ctx->tam_pagina`.
-  - `procesar_leer_instruccion`: Extrae `jid` y `pc`, busca la línea de texto en el diccionario de instrucciones del Job y la envía empaquetada al Core.
+  - `procesar_leer_instruccion`: Extrae `jid` y `pc`, busca la línea de texto en `ctx->instrucciones_por_pid` bajo `m_paginacion` y la envía empaquetada al Core.
   - `procesar_pedir_marco`: Ejecuta `obtener_marco_de_pagina()` y devuelve el número de marco o `-1`.
   - `procesar_resolver_page_fault`: Dispara `resolver_page_fault()`.
-  - `procesar_leer_memoria` y `procesar_escribir_memoria`: Aplican el retardo de acceso a RAM (`usleep(retardo_memoria * 1000)`), realizan la lectura/escritura física directa con `memcpy()` sobre `ctx->memoria_principal + dir_fisica` y marcan el bit de modificado (`pag->modificado = true`).
+  - `procesar_leer_memoria` y `procesar_escribir_memoria`: Aplican el retardo de acceso a RAM (`usleep(retardo_memoria * 1000)`). Bajo el mutex `m_memoria_ram`, realizan la lectura/escritura física directa con `memcpy()` sobre `ctx->memoria_principal + dir_fisica` y actualizan `pag->uso` / `pag->modificado`, garantizando consistencia contra reemplazos simultáneos de marcos.
   - `procesar_asignar_espacio` y `procesar_liberar_espacio`: Gestionan la memoria de usuario para `ALLOC` y `FREE`.
 
 ---

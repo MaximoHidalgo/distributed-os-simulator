@@ -351,3 +351,49 @@ Para garantizar la estabilidad y correctitud de cada módulo, se implementó una
   make -C <modulo> test
   ```
 
+---
+
+## 6. Auditoría de Memoria con Valgrind y Correcciones de Concurrencia
+
+### 6.1 Auditoría Valgrind y Eliminación de Fugas de Memoria
+Se ejecutó un análisis exhaustivo con Valgrind (`valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1`) sobre las suites de pruebas de los 5 módulos:
+
+1. **Destrucción Profunda de PCBs (`destruir_pcb`)**:
+   - **Causa**: La estructura `t_pcb` contiene punteros anidados a `t_registroDeTiempo` (con hasta 5 temporizadores `t_temporal*`), `t_inf_planificacion` y `t_cantidadesDeInteres`. Al liberar PCBs en tests o transiciones sin destructor específico, se generaban 12 bloques perdidos (720 bytes directos, 1.276 indirectos).
+   - **Solución**: Se implementó [`destruir_pcb()`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.c#L136-L153) en [`proceso.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.h) y [`proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.c), liberando cada temporizador activo y sus estructuras secundarias.
+2. **Liberación de Buffers de Paquetes Salientes**:
+   - **Causa**: En [`planificador_proceso_inicial.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_proceso_inicial.c#L13-L18) y [`planificador_server.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_server.c#L73-L81), se creaban buffers con `buffer_create()` y se enviaban con `enviar_paquete()`. Dado que `enviar_paquete()` no destruye el payload suministrado por el emisor, los buffers quedaban huérfanos en memoria.
+   - **Solución**: Se agregaron las llamadas explícitas a `buffer_destroy(buffer)` posteriores al envío.
+3. **Resultado Final**:
+   - **0 bytes in use at exit, 0 blocks leaked, 0 errors** en los 5 módulos del sistema.
+
+### 6.2 Prevención de Deadlocks y Fugas de Semáforos en el Planificador
+- **Archivo afectado**: [`planificador/src/planificador_sched.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_sched.c#L34-L52).
+- **Problema**: En `hilo_corto_plazo`, tras haber consumido un permiso de `sem_cores_libres`, si `obtener_core_libre()` retornaba `-1`, se ejecutaba `continue;` manteniendo bloqueado el mutex `m_ready`. Esto provocaba un auto-deadlock en la siguiente iteración y una pérdida irrecuperable de tokens del semáforo.
+- **Solución**: Se insertó `sem_post(&ctx->sem_cores_libres); pthread_mutex_unlock(&ctx->m_ready);` antes del salto de iteración, y se restauró el estado del Core y el permiso en caso de que `pcb == NULL`.
+
+### 6.3 Sincronización del Canal de Comunicación Planificador $\leftrightarrow$ Placa
+- **Archivos afectados**: [`planificador/src/planificador_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c), [`planificador/src/planificador_server.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_server.c), [`planificador/src/proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.c).
+- **Problema**: 
+  1. `FINALIZAR_JOB`, `CREAR_JOB` y `PATH_CODIGO` se emitían sobre `ctx->socket_placa` sin adquirir el mutex `m_placa_sync`.
+  2. Un hilo de escucha continua (`hilo_escuchar_placa`) ejecutaba `recibir_operacion(ctx->socket_placa)` concurrentemente con los hilos de atención de Cores que realizaban solicitudes síncronas (`ALLOC`, `FREE`, servicios). Esto producía robo e intercalado de paquetes TCP entre hilos.
+  3. `next_jid++` se incrementaba sin exclusión mutua ante múltiples conexiones simultáneas de `INIT_JOB`.
+- **Solución**:
+  1. Se protegieron todos los envíos a Placa bajo `pthread_mutex_lock(&ctx->m_placa_sync)`.
+  2. Se desacopló la atención de Page Faults: `manejar_page_fault` lanza un hilo de trabajo [`hilo_resolver_page_fault`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c#L140-L177) que ejecuta la transacción solicitud-respuesta atómicamente bajo `m_placa_sync`, eliminando contenciones en el descriptor de socket y liberando de inmediato al Core.
+  3. Se protegió `next_jid++` con el mutex `m_new`.
+
+### 6.4 Exclusión Mutua en el Subsistema de Memoria de Placa
+- **Archivos afectados**: [`placa/src/placa_utils.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_utils.h#L55-L57), [`placa/src/placa_init.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_init.c#L69-L71), [`placa/src/placa_offload.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_offload.c#L60-L80), [`placa/src/placa_paginacion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.c), [`placa/src/placa_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c).
+- **Problema**: Múltiples Cores concurrentes accedían sin sincronización al archivo de offload (corrompiendo la posición del puntero de archivo con `fseek`), a las tablas de páginas y marcos libres, y a la memoria principal (`memoria_principal`) durante lecturas, escrituras y reemplazos de marcos.
+- **Solución**:
+  - `m_offload_file`: Protege atómicamente las operaciones de `fseek` + `fread`/`fwrite` sobre el archivo de swap.
+  - `m_paginacion`: Protege las tablas de páginas, bitmap de marcos, diccionario de instrucciones y algoritmos de selección de víctimas (Clock-M / LRU).
+  - `m_memoria_ram`: Protege la memoria física contra lecturas/escrituras concurrentes con operaciones de swap.
+
+### 6.5 Sincronización en Transacciones de Storage
+- **Archivo afectado**: [`storage/src/journal.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/journal.c#L49-L59).
+- **Problema**: La función `obtener_siguiente_id` incrementaba `journal->proximo_id` sin exclusión mutua, permitiendo que peticiones concurrentes recibieran el mismo número identificador de transacción en el Journal.
+- **Solución**: Se sincronizó el incremento de `proximo_id` dentro del mutex `journal->mutex`.
+
+

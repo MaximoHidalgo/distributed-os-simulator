@@ -142,9 +142,11 @@ typedef struct t_contexto_planificador {
 ---
 
 ### 3.3 [`proceso.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.h) y [`proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.c)
-* **Qué hace**: Gestión del ciclo de vida del PCB y manipulación de colas.
+* **Qué hace**: Gestión del ciclo de vida del PCB, manipulación de colas y liberación total de memoria.
 * **Cómo lo hace**:
   - `crear_pcb(int pid)`: Aloca un `t_pcb`, pone el `estado = ESTADO_NEW`, inicializa el contador de quantum, pone los 14 registros de CPU en 0 e inicia los temporizadores con `temporal_create()`.
+  - `destruir_pcb(t_pcb* pcb)`: Destructor profundo que destruye los 5 temporizadores `t_temporal*` en `pcb->times`, libera `pcb->info_plani`, `pcb->cantidadesDeDatos` y la estructura del PCB, asegurando 0 fugas de memoria con Valgrind.
+  - `ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path)`: Genera atómicamente el siguiente JID (`next_jid++` bajo `m_new`), notifica la creación a Placa bajo `m_placa_sync` y encola en `cola_new` señalizando `sem_new_jobs`.
   - `buscar_pcb_en_cola(t_list* cola, int pid)`: Recorre linealmente la lista protegida y retorna el puntero al PCB que coincida con el PID.
   - `remover_de_cola_por_pid(t_list* cola, int pid)`: Busca el PCB, lo remueve de la lista sin destruirlo y lo retorna para permitir su transición hacia otra cola.
   - `obtener_core_libre(t_contexto_planificador* ctx)`: Inspecciona el array booleano `core_libre` bajo el mutex `m_cores` y retorna el índice del primer core desocupado (o `-1` si todos están en ejecución).
@@ -152,16 +154,16 @@ typedef struct t_contexto_planificador {
 ---
 
 ### 3.4 [`planificador_sched.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_sched.h) y [`planificador_sched.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_sched.c)
-* **Qué hace**: Hilos planificadores de largo y corto plazo, cálculo de HRRN y dispatch a Cores.
+* **Qué hace**: Hilos planificadores de largo y corto plazo, cálculo de HRRN y dispatch a Cores libre de deadlocks.
 * **Cómo lo hace**:
-  1. `hilo_planificador_largo_plazo`:
-     - Espera en `sem_wait(&ctx->sem_grado_multiprogramacion)`.
-     - Extrae el primer PCB de `cola_new`.
-     - Solicita a Placa la creación de estructuras para el Job enviando `CREAR_JOB`.
-     - Transiciona el PCB a `READY`, emite el log obligatorio y despierta al corto plazo con `sem_post(&ctx->sem_procesos_ready)`.
-  2. `hilo_planificador_corto_plazo`:
-     - Bucle infinito esperando en `sem_wait(&ctx->sem_procesos_ready)`.
-     - Espera a que exista al menos un Core libre.
+  1. `hilo_largo_plazo`:
+     - Espera en `sem_wait(&ctx->sem_new_jobs)` y `sem_wait(&ctx->sem_multiprogramacion)`.
+     - Extrae el primer PCB de `cola_new` bajo el mutex `m_new`.
+     - Transiciona el PCB a `READY`, emite el log obligatorio y despierta al corto plazo con `cond_hilos_ready`.
+  2. `hilo_corto_plazo`:
+     - Bucle que espera cuando `cola_ready` está vacía mediante `pthread_cond_wait(&ctx->cond_hilos_ready, &ctx->m_ready)`.
+     - Espera a que exista al menos un Core libre con `sem_wait(&ctx->sem_cores_libres)`.
+     - Manejo estricto de errores: si `obtener_core_libre` falla o `pcb == NULL`, se desbloquea `m_ready` y se devuelve el token al semáforo con `sem_post(&ctx->sem_cores_libres)` para evitar auto-deadlocks.
      - **Selección de PCB**:
        - Si el algoritmo es **FIFO** o **RR**: Selecciona el primer elemento de `cola_ready`.
        - Si es **HRRN**: Recorre la lista de `cola_ready`, calcula para cada proceso $R = 1 + \frac{\text{tiempo\_espera}}{\text{estimacion}}$ y extrae el que tenga el mayor ratio.
@@ -172,11 +174,11 @@ typedef struct t_contexto_planificador {
 ---
 
 ### 3.5 [`planificador_handlers.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.h) y [`planificador_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c)
-* **Qué hace**: Atiende las señales y devoluciones de contexto emitidas por los Cores.
+* **Qué hace**: Atiende las señales y devoluciones de contexto emitidas por los Cores con exclusión mutua en red.
 * **Cómo lo hace**:
-  - `manejar_fin_quantum`: Recibe el contexto actualizado del Job. Remueve el PCB de `cola_exec`, marca el Core como libre, actualiza la ráfaga real ejecutada, reencola el proceso al final de `cola_ready` y notifica con `sem_post(&ctx->sem_procesos_ready)`.
-  - `manejar_fin_proceso`: Pasa el PCB a `cola_exit`, libera el Core, notifica a Placa con `FINALIZAR_JOB` para desasignar marcos y estructuras de swap, imprime las métricas obligatorias del proceso y libera cupo de multiprogramación con `sem_post(&ctx->sem_grado_multiprogramacion)`.
-  - `manejar_page_fault`: Pasa el PCB a `cola_blocked`, libera el Core, envía `RESOLVER_PAGE_FAULT` a Placa y al recibir la confirmación de página cargada, transiciona el proceso nuevamente a `cola_ready`.
+  - `manejar_fin_quantum`: Recibe el contexto actualizado del Job. Remueve el PCB de `cola_exec`, marca el Core como libre, actualiza la ráfaga real ejecutada, reencola el proceso al final de `cola_ready` y notifica con `sem_post(&ctx->sem_cores_libres)`.
+  - `manejar_fin_proceso`: Pasa el PCB a `cola_exit`, libera el Core, notifica a Placa bajo `m_placa_sync` con `FINALIZAR_JOB` para desasignar marcos y estructuras de swap, imprime las métricas obligatorias del proceso y libera cupo de multiprogramación con `sem_post(&ctx->sem_multiprogramacion)`.
+  - `manejar_page_fault`: Pasa el PCB a `cola_blocked` y libera inmediatamente el Core (`sem_post(&ctx->sem_cores_libres)`). Lanza en paralelo un hilo [`hilo_resolver_page_fault`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c#L140-L177) que emite `RESOLVER_PAGE_FAULT` y aguarda la confirmación de Placa bajo `m_placa_sync`, devolviendo luego el PCB a `cola_ready` sin interferir con las peticiones de otros hilos.
   - `manejar_syscalls_bloqueantes`: Despacha pedidos a los hilos de servicios o al subsistema de Storage según el código de operación recibido.
 
 ---
