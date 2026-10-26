@@ -1,4 +1,4 @@
-.PHONY: all run stop clean fueraLogs debug release test \
+.PHONY: all run stop clean fueraLogs debug release test test-unitarios \
         test-noop test-aritmetica test-jnz-cero test-jnz-salto test-loop \
         test-contexto-a test-contexto-b test-corto test-registros-cero \
         test-fifo test-rr test-rr2 test-multi1 test-multi2 test-cp2
@@ -72,14 +72,21 @@ fueraLogs:
 	-rm -f *.log */*.log
 	@echo "¡Logs eliminados!"
 
-# Regla para probar todos los modulos
-test:
-	@echo "Corriendo tests de todos los modulos..."
+# Regla para probar todos los modulos con CSpec
+test: test-unitarios
+
+test-unitarios:
+	@echo "=================================================="
+	@echo "🧪 Ejecutando Suite de Tests Unitarios (CSpec)   "
+	@echo "=================================================="
 	$(MAKE) -C utils test
-	$(MAKE) -C planificador test
 	$(MAKE) -C core test
 	$(MAKE) -C placa test
+	$(MAKE) -C planificador test
 	$(MAKE) -C storage test
+	@echo "=================================================="
+	@echo "🎉 ¡Todos los tests unitarios pasaron con éxito! "
+	@echo "=================================================="
 
 # Reglas para ejecutar la suite oficial de pruebas del Checkpoint 2
 # Pruebas individuales (Escenario 01)
