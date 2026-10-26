@@ -94,7 +94,11 @@ void procesar_leer_instruccion(t_contexto_placa* ctx, int socket_cliente, int co
     } else {
         log_warning(ctx->logger, "Instruccion no encontrada o PC fuera de limite para PID %d PC %d", jid, pc);
     }
-    
+
+    if (ctx->retardo_memoria > 0) {
+        usleep(ctx->retardo_memoria * 1000);
+    }
+
     t_buffer* resp_buf = buffer_create();
     buffer_add_string(resp_buf, instr_text);
     enviar_paquete(socket_cliente, LEER_INSTRUCCION, resp_buf);

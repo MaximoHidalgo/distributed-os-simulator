@@ -1,4 +1,7 @@
-.PHONY: all run stop clean fueraLogs debug release test
+.PHONY: all run stop clean fueraLogs debug release test \
+        test-noop test-aritmetica test-jnz-cero test-jnz-salto test-loop \
+        test-contexto-a test-contexto-b test-corto test-registros-cero \
+        test-fifo test-rr test-rr2 test-multi1 test-multi2 test-cp2
 
 # Variable con el comando para abrir una nueva terminal.
 # Usamos xterm con -hold para que la ventana NO se cierre si el módulo crashea.
@@ -79,14 +82,50 @@ test:
 	$(MAKE) -C storage test
 
 # Reglas para ejecutar la suite oficial de pruebas del Checkpoint 2
+# Pruebas individuales (Escenario 01)
+test-noop:
+	./run_test_cp2.sh noop
+
+test-aritmetica:
+	./run_test_cp2.sh aritmetica
+
+test-jnz-cero:
+	./run_test_cp2.sh jnz-cero
+
+test-jnz-salto:
+	./run_test_cp2.sh jnz-salto
+
+test-loop:
+	./run_test_cp2.sh loop
+
+test-contexto-a:
+	./run_test_cp2.sh contexto-a
+
+test-contexto-b:
+	./run_test_cp2.sh contexto-b
+
+test-corto:
+	./run_test_cp2.sh corto
+
+test-registros-cero:
+	./run_test_cp2.sh registros-cero
+
+# Escenarios integrales (02 a 05)
+test-fifo:
+	./run_test_cp2.sh fifo
+
+test-rr:
+	./run_test_cp2.sh rr
+
+test-rr2:
+	./run_test_cp2.sh rr2
+
+test-multi1:
+	./run_test_cp2.sh multi1
+
+test-multi2:
+	./run_test_cp2.sh multi2
+
 test-cp2:
 	./run_test_cp2.sh 01 $(if $(SCRIPT),$(SCRIPT),01_noop.asm)
 
-test-fifo:
-	./run_test_cp2.sh 02
-
-test-rr:
-	./run_test_cp2.sh 03
-
-test-rr2:
-	./run_test_cp2.sh 04

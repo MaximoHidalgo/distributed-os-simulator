@@ -1,4 +1,5 @@
 #include "registros.h"
+#include <stdlib.h>
 
 typedef struct {
     char* nombre;
@@ -75,4 +76,17 @@ void asignar_valor_a_registro(t_contexto_ejecucion* contexto, char* nombre_regis
         void* puntero_al_registro = obtener_puntero_registro(contexto, info);
         *(uint32_t*)puntero_al_registro = valor;
     }
+}
+
+bool es_registro(char* nombre_registro) {
+    if (nombre_registro == NULL) return false;
+    return buscar_registro(nombre_registro) != NULL;
+}
+
+uint32_t obtener_valor_parametro(t_contexto_ejecucion* contexto, char* param) {
+    if (param == NULL) return 0;
+    if (es_registro(param)) {
+        return leer_registro(contexto, param);
+    }
+    return (uint32_t)atoi(param);
 }

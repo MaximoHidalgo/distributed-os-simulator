@@ -21,24 +21,32 @@ mostrar_ayuda() {
     echo -e "${BLUE}====================================================================${NC}"
     echo -e "${GREEN}  Runner de Pruebas Checkpoint 2 - EntrenadOS${NC}"
     echo -e "${BLUE}====================================================================${NC}"
-    echo -e "Uso: $0 <escenario> [archivo_asm]"
+    echo -e "Uso: $0 <test_o_escenario>"
     echo ""
-    echo -e "${YELLOW}Escenarios disponibles:${NC}"
-    echo -e "  ${GREEN}01 [archivo.asm]${NC}   : Instrucciones aisladas (default: 01_noop.asm)"
-    echo -e "                       Ejemplos: 01_noop.asm, 02_aritmetica.asm, 03_jnz_cero.asm,"
-    echo -e "                                04_jnz_salto.asm, 05_loop.asm, 06_contexto_a.asm,"
-    echo -e "                                07_contexto_b.asm, 08_corto.asm, 09_registros_cero.asm"
-    echo -e "  ${GREEN}02 | fifo${NC}          : Escenario 02 - FIFO con 1 Core (lanzador fifo.asm)"
-    echo -e "  ${GREEN}03 | rr${NC}            : Escenario 03 - Round Robin con 1 Core (lanzador rr.asm)"
-    echo -e "  ${GREEN}04 | rr2${NC}           : Escenario 04 - Round Robin con 2 Cores (lanzador rr.asm)"
-    echo -e "  ${GREEN}05_1 | multi1${NC}      : Escenario 05 - Multiprogramación Grado 1 (rr.asm)"
-    echo -e "  ${GREEN}05_2 | multi2${NC}      : Escenario 05 - Multiprogramación Grado 2 (rr.asm)"
-    echo -e "  ${RED}stop${NC}               : Detiene todos los procesos y ventanas de xterm"
+    echo -e "${YELLOW}Pruebas individuales (Escenario 01):${NC}"
+    echo -e "  ${GREEN}noop${NC}           : 01_noop.asm (~1s, 3 instrucciones)"
+    echo -e "  ${GREEN}aritmetica${NC}     : 02_aritmetica.asm (~1s, 8 instrucciones)"
+    echo -e "  ${GREEN}jnz-cero${NC}       : 03_jnz_cero.asm (~1s, 5 instrucciones)"
+    echo -e "  ${GREEN}jnz-salto${NC}      : 04_jnz_salto.asm (~1s, 4 instrucciones)"
+    echo -e "  ${GREEN}loop${NC}           : 05_loop.asm (~1s, 19 instrucciones)"
+    echo -e "  ${GREEN}contexto-a${NC}     : 06_contexto_a.asm (~35-40s, 814 instrucciones)"
+    echo -e "  ${GREEN}contexto-b${NC}     : 07_contexto_b.asm (~25-30s, 614 instrucciones)"
+    echo -e "  ${GREEN}corto${NC}          : 08_corto.asm (~1s, 3 instrucciones)"
+    echo -e "  ${GREEN}registros-cero${NC} : 09_registros_cero.asm (~1s, 14 instrucciones)"
     echo ""
-    echo -e "Ejemplo rápido:"
-    echo -e "  $0 01 01_noop.asm"
-    echo -e "  $0 02"
-    echo -e "  $0 stop"
+    echo -e "${YELLOW}Escenarios integrales (02 a 05):${NC}"
+    echo -e "  ${GREEN}fifo${NC}           : Escenario 02 - FIFO 1 Core (lanzador fifo.asm -> A, B, corto)"
+    echo -e "  ${GREEN}rr${NC}             : Escenario 03 - Round Robin 1 Core (lanzador rr.asm -> A, B, corto, reg_cero)"
+    echo -e "  ${GREEN}rr2${NC}            : Escenario 04 - Round Robin 2 Cores concurrentes (rr.asm)"
+    echo -e "  ${GREEN}multi1${NC}         : Escenario 05 - Multiprogramación Grado 1 (rr.asm)"
+    echo -e "  ${GREEN}multi2${NC}         : Escenario 05 - Multiprogramación Grado 2 (rr.asm)"
+    echo -e "  ${RED}stop${NC}           : Detiene todos los procesos y ventanas de xterm"
+    echo ""
+    echo -e "${YELLOW}Targets de Makefile disponibles:${NC}"
+    echo -e "  make test-noop, make test-aritmetica, make test-jnz-cero, make test-jnz-salto,"
+    echo -e "  make test-loop, make test-contexto-a, make test-contexto-b, make test-corto,"
+    echo -e "  make test-registros-cero, make test-fifo, make test-rr, make test-rr2,"
+    echo -e "  make test-multi1, make test-multi2, make stop"
     echo -e "${BLUE}====================================================================${NC}"
 }
 
@@ -87,6 +95,51 @@ case "$1" in
         JOB_INICIAL="scripts/individuales/${SCRIPT_ASM}"
         mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
         ;;
+    noop|01_noop|01_noop.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/01_noop.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
+    aritmetica|02_aritmetica|02_aritmetica.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/02_aritmetica.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
+    jnz-cero|03_jnz_cero|03_jnz_cero.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/03_jnz_cero.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
+    jnz-salto|04_jnz_salto|04_jnz_salto.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/04_jnz_salto.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
+    loop|05_loop|05_loop.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/05_loop.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
+    contexto-a|06_contexto_a|06_contexto_a.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/06_contexto_a.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
+    contexto-b|07_contexto_b|07_contexto_b.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/07_contexto_b.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
+    corto|08_corto|08_corto.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/08_corto.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
+    registros-cero|09_registros_cero|09_registros_cero.asm)
+        ESCENARIO="escenarios/01_instrucciones"
+        JOB_INICIAL="scripts/individuales/09_registros_cero.asm"
+        mkdir -p "${DIR_PRUEBAS}/runtime/01_instrucciones/datos" "${DIR_PRUEBAS}/runtime/01_instrucciones/storage"
+        ;;
     02|fifo)
         ESCENARIO="escenarios/02_fifo_un_core"
         JOB_INICIAL="scripts/launchers/fifo.asm"
@@ -114,7 +167,7 @@ case "$1" in
         mkdir -p "${DIR_PRUEBAS}/runtime/05_multiprogramacion/grado_2/datos" "${DIR_PRUEBAS}/runtime/05_multiprogramacion/grado_2/storage"
         ;;
     *)
-        echo -e "${RED}Escenario desconocido: $1${NC}"
+        echo -e "${RED}Escenario o test desconocido: $1${NC}"
         mostrar_ayuda
         exit 1
         ;;
