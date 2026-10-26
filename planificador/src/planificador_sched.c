@@ -33,6 +33,8 @@ void* hilo_corto_plazo(void* arg) {
 
         int core_id = obtener_core_libre(ctx);
         if (core_id == -1) {
+            sem_post(&ctx->sem_cores_libres);
+            pthread_mutex_unlock(&ctx->m_ready);
             continue;
         }
 
@@ -40,7 +42,13 @@ void* hilo_corto_plazo(void* arg) {
         t_pcb* pcb = seleccionar_proximo_ejecutar_unlocked(ctx);
         pthread_mutex_unlock(&ctx->m_ready);
         
-        if (pcb == NULL) continue;
+        if (pcb == NULL) {
+            pthread_mutex_lock(&ctx->m_cores);
+            ctx->core_libre[core_id] = true;
+            pthread_mutex_unlock(&ctx->m_cores);
+            sem_post(&ctx->sem_cores_libres);
+            continue;
+        }
 
         pcb->estado = ESTADO_EXEC;
 

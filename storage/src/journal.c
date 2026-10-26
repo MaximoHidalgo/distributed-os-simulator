@@ -47,12 +47,14 @@ static bool escribir_linea(t_journal* journal, const char* linea) {
 }
 
 static uint32_t obtener_siguiente_id(t_journal* journal) {
+    pthread_mutex_lock(&journal->mutex);
     uint32_t id = journal->proximo_id;
 
     journal->proximo_id++;
 
     if (journal->proximo_id == 0)
         journal->proximo_id = 1;
+    pthread_mutex_unlock(&journal->mutex);
 
     return id;
 }

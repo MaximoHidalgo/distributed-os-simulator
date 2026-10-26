@@ -96,16 +96,20 @@ int obtener_core_libre(t_contexto_planificador* ctx) {
 }
 
 void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path) {
+    pthread_mutex_lock(&ctx->m_new);
     int pid = next_jid++;
+    pthread_mutex_unlock(&ctx->m_new);
 
     t_pcb* pcb = crear_pcb(ctx, pid);
     if (pcb == NULL) return;
 
+    pthread_mutex_lock(&ctx->m_placa_sync);
     t_buffer* buf_placa = buffer_create();
     buffer_add_int(buf_placa, pid);
     buffer_add_string(buf_placa, path);
     enviar_paquete(ctx->socket_placa, CREAR_JOB, buf_placa);
     buffer_destroy(buf_placa);
+    pthread_mutex_unlock(&ctx->m_placa_sync);
 
     pthread_mutex_lock(&ctx->m_new);
     list_add(ctx->cola_new, pcb);
@@ -132,3 +136,23 @@ void incrementar_alloc(t_contexto_planificador* ctx, int pid, int tamanio) {
     }
     pthread_mutex_unlock(&ctx->m_exec);
 }
+
+void destruir_pcb(t_pcb* pcb) {
+    if (pcb == NULL) return;
+    if (pcb->times != NULL) {
+        if (pcb->times->tiempo_estado_anterior != NULL) temporal_destroy(pcb->times->tiempo_estado_anterior);
+        if (pcb->times->tiempo_estado_actual != NULL) temporal_destroy(pcb->times->tiempo_estado_actual);
+        if (pcb->times->tiempo_en_ejecucion != NULL) temporal_destroy(pcb->times->tiempo_en_ejecucion);
+        if (pcb->times->tiempo_espera_en_ready != NULL) temporal_destroy(pcb->times->tiempo_espera_en_ready);
+        if (pcb->times->tiempo_espera_en_new != NULL) temporal_destroy(pcb->times->tiempo_espera_en_new);
+        free(pcb->times);
+    }
+    if (pcb->info_plani != NULL) {
+        free(pcb->info_plani);
+    }
+    if (pcb->cantidadesDeDatos != NULL) {
+        free(pcb->cantidadesDeDatos);
+    }
+    free(pcb);
+}
+

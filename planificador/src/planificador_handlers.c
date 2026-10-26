@@ -118,10 +118,12 @@ void manejar_fin_proceso(t_contexto_planificador* ctx, int socket_cliente, int c
 
         log_info(ctx->logger, "## Finaliza el proceso PID: %d (Pasa a EXIT)", pcb->pid);
         
+        pthread_mutex_lock(&ctx->m_placa_sync);
         t_buffer* buf_placa = buffer_create();
         buffer_add_int(buf_placa, pcb->pid);
         enviar_paquete(ctx->socket_placa, FINALIZAR_JOB, buf_placa);
         buffer_destroy(buf_placa);
+        pthread_mutex_unlock(&ctx->m_placa_sync);
 
         sem_post(&ctx->sem_multiprogramacion);
     }
@@ -131,6 +133,52 @@ void manejar_fin_proceso(t_contexto_planificador* ctx, int socket_cliente, int c
     ctx->core_pid[core_id] = -1;
     pthread_mutex_unlock(&ctx->m_cores);
     sem_post(&ctx->sem_cores_libres);
+}
+
+typedef struct {
+    t_contexto_planificador* ctx;
+    int pid;
+    int pagina_fault;
+} t_pf_args;
+
+static void* hilo_resolver_page_fault(void* arg) {
+    t_pf_args* args = (t_pf_args*)arg;
+    t_contexto_planificador* ctx = args->ctx;
+    int pid = args->pid;
+    int pagina_fault = args->pagina_fault;
+    free(args);
+
+    pthread_mutex_lock(&ctx->m_placa_sync);
+    t_buffer* b_placa = buffer_create();
+    buffer_add_int(b_placa, pid);
+    buffer_add_int(b_placa, pagina_fault);
+    enviar_paquete(ctx->socket_placa, RESOLVER_PAGE_FAULT, b_placa);
+    buffer_destroy(b_placa);
+
+    int op = recibir_operacion(ctx->socket_placa);
+    if (op == RESOLVER_PAGE_FAULT) {
+        t_buffer* resp = recibir_buffer(ctx->socket_placa);
+        buffer_destroy(resp);
+    }
+    pthread_mutex_unlock(&ctx->m_placa_sync);
+
+    log_info(ctx->logger, "Placa resolvio PAGE_FAULT para PID %d, moviendo a READY", pid);
+
+    t_pcb* pcb_desbloqueado = NULL;
+    pthread_mutex_lock(&ctx->m_blocked);
+    for (int i = 0; i < list_size(ctx->cola_blocked); i++) {
+        t_pcb* pcb = list_get(ctx->cola_blocked, i);
+        if (pcb->pid == pid) {
+            pcb_desbloqueado = list_remove(ctx->cola_blocked, i);
+            break;
+        }
+    }
+    pthread_mutex_unlock(&ctx->m_blocked);
+
+    if (pcb_desbloqueado != NULL) {
+        encolar_en_ready(ctx, pcb_desbloqueado);
+    }
+    return NULL;
 }
 
 void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int core_id) {
@@ -187,11 +235,13 @@ void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int co
         list_add(ctx->cola_blocked, pcb);
         pthread_mutex_unlock(&ctx->m_blocked);
         
-        t_buffer* b_placa = buffer_create();
-        buffer_add_int(b_placa, pid);
-        buffer_add_int(b_placa, pagina_fault);
-        enviar_paquete(ctx->socket_placa, RESOLVER_PAGE_FAULT, b_placa);
-        buffer_destroy(b_placa);
+        t_pf_args* pf_args = malloc(sizeof(t_pf_args));
+        pf_args->ctx = ctx;
+        pf_args->pid = pid;
+        pf_args->pagina_fault = pagina_fault;
+        pthread_t th_pf;
+        pthread_create(&th_pf, NULL, hilo_resolver_page_fault, pf_args);
+        pthread_detach(th_pf);
     }
     
     pthread_mutex_lock(&ctx->m_cores);

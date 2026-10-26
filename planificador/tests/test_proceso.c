@@ -72,9 +72,7 @@ context(test_planificador_proceso) {
             should_ptr(pcb->cantidadesDeDatos) not be null;
             should_ptr(pcb->info_plani) not be null;
 
-            free(pcb->info_plani);
-            free(pcb->cantidadesDeDatos);
-            free(pcb);
+            destruir_pcb(pcb);
         } end
 
         it("buscar_pcb_en_cola y remover_de_cola_por_pid operan sobre listas") {
@@ -104,9 +102,9 @@ context(test_planificador_proceso) {
             // Verificar que ya no está
             should_ptr(buscar_pcb_en_cola(lista, 2)) be null;
 
-            free(p1->info_plani); free(p1->cantidadesDeDatos); free(p1);
-            free(p2->info_plani); free(p2->cantidadesDeDatos); free(p2);
-            free(p3->info_plani); free(p3->cantidadesDeDatos); free(p3);
+            destruir_pcb(p1);
+            destruir_pcb(p2);
+            destruir_pcb(p3);
             list_destroy(lista);
         } end
 

@@ -68,5 +68,6 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path);
 int obtener_core_libre(t_contexto_planificador* ctx);
 void incrementar_syscall(t_contexto_planificador* ctx, int pid);
 void incrementar_alloc(t_contexto_planificador* ctx, int pid, int tamanio);
+void destruir_pcb(t_pcb* pcb);
 
 #endif

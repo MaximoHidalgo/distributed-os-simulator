@@ -24,14 +24,18 @@ void inicializar_archivo_offload(t_contexto_placa* ctx) {
 }
 
 void leer_bloque_offload(t_contexto_placa* ctx, int numero_bloque, void* destino) {
+    pthread_mutex_lock(&ctx->m_offload_file);
     fseek(ctx->archivo_offload, numero_bloque * ctx->tam_pagina, SEEK_SET);
     fread(destino, 1, ctx->tam_pagina, ctx->archivo_offload);
+    pthread_mutex_unlock(&ctx->m_offload_file);
 }
 
 void escribir_bloque_offload(t_contexto_placa* ctx, int numero_bloque, void* buffer) {
+    pthread_mutex_lock(&ctx->m_offload_file);
     fseek(ctx->archivo_offload, numero_bloque * ctx->tam_pagina, SEEK_SET);
     fwrite(buffer, 1, ctx->tam_pagina, ctx->archivo_offload);
     fflush(ctx->archivo_offload);
+    pthread_mutex_unlock(&ctx->m_offload_file);
 }
 
 void limpiar_archivo_offload(t_contexto_placa* ctx) {

@@ -14,5 +14,6 @@ void comunicar_a_Core_proceso_inicial(t_pcb_core proceso,t_contexto_planificador
   t_buffer* buffer = buffer_create();
   buffer_add(buffer,&proceso,sizeof(t_pcb_core));
   enviar_paquete(ctx_comunicacion->socket_cores[0],ATENDER_PROCESO,buffer);
+  buffer_destroy(buffer);
 }
 

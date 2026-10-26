@@ -72,8 +72,8 @@ context(test_planificador_sched) {
             should_ptr(sel2) not be null;
             should_int(sel2->pid) be equal to(20);
 
-            free(p1->info_plani); free(p1->cantidadesDeDatos); free(p1);
-            free(p2->info_plani); free(p2->cantidadesDeDatos); free(p2);
+            destruir_pcb(p1);
+            destruir_pcb(p2);
         } end
 
         it("seleccionar_proximo_ejecutar_unlocked selecciona mayor Response Ratio en HRRN") {
@@ -94,8 +94,8 @@ context(test_planificador_sched) {
             should_ptr(sel) not be null;
             should_int(sel->pid) be equal to(100);
 
-            free(p1->info_plani); free(p1->cantidadesDeDatos); free(p1);
-            free(p2->info_plani); free(p2->cantidadesDeDatos); free(p2);
+            destruir_pcb(p1);
+            destruir_pcb(p2);
         } end
 
         it("actualizar_estimacion_rafaga calcula promedio ponderado segun alfa") {
@@ -112,9 +112,7 @@ context(test_planificador_sched) {
             // Debe haber disminuido respecto a 100.0
             should_bool(p->info_plani->estimacion_proxima_rafaga < 100.0) be truthy;
 
-            temporal_destroy(p->times->tiempo_en_ejecucion);
-            p->times->tiempo_en_ejecucion = NULL;
-            free(p->info_plani); free(p->cantidadesDeDatos); free(p);
+            destruir_pcb(p);
         } end
     } end
 }

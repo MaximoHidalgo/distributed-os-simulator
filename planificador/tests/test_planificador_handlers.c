@@ -53,6 +53,7 @@ context(test_planificador_handlers) {
             pthread_mutex_init(&ctx.m_exit, NULL);
             pthread_mutex_init(&ctx.m_blocked, NULL);
             pthread_mutex_init(&ctx.m_cores, NULL);
+            pthread_mutex_init(&ctx.m_placa_sync, NULL);
             pthread_cond_init(&ctx.cond_hilos_ready, NULL);
             sem_init(&ctx.sem_cores_libres, 0, 0);
             sem_init(&ctx.sem_multiprogramacion, 0, 10);
@@ -68,6 +69,7 @@ context(test_planificador_handlers) {
             pthread_mutex_destroy(&ctx.m_exit);
             pthread_mutex_destroy(&ctx.m_blocked);
             pthread_mutex_destroy(&ctx.m_cores);
+            pthread_mutex_destroy(&ctx.m_placa_sync);
             pthread_cond_destroy(&ctx.cond_hilos_ready);
             sem_destroy(&ctx.sem_cores_libres);
             sem_destroy(&ctx.sem_multiprogramacion);
@@ -110,7 +112,7 @@ context(test_planificador_handlers) {
             should_long((long)pcb->registros.AX) be equal to(99L);
             should_int(pcb->estado) be equal to(ESTADO_READY);
 
-            free(pcb->info_plani); free(pcb->cantidadesDeDatos); free(pcb);
+            destruir_pcb(pcb);
         } end
 
         it("manejar_fin_proceso pasa PCB a EXIT y notifica a Placa") {
@@ -145,7 +147,7 @@ context(test_planificador_handlers) {
             t_buffer* b_placa = recibir_buffer(sv_placa[1]);
             buffer_destroy(b_placa);
 
-            free(pcb->info_plani); free(pcb->cantidadesDeDatos); free(pcb);
+            destruir_pcb(pcb);
         } end
     } end
 }

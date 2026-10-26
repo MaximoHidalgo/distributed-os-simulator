@@ -33,6 +33,9 @@ static void inicializar_offload_paginacion(t_contexto_placa* ctx, int* bloques_t
 }
 
 void inicializar_paginacion(t_contexto_placa* ctx) {
+    pthread_mutex_init(&ctx->m_paginacion, NULL);
+    pthread_mutex_init(&ctx->m_memoria_ram, NULL);
+
     int frames_totales = 0;
     int bloques_totales = 0;
 
@@ -63,6 +66,9 @@ void limpiar_paginacion(t_contexto_placa* ctx) {
     if (ctx->paginas_en_ram) free(ctx->paginas_en_ram);
 
     if (ctx->tablas_paginas) dictionary_destroy_and_destroy_elements(ctx->tablas_paginas, destruir_tabla_paginas);
+
+    pthread_mutex_destroy(&ctx->m_paginacion);
+    pthread_mutex_destroy(&ctx->m_memoria_ram);
 }
 
 #include <sys/time.h>
@@ -153,10 +159,14 @@ t_pagina* elegir_victima_reemplazo(t_contexto_placa* ctx) {
 }
 
 int obtener_marco_de_pagina(t_contexto_placa* ctx, int pid, int nro_pagina) {
+    pthread_mutex_lock(&ctx->m_paginacion);
     char key_pid[10];
     sprintf(key_pid, "%d", pid);
     t_tabla_pagina* tp = dictionary_get(ctx->tablas_paginas, key_pid);
-    if (!tp) return -1;
+    if (!tp) {
+        pthread_mutex_unlock(&ctx->m_paginacion);
+        return -1;
+    }
     
     // Buscar pagina
     for(int i = 0; i < list_size(tp->paginas); i++) {
@@ -164,11 +174,14 @@ int obtener_marco_de_pagina(t_contexto_placa* ctx, int pid, int nro_pagina) {
         if (pag->nro_pagina == nro_pagina) {
             if (pag->presente) {
                 pag->uso = true; // Actualizar bit de uso
+                pthread_mutex_unlock(&ctx->m_paginacion);
                 return pag->frame;
             }
+            pthread_mutex_unlock(&ctx->m_paginacion);
             return -1;
         }
     }
+    pthread_mutex_unlock(&ctx->m_paginacion);
     return -1;
 }
 
@@ -213,8 +226,10 @@ static void reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pag
     log_info(ctx->logger, "REEMPLAZO - PID %d Pagina %d a Offload, Victima PID %d Pagina %d (Frame %d)", pid, nro_pagina, victima->pid, victima->nro_pagina, victima->frame);
     
     usleep(ctx->retardo_offload * 1000); 
+    pthread_mutex_lock(&ctx->m_memoria_ram);
     void* ram_src = ctx->memoria_principal + (victima->frame * ctx->tam_pagina);
     escribir_bloque_offload(ctx, victima->bloque_offload, ram_src);
+    pthread_mutex_unlock(&ctx->m_memoria_ram);
     
     victima->presente = false;
     victima->uso = false;
@@ -224,6 +239,7 @@ static void reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pag
 }
 
 void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
+    pthread_mutex_lock(&ctx->m_paginacion);
     t_pagina* pag = buscar_o_crear_pagina(ctx, pid, nro_pagina);
     
     int frame_libre = buscar_marco_libre(ctx);
@@ -234,8 +250,10 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
     }
     
     usleep(ctx->retardo_offload * 1000); 
+    pthread_mutex_lock(&ctx->m_memoria_ram);
     void* ram_dest = ctx->memoria_principal + (frame_libre * ctx->tam_pagina);
     leer_bloque_offload(ctx, pag->bloque_offload, ram_dest);
+    pthread_mutex_unlock(&ctx->m_memoria_ram);
     
     pag->frame = frame_libre;
     pag->presente = true;
@@ -244,9 +262,11 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
     pag->tiempo_carga = obtener_tiempo_actual();
     
     ctx->paginas_en_ram[frame_libre] = pag;
+    pthread_mutex_unlock(&ctx->m_paginacion);
 }
 
 void crear_job_en_memoria(t_contexto_placa* ctx, int pid) {
+    pthread_mutex_lock(&ctx->m_paginacion);
     t_tabla_pagina* tabla = malloc(sizeof(t_tabla_pagina));
     tabla->paginas = list_create();
     tabla->asignaciones = dictionary_create();
@@ -255,6 +275,7 @@ void crear_job_en_memoria(t_contexto_placa* ctx, int pid) {
     sprintf(key_pid, "%d", pid);
     dictionary_put(ctx->tablas_paginas, key_pid, tabla);
     log_info(ctx->logger, "## JID: %d - Job Creado", pid);
+    pthread_mutex_unlock(&ctx->m_paginacion);
 }
 
 static int contar_bloques_libres_offload(t_contexto_placa* ctx, int max_bit) {
@@ -290,16 +311,21 @@ static void asignar_paginas_en_offload(t_contexto_placa* ctx, t_tabla_pagina* ta
 }
 
 int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio) {
+    pthread_mutex_lock(&ctx->m_paginacion);
     char key_pid[10];
     sprintf(key_pid, "%d", pid);
     t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
-    if (!tabla) return -1;
+    if (!tabla) {
+        pthread_mutex_unlock(&ctx->m_paginacion);
+        return -1;
+    }
     
     int paginas_necesarias = (int)ceil((double)tamanio / ctx->tam_pagina);
     int max_bit = bitarray_get_max_bit(ctx->offload_libres);
     int bloques_libres = contar_bloques_libres_offload(ctx, max_bit);
     
     if (bloques_libres < paginas_necesarias) {
+        pthread_mutex_unlock(&ctx->m_paginacion);
         return -1;
     }
     
@@ -315,6 +341,7 @@ int asignar_espacio(t_contexto_placa* ctx, int pid, int tamanio) {
     dictionary_put(tabla->asignaciones, key_dir, ptr_tam);
     
     log_info(ctx->logger, "## JID: %d - Asignación - Dirección Lógica: %d - Tamaño: %d", pid, dir_logica, tamanio);
+    pthread_mutex_unlock(&ctx->m_paginacion);
     return dir_logica;
 }
 
@@ -338,15 +365,22 @@ static void liberar_paginas_asignadas(t_contexto_placa* ctx, t_tabla_pagina* tab
 }
 
 void liberar_espacio(t_contexto_placa* ctx, int pid, int dir_logica) {
+    pthread_mutex_lock(&ctx->m_paginacion);
     char key_pid[10];
     sprintf(key_pid, "%d", pid);
     t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
-    if (!tabla) return;
+    if (!tabla) {
+        pthread_mutex_unlock(&ctx->m_paginacion);
+        return;
+    }
     
     char key_dir[20];
     sprintf(key_dir, "%d", dir_logica);
     int* ptr_tam = dictionary_remove(tabla->asignaciones, key_dir);
-    if (!ptr_tam) return;
+    if (!ptr_tam) {
+        pthread_mutex_unlock(&ctx->m_paginacion);
+        return;
+    }
     
     int tamanio = *ptr_tam;
     free(ptr_tam);
@@ -357,9 +391,11 @@ void liberar_espacio(t_contexto_placa* ctx, int pid, int dir_logica) {
     liberar_paginas_asignadas(ctx, tabla, start_page, paginas_liberar);
     
     log_info(ctx->logger, "## JID: %d - Liberación - Dirección Lógica: %d - Tamaño: %d", pid, dir_logica, tamanio);
+    pthread_mutex_unlock(&ctx->m_paginacion);
 }
 
 void finalizar_job_en_memoria(t_contexto_placa* ctx, int pid) {
+    pthread_mutex_lock(&ctx->m_paginacion);
     char key_pid[10];
     sprintf(key_pid, "%d", pid);
     t_tabla_pagina* tabla = dictionary_remove(ctx->tablas_paginas, key_pid);
@@ -382,9 +418,11 @@ void finalizar_job_en_memoria(t_contexto_placa* ctx, int pid) {
     if (instrucciones) {
         list_destroy_and_destroy_elements(instrucciones, free);
     }
+    pthread_mutex_unlock(&ctx->m_paginacion);
 }
 
 void deslockear_paginas(t_contexto_placa* ctx, int pid) {
+    pthread_mutex_lock(&ctx->m_paginacion);
     char key_pid[10];
     sprintf(key_pid, "%d", pid);
     t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
@@ -395,5 +433,6 @@ void deslockear_paginas(t_contexto_placa* ctx, int pid) {
         }
         log_info(ctx->logger, "## JID: %d - Deslockeo de páginas", pid);
     }
+    pthread_mutex_unlock(&ctx->m_paginacion);
 }
 
