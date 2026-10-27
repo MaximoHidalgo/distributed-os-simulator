@@ -1,4 +1,4 @@
-.PHONY: all run stop clean fueraLogs debug release test test-unitarios \
+.PHONY: all run stop clean fueraLogs reset debug release test test-unitarios \
         test-noop test-aritmetica test-jnz-cero test-jnz-salto test-loop \
         test-contexto-a test-contexto-b test-corto test-registros-cero \
         test-fifo test-rr test-rr2 test-multi1 test-multi2 test-cp2
@@ -71,6 +71,12 @@ fueraLogs:
 	@echo "Limpiando solo los archivos de log..."
 	-rm -f *.log */*.log
 	@echo "¡Logs eliminados!"
+
+# Regla para reiniciar el entorno: limpia compilados, elimina logs y recompila todo en orden
+reset:
+	$(MAKE) clean
+	$(MAKE) fueraLogs
+	$(MAKE) all
 
 # Regla para probar todos los modulos con CSpec
 test: test-unitarios

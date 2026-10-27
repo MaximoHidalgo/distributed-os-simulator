@@ -11,7 +11,7 @@ La suite de tests unitarios fue construida replicando exactamente las normas de 
 ### 1.1 Mapeo 1:1 entre Archivo Fuente y Archivo de Test
 * Para **cada archivo `.c` de código fuente** ubicado en `src/` de cada módulo, existe un archivo homónimo `test_<archivo>.c` dentro del directorio `tests/` del módulo.
 * **Excepción controlada**: El archivo `main.c` de cada módulo no se testea de forma unitaria porque representa el punto de entrada ejecutable del proceso productivo. Su compilación se excluye automáticamente de los tests mediante la variable `TEST_EXCLUDE = src/main.c` en `settings.mk`.
-* En total, el proyecto cuenta con **27 archivos de código fuente** y exactamente **27 archivos de prueba unitaria**, totalizando **88 casos de prueba unitarios** con 100% de éxito.
+* En total, el proyecto cuenta con **27 archivos de código fuente** y exactamente **27 archivos de prueba unitaria**, totalizando **138 casos de prueba unitarios** con 100% de éxito.
 
 ### 1.2 Compatibilidad con VS Code e IntelliSense
 La librería CSpec define macros como `context`, `describe`, `before`, `after`, `it` y `end` que pueden provocar falsas advertencias de sintaxis o subrayados rojos en VS Code. Para garantizar una experiencia de desarrollo limpia, **todos los archivos de test** inician con la siguiente guarda:
@@ -94,58 +94,86 @@ Las funciones de envío serializado (`enviar_paquete`) empaquetan en el stream t
 
 ---
 
-## 4. Estructura y Cobertura de Módulos (27 Archivos / 88 Tests)
+## 4. Estructura y Cobertura de Módulos (27 Archivos / 138 Tests)
 
-### 4.1 Módulo `utils` (`utils/tests/` - 15 Tests)
+### 4.1 Módulo `utils` (`utils/tests/` - 22 Tests)
 Pruebas de la librería estática compartida entre todos los módulos:
 * [`test_hello.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/tests/test_hello.c) (5 tests):
   - Carga y lectura de archivos de configuración (`iniciar_config`).
   - Creación de logs en disco (`iniciar_logger`).
   - Handshake de bienvenida (`realizar_handshake`) y respuestas de confirmación.
   - Comportamiento ante desconexión abrupta del par (`HANDSHAKE_ERROR`).
-* [`test_protocolo.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/tests/test_protocolo.c) (6 tests):
+* [`test_protocolo.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/tests/test_protocolo.c) (10 tests):
   - Creación y liberación de buffers de memoria (`crear_buffer`, `destruir_buffer`).
-  - Serialización y deserialización de enteros `uint32_t`.
-  - Serialización y deserialización de strings con longitud dinámica.
-  - Empaquetado y desempaquetado de secuencias arbitrarias de bytes (streams).
-  - Serialización completa del contexto de ejecución (`t_contexto_ejecucion`), validando registros generales y especiales (`PC`, `P0-P5`, `AX-DX`, `E1-E3`).
-* [`test_sockets.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/tests/test_sockets.c) (4 tests):
-  - Creación de conexiones cliente y manejo de errores por puertos inválidos.
-  - Verificación de descriptores de sockets válidos.
-  - Envío y recepción de datos por sockets conectados.
-  - Manejo de buffers vacíos y verificación de retorno nulo ante desconexión de socket.
+  - Serialización y deserialización de enteros `int` y `uint32_t`.
+  - Serialización y deserialización de strings comunes y cadenas vacías.
+  - Empaquetado y desempaquetado de secuencias binarias arbitrarias de bytes (streams).
+  - Serialización completa del contexto de ejecución (`t_contexto_ejecucion`).
+  - Tolerancia de punteros NULL en `buffer_destroy` y `buffer_reader_destroy`.
+  - Casos límite en `buffer_add`: payload NULL o tamaños menores o iguales a 0.
+  - Serialización y lectura secuencial de múltiples contextos de ejecución.
+  - Serialización de strings extensos (1024 bytes) con caracteres especiales.
+* [`test_sockets.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/tests/test_sockets.c) (7 tests):
+  - Validación de descriptores válidos e inválidos con `esConexionExitosa`.
+  - Transmisión de códigos de operación con `enviar_codigo` y `recibir_operacion`.
+  - Transmisión de buffers y lectura con `enviar_paquete` y `recibir_buffer`.
+  - Manejo de buffers vacíos (size 0) sin bloqueos.
+  - Detección de socket cerrado en `recibir_operacion` retornando -1.
+  - Liberación segura de descriptores (`liberarSocket` con sockets válidos y con `-1`).
+  - Comportamiento de `recibir_buffer` ante socket cerrado retornando buffer seguro.
+  - Retorno de descriptor negativo al intentar conectar a IP o puerto inalcanzable.
 
-### 4.2 Módulo `core` (`core/tests/` - 31 Tests)
+### 4.2 Módulo `core` (`core/tests/` - 48 Tests)
 Pruebas de la CPU virtual y el ciclo de instrucción:
-* [`test_registros.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_registros.c) (7 tests):
+* [`test_registros.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_registros.c) (9 tests):
   - Lectura y escritura de registros generales de 4 bytes (`AX`, `BX`, `CX`, `DX`).
   - Lectura y escritura de registros especiales (`PC`, `P0-P5`, `E1-E3`).
   - Casos límite de overflow numérico (`0` y `UINT32_MAX`).
-  - Validación de nombres con `es_registro` y descarte de literales numéricos.
-  - Resolución unificada de operandos inmediatos y registros con `obtener_valor_parametro`.
-* [`test_instrucciones.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_instrucciones.c) (8 tests):
+  - Registro inexistente retornando 0 de forma segura.
+  - Validación de nombres con `es_registro` y descarte de constantes.
+  - Tamaño de registros (4 bytes para válidos, 0 para inválidos).
+  - Resolución unificada de registros e inmediatos con `obtener_valor_parametro` (incluyendo parámetro NULL).
+  - Insensibilidad a mayúsculas/minúsculas ("ax", "pc", etc.).
+  - Sobreescritura secuencial y persistencia en memoria.
+* [`test_instrucciones.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_instrucciones.c) (12 tests):
   - Búsqueda en el diccionario de instrucciones insensible a mayúsculas/minúsculas.
   - Instrucción `SET`: asignación de inmediatos y copia entre registros.
   - Instrucción `SUM`: suma algebraica con resultado en registro destino.
   - Instrucción `SUB`: resta algebraica con resultado en registro destino.
-  - Instrucción `JNZ`: salto condicional a nueva dirección de PC si el registro evaluado es distinto de 0.
-  - Instrucción `JNZ`: no realiza salto si el registro evaluado es igual a 0.
-  - Instrucción `NOOP`: avance del ciclo sin alteración de registros.
+  - Instrucción `JNZ`: salto condicional si registro != 0.
+  - Instrucción `JNZ`: no realiza salto si registro == 0.
+  - Instrucción `NOOP`: avance del ciclo sin alteración de registros (con y sin parámetro de repetición).
   - Instrucción `EXIT`: emisión de la señal de desalojo por fin de proceso.
-* [`test_mmu.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_mmu.c) (3 tests):
+  - Casos límites de overflow y underflow de 32 bits en `SUM` y `SUB` (wrap-around módulo $2^{32}$).
+  - Instrucción `JNZ` con registros como parámetro de destino de salto.
+  - Instrucción `FORWARD`: ejecución neuronal completa, actualización de registros `E1`, `E2`, `E3` y acumulador.
+  - Instrucción `FORWARD`: propagación de desalojo por Page Fault ante fallo en memoria.
+* [`test_mmu.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_mmu.c) (7 tests):
   - Traducción de dirección lógica a dirección física (`marco * tam_pag + offset`).
-  - Detección de Page Fault cuando la página solicitada no está presente en memoria física.
+  - Detección de Page Fault actualizando `pagina_fault` en el contexto.
   - Partición de operaciones que atraviesan límites de páginas (`traducir_rango_logico`).
-* [`test_ciclo_instruccion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_ciclo_instruccion.c) (5 tests):
+  - Partición multi-página abortando y liberando memoria ante Page Fault en página intermedia.
+  - Lectura de memoria física (`mmu_leer_memoria`) con intercambio de paquetes con Placa.
+  - Detección de Page Fault en `mmu_leer_memoria` retornando -1.
+  - Escritura de memoria física (`mmu_escribir_memoria`) validando streams enviados a Placa.
+* [`test_ciclo_instruccion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_ciclo_instruccion.c) (8 tests):
+  - Etapa *Decode*: parseo de mnemónicos y cantidades variables de parámetros.
+  - Etapa *Execute*: despacho a instrucciones válidas y desalojo forzado ante desconocidas.
+  - Detección no bloqueante de interrupciones (`chequear_interrupciones`) sin mensajes.
+  - Detección de `FIN_QUANTUM` pendiente mediante `recv(..., MSG_PEEK | MSG_DONTWAIT)`.
   - Etapa *Fetch*: solicitud de instrucción a Placa y recepción del string.
-  - Etapa *Decode*: parseo y extracción de mnemónicos y parámetros variables.
-  - Etapa *Execute*: despacho a la rutina correspondiente.
-  - Detección no bloqueante de interrupciones de fin de quantum mediante `recv(..., MSG_PEEK | MSG_DONTWAIT)`.
-* [`test_syscalls.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_syscalls.c) (4 tests):
+  - Manejo de error en etapa *Fetch* retornando NULL.
+  - Detección de desconexión del Planificador retornando -1.
+  - Ejecución completa del ciclo (`ejecutar_ciclo_de_instruccion`) con secuencia `SET` y `EXIT` enviando `FIN_PROCESO` y deslockeos a Placa.
+* [`test_syscalls.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_syscalls.c) (8 tests):
   - `syscall_alloc`: asignación exitosa y retorno de dirección base.
   - `syscall_alloc`: desalojo del proceso cuando Placa rechaza la asignación por memoria insuficiente.
   - `syscall_free`: envío de orden de liberación de páginas al Planificador.
   - `syscall_delete_checkpoint`: desalojo y propagación del nombre de archivo.
+  - `syscall_init_job`: comunicación de creación de proceso y retorno sin bloqueo.
+  - `syscall_load_batch`: traducción de rango lógico y desalojo bloqueante.
+  - `syscall_load_batch`: detección y desalojo por Page Fault.
+  - `syscall_save_checkpoint` y `syscall_report`: traducción y desalojo con parámetros.
 * [`test_core_client.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_core_client.c) (1 test):
   - Bucle de atención del cliente del Core y desconexión limpia ante socket cerrado.
 * [`test_core_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_core_handlers.c) (2 tests):
@@ -154,22 +182,31 @@ Pruebas de la CPU virtual y el ciclo de instrucción:
 * [`test_core_init.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests/test_core_init.c) (1 test):
   - Inicialización y validación del entorno de configuración de Core.
 
-### 4.3 Módulo `placa` (`placa/tests/` - 16 Tests)
+### 4.3 Módulo `placa` (`placa/tests/` - 25 Tests)
 Pruebas del administrador de memoria física y swap offload:
-* [`test_placa_paginacion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_paginacion.c) (5 tests):
+* [`test_placa_paginacion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_paginacion.c) (10 tests):
   - Creación de estructuras de proceso (`crear_job_en_memoria`).
   - Asignación dinámica de páginas en offload y retorno de dirección lógica contigua.
   - Resolución de fallos de página y asignación de marcos físicos de RAM.
   - Desbloqueo y limpieza del bit de lockeo tras operaciones de I/O (`deslockear_paginas`).
   - Finalización de proceso y liberación completa de marcos y estructuras en memoria.
+  - Algoritmo de reemplazo **LRU**: selección de la página con menor timestamp ignorando páginas lockeadas.
+  - Algoritmo de reemplazo **CLOCK-M**: inspección circular de bits de uso y modificado (prioridad a `(0,0)` y avance de puntero).
+  - Swapping y reemplazo con **RAM llena**: desalojo de página víctima a offload y carga de nueva página en marco liberado.
+  - Manejo de casos límites en `asignar_espacio`: PID inexistente y Offload saturado (retornando -1).
+  - Manejo de casos límites en `liberar_espacio`: tolerancia de PIDs o direcciones inexistentes.
+* [`test_placa_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_handlers.c) (7 tests):
+  - Solicitud del tamaño de página (`PEDIR_TAM_PAGINA`).
+  - Procesamiento de pedidos de asignación y liberación dinámica de memoria.
+  - Lectura y escritura directa en direcciones físicas de RAM simulada.
+  - Lectura de instrucciones (`procesar_leer_instruccion`) y retorno seguro de `"EXIT"` ante PC fuera de límite.
+  - Consulta de marcos (`procesar_pedir_marco`) retornando marco si está presente o `-1` ante fallo de página.
+  - Resolución de fallo de página (`procesar_resolver_page_fault`) y confirmación al Planificador.
+  - Rechazo de asignación de espacio ante memoria insuficiente respondiendo `HANDSHAKE_FALLIDO`.
 * [`test_placa_offload.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_offload.c) (3 tests):
   - Inicialización del archivo de swap binario con el tamaño exacto configurado.
   - Escritura y lectura de bloques en disco preservando el contenido íntegro.
   - Acceso a bloques extremos (bloque `0` y último bloque del archivo).
-* [`test_placa_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_handlers.c) (3 tests):
-  - Solicitud del tamaño de página (`PEDIR_TAM_PAGINA`).
-  - Procesamiento de pedidos de asignación y liberación dinámica de memoria.
-  - Lectura y escritura directa en direcciones físicas de RAM simulada.
 * [`test_placa_init.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_init.c) (1 test):
   - Carga de archivo de configuración y verificación de bitmaps y memoria contigua.
 * [`test_placa_consola.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_consola.c) (2 tests):
@@ -179,22 +216,33 @@ Pruebas del administrador de memoria física y swap offload:
   - Apertura de socket servidor en puerto disponible.
   - Manejo adecuado de error al intentar enlazar en puertos privilegiados sin permisos de superusuario.
 
-### 4.4 Módulo `planificador` (`planificador/tests/` - 17 Tests)
+### 4.4 Módulo `planificador` (`planificador/tests/` - 28 Tests)
 Pruebas del Kernel de planificación de procesos y corto plazo:
-* [`test_proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_proceso.c) (4 tests):
+* [`test_proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_proceso.c) (8 tests):
   - Inicialización limpia de contextos de ejecución (`PC=0`, registros en 0).
   - Creación de PCB en estado `NEW` con identificadores y métricas temporales.
   - Búsqueda y remoción segura de PCB dentro de colas y listas sincronizadas.
   - Detección del primer core libre disponible en el multiprocesador.
-* [`test_planificador_sched.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_planificador_sched.c) (5 tests):
+  - Destrucción segura de PCB (`destruir_pcb`) con tolerancia a punteros nulos.
+  - Actualización de contadores de syscalls y memoria dinámica (`incrementar_syscall`, `incrementar_alloc`).
+  - Remoción en colas vacías, al inicio y al final de la lista.
+  - Ingreso de proceso al sistema (`ingresar_proceso_al_sistema`) con notificación a Placa y semáforo `sem_new_jobs`.
+* [`test_planificador_sched.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_planificador_sched.c) (8 tests):
   - Mapeo de cadenas de configuración (`"FIFO"`, `"RR"`, `"HRRN"`) a constantes enum.
   - Comportamiento de cola vacía (retorno `NULL`).
   - Despacho FIFO por estricto orden de llegada.
   - Despacho HRRN seleccionando el mayor *Response Ratio* ($1 + \frac{W}{S}$) entre múltiples procesos listos.
   - Cálculo de la estimación de ráfaga con alisado exponencial: $S_{n+1} = \alpha \cdot R_n + (1 - \alpha) \cdot S_n$.
-* [`test_planificador_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_planificador_handlers.c) (2 tests):
+  - Casos límites de estimación: $\alpha = 0.0$ (mantiene estimación previa) y $\alpha = 1.0$ (toma ráfaga real).
+  - Encolado en READY (`encolar_en_ready`) con inicialización de temporizadores y métricas de transición.
+  - Reporte e impresión de estadísticas de job (`imprimir_estadisticas_job`).
+* [`test_planificador_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_planificador_handlers.c) (6 tests):
   - Manejo de fin de quantum: reencolado a `READY` y liberación del Core.
   - Manejo de finalización de proceso: transición a `EXIT` y notificación a Placa para desasignar recursos.
+  - Syscall ALLOC: delegación síncrona a Placa y respuesta de dirección lógica a Core.
+  - Syscall ALLOC con rechazo en Placa: respuesta de `HANDSHAKE_FALLIDO` a Core.
+  - Syscall FREE: delegación síncrona a Placa y confirmación a Core.
+  - Manejo de Page Fault: desalojo a `BLOCKED`, liberación de core, despacho de resolución y reencolado a `READY`.
 * [`test_planificador_syscalls.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_planificador_syscalls.c) (2 tests):
   - Hilo de temporizador de quantum: emisión de interrupción si el proceso continúa ejecutando.
   - Supresión de interrupción si el proceso desalojó el core antes del vencimiento del quantum.
@@ -205,24 +253,31 @@ Pruebas del Kernel de planificación de procesos y corto plazo:
 * [`test_planificador_server.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_planificador_server.c) (2 tests):
   - Creación del socket de escucha del planificador y manejo de puertos inválidos.
 
-### 4.5 Módulo `storage` (`storage/tests/` - 9 Tests)
+### 4.5 Módulo `storage` (`storage/tests/` - 15 Tests)
 Pruebas del sistema de archivos FAT y recuperación por Journal:
-* [`test_filesystem.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/tests/test_filesystem.c) (5 tests):
+* [`test_filesystem.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/tests/test_filesystem.c) (9 tests):
   - Formateo del filesystem: validación de superbloque, firma `"FAT32_TRAIN"` y tabla de asignación.
   - Guardado y lectura de checkpoint de bloque simple.
   - Guardado y lectura de checkpoint multi-bloque atravesando encadenamientos en la FAT.
   - Eliminación de archivos liberando sus entradas de directorio y cadenas de bloques FAT.
   - Consulta de archivos inexistentes retornando `false` de forma segura.
-* [`test_journal.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/tests/test_journal.c) (3 tests):
+  - Eliminación de archivo inexistente retornando `false`.
+  - Visualización con `filesystem_cat` de archivos válidos e inexistentes.
+  - Sobreescritura de archivos existentes actualizando tamaño y bloques en FAT.
+  - Saturación de espacio en disco: rechazo y reporte de `FILESYSTEM_ERROR_FAT` ante falta de bloques libres.
+* [`test_journal.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/tests/test_journal.c) (5 tests):
   - Generación de identificadores de transacción monótonamente crecientes.
   - Ciclo de vida completo: registro de asiento, `COMMIT` y marcado `APPLIED`.
   - Recuperación tras caída (*Crash Recovery*): reproducción (*replay*) de transacciones comprometidas pendientes.
+  - Tolerancia y validación ante parámetros `NULL` en funciones de journal.
+  - Recuperación tras caída descartando transacciones incompletas que no alcanzaron `COMMIT`.
 * [`test_storage_utils.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/tests/test_storage_utils.c) (1 test):
   - Inicialización completa del subsistema de storage desde archivo de configuración.
 
 ---
 
 ## 5. Instrucciones de Compilación y Ejecución
+
 
 ### 5.1 Ejecutar Todos los Tests Unitarios
 Desde el directorio raíz del repositorio:

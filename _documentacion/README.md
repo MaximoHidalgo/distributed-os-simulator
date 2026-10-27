@@ -8,7 +8,8 @@ Bienvenido al repositorio central de documentación de **EntrenadOS** (`tp-2026-
 
 * **[`DOCUMENTACION_TECNICA.md`](./DOCUMENTACION_TECNICA.md)**: Manual técnico y conceptual general del sistema (diseño de Placa, Sockets, Planificador, Storage, compilación, Makefiles y suite de tests).
 * **[`AUDITORIA_VALGRIND_Y_CONCURRENCIA.md`](./AUDITORIA_VALGRIND_Y_CONCURRENCIA.md)**: Documentación dedicada a la erradicación de Memory Leaks con Valgrind y análisis de condiciones de carrera, exclusión mutua (mutexes) y semáforos.
-* **[`DOCUMENTACION_TESTS.md`](./DOCUMENTACION_TESTS.md)**: Guía completa de la suite de pruebas unitarias (**CSpec**), reglas de generación 1:1, compatibilidad con IntelliSense, patrones de mocking y detalle de los 88 tests.
+* **[`DOCUMENTACION_TESTS.md`](./DOCUMENTACION_TESTS.md)**: Guía completa de la suite de pruebas unitarias (**CSpec**), reglas de generación 1:1, compatibilidad con IntelliSense, patrones de mocking y detalle de los 138 tests.
+* **[`CORRECCIONES_Y_AJUSTES_TESTS.md`](./CORRECCIONES_Y_AJUSTES_TESTS.md)**: Detalle técnico de las correcciones de simetría en el protocolo binario, visibilidad de prototipos y fixtures sin leaks motivados por la expansión de la suite.
 * **[`CONFIGURACIONES.md`](./CONFIGURACIONES.md)**: Guía de configuración para entornos de desarrollo locales vs la Máquina Virtual oficial.
 * **[`TP 2C2026 - EntrenadOS.pdf`](./TP%202C2026%20-%20EntrenadOS.pdf)**: Enunciado oficial de la cátedra de Sistemas Operativos (UTN FRBA).
 
