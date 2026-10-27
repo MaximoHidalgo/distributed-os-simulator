@@ -100,6 +100,31 @@ context(test_core_registros) {
             should_long((long)obtener_valor_parametro(&ctx, "AX")) be equal to(88L);
             should_long((long)obtener_valor_parametro(&ctx, "500")) be equal to(500L);
             should_long((long)obtener_valor_parametro(&ctx, "0")) be equal to(0L);
+            should_long((long)obtener_valor_parametro(&ctx, NULL)) be equal to(0L);
+        } end
+
+        it("Manipulacion de registros es insensible a mayusculas y minusculas") {
+            asignar_valor_a_registro(&ctx, "ax", 1234);
+            asignar_valor_a_registro(&ctx, "pc", 77);
+
+            should_long((long)leer_registro(&ctx, "AX")) be equal to(1234L);
+            should_long((long)leer_registro(&ctx, "Ax")) be equal to(1234L);
+            should_long((long)leer_registro(&ctx, "PC")) be equal to(77L);
+            should_long((long)leer_registro(&ctx, "Pc")) be equal to(77L);
+            should_bool(es_registro("dx")) be truthy;
+            should_bool(es_registro("e2")) be truthy;
+        } end
+
+        it("Sobreescritura secuencial actualiza el valor del registro correctamente") {
+            asignar_valor_a_registro(&ctx, "BX", 10);
+            should_long((long)leer_registro(&ctx, "BX")) be equal to(10L);
+
+            asignar_valor_a_registro(&ctx, "BX", 20);
+            should_long((long)leer_registro(&ctx, "BX")) be equal to(20L);
+
+            asignar_valor_a_registro(&ctx, "BX", 0);
+            should_long((long)leer_registro(&ctx, "BX")) be equal to(0L);
         } end
     } end
 }
+

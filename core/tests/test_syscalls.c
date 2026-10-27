@@ -117,5 +117,90 @@ context(test_core_syscalls) {
             should_int(desalojo) be equal to(DESALOJO_SYSCALL_DELETE_CHECKPOINT);
             should_string(job.syscall_param) be equal to("CP_01");
         } end
+
+        it("syscall_init_job envia pedido con nombre de archivo al planificador") {
+            enviar_codigo(sv_plani[1], HANDSHAKE_EXITOSO);
+
+            t_instruccion instr = { "INIT_JOB", "script_tarea.asm", NULL, NULL, NULL };
+            int desalojo = syscall_init_job(&instr, &job, &ctx);
+
+            should_int(desalojo) be equal to(0);
+
+            int op = recibir_operacion(sv_plani[1]);
+            should_int(op) be equal to(SYSCALL_INIT_JOB);
+            t_buffer* buf = recibir_buffer(sv_plani[1]);
+            t_buffer_reader* r = buffer_reader_create(buf);
+            char* file = buffer_read_string(r);
+            should_string(file) be equal to("script_tarea.asm");
+            free(file);
+            buffer_reader_destroy(r);
+            buffer_destroy(buf);
+        } end
+
+        it("syscall_load_batch traduce direcciones y desaloja por LOAD_BATCH") {
+            ctx_ejec.AX = 0;   // Dir logica base
+            ctx_ejec.BX = 64;  // Size 64 bytes
+
+            // Placa responde marco 5 para dir logica 0
+            t_buffer* buf_marco = buffer_create();
+            buffer_add_int(buf_marco, 5);
+            enviar_paquete(sv_placa[1], PEDIR_MARCO, buf_marco);
+            buffer_destroy(buf_marco);
+
+            t_instruccion instr = { "LOAD_BATCH", "batch.dat", "AX", "BX", NULL };
+            int desalojo = syscall_load_batch(&instr, &job, &ctx);
+
+            should_int(desalojo) be equal to(DESALOJO_SYSCALL_LOAD_BATCH);
+            should_string(job.syscall_param) be equal to("batch.dat");
+            should_ptr(job.syscall_fisicas) not be null;
+            should_int(list_size(job.syscall_fisicas)) be equal to(1);
+
+            list_destroy_and_destroy_elements(job.syscall_fisicas, free);
+
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b);
+        } end
+
+        it("syscall_load_batch retorna DESALOJO_PAGE_FAULT cuando falla traduccion MMU") {
+            ctx_ejec.AX = 0;
+            ctx_ejec.BX = 64;
+
+            // Placa responde PAGE_FAULT
+            enviar_codigo(sv_placa[1], PAGE_FAULT);
+
+            t_instruccion instr = { "LOAD_BATCH", "batch.dat", "AX", "BX", NULL };
+            int desalojo = syscall_load_batch(&instr, &job, &ctx);
+
+            should_int(desalojo) be equal to(DESALOJO_PAGE_FAULT);
+
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b);
+        } end
+
+        it("syscall_save_checkpoint y syscall_report traducen direcciones y desalojan") {
+            ctx_ejec.P0 = 64;
+            ctx_ejec.P1 = 32;
+
+            // Placa responde marco 8
+            t_buffer* buf_m = buffer_create();
+            buffer_add_int(buf_m, 8);
+            enviar_paquete(sv_placa[1], PEDIR_MARCO, buf_m);
+            buffer_destroy(buf_m);
+
+            t_instruccion instr_save = { "SAVE_CHECKPOINT", "CP_ALPHA", "P0", "P1", NULL };
+            int desalojo = syscall_save_checkpoint(&instr_save, &job, &ctx);
+
+            should_int(desalojo) be equal to(DESALOJO_SYSCALL_SAVE_CHECKPOINT);
+            should_string(job.syscall_param) be equal to("CP_ALPHA");
+            should_ptr(job.syscall_fisicas) not be null;
+            list_destroy_and_destroy_elements(job.syscall_fisicas, free);
+
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b);
+        } end
     } end
 }
+

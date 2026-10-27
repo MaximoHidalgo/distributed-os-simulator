@@ -129,5 +129,107 @@ context(test_placa_paginacion) {
             should_bool(dictionary_has_key(ctx.tablas_paginas, pid_str)) be falsey;
             free(pid_str);
         } end
+
+        it("elegir_victima_reemplazo selecciona la victima correcta bajo LRU ignorando paginas lockeadas") {
+            ctx.algoritmo_reemplazo = "LRU";
+            t_pagina p0 = { .frame = 0, .lockeado = true,  .tiempo_carga = 1000 };
+            t_pagina p1 = { .frame = 1, .lockeado = false, .tiempo_carga = 3000 };
+            t_pagina p2 = { .frame = 2, .lockeado = false, .tiempo_carga = 2000 }; // Menor tiempo no lockeado
+            t_pagina p3 = { .frame = 3, .lockeado = false, .tiempo_carga = 4000 };
+
+            ctx.paginas_en_ram[0] = &p0;
+            ctx.paginas_en_ram[1] = &p1;
+            ctx.paginas_en_ram[2] = &p2;
+            ctx.paginas_en_ram[3] = &p3;
+
+            t_pagina* victima = elegir_victima_reemplazo(&ctx);
+            should_ptr(victima) not be null;
+            should_int(victima->frame) be equal to(2);
+        } end
+
+        it("elegir_victima_reemplazo selecciona victima bajo CLOCK-M (uso=0, mod=0 primero)") {
+            ctx.algoritmo_reemplazo = "CLOCK-M";
+            ctx.puntero_clock = 0;
+            // Frame 0: uso=1, mod=0
+            // Frame 1: uso=0, mod=1
+            // Frame 2: uso=0, mod=0 -> Debe ser la victima seleccionada en paso 1
+            // Frame 3: uso=1, mod=1
+            t_pagina p0 = { .frame = 0, .lockeado = false, .uso = true,  .modificado = false };
+            t_pagina p1 = { .frame = 1, .lockeado = false, .uso = false, .modificado = true };
+            t_pagina p2 = { .frame = 2, .lockeado = false, .uso = false, .modificado = false };
+            t_pagina p3 = { .frame = 3, .lockeado = false, .uso = true,  .modificado = true };
+
+            ctx.paginas_en_ram[0] = &p0;
+            ctx.paginas_en_ram[1] = &p1;
+            ctx.paginas_en_ram[2] = &p2;
+            ctx.paginas_en_ram[3] = &p3;
+
+            t_pagina* victima = elegir_victima_reemplazo(&ctx);
+            should_ptr(victima) not be null;
+            should_int(victima->frame) be equal to(2);
+            should_int(ctx.puntero_clock) be equal to(3); // Puntero avanza a (2 + 1) % 4 = 3
+        } end
+
+        it("resolver_page_fault realiza reemplazo a offload y asigna marco cuando la RAM esta llena") {
+            crear_job_en_memoria(&ctx, 10);
+            // Reservamos 5 paginas (320 bytes con tam_pagina=64)
+            asignar_espacio(&ctx, 10, 320);
+
+            // Cargamos paginas 0, 1, 2, 3 ocupando los 4 frames de RAM
+            for (int i = 0; i < 4; i++) {
+                resolver_page_fault(&ctx, 10, i);
+                should_int(obtener_marco_de_pagina(&ctx, 10, i)) be equal to(i);
+            }
+
+            // Simulamos que la pagina 0 tiene uso=0 y modificado=0 para que sea victima de Clock
+            char* pid_str = string_itoa(10);
+            t_tabla_pagina* tp = dictionary_get(ctx.tablas_paginas, pid_str);
+            free(pid_str);
+            t_pagina* pag0 = list_get(tp->paginas, 0);
+            pag0->uso = false;
+            pag0->modificado = false;
+            ctx.puntero_clock = 0;
+
+            // Cargamos la pagina 4 (RAM llena -> debe desalojar la pagina 0)
+            resolver_page_fault(&ctx, 10, 4);
+
+            // Pagina 4 ahora está en RAM en el marco 0
+            should_int(obtener_marco_de_pagina(&ctx, 10, 4)) be equal to(0);
+            // Pagina 0 fue swappeada a offload -> obtener marco retorna -1 (Page Fault)
+            should_int(obtener_marco_de_pagina(&ctx, 10, 0)) be equal to(-1);
+        } end
+
+        it("asignar_espacio retorna -1 si el PID no existe o si el Offload no tiene bloques libres") {
+            // PID inexistente
+            int res_invalido = asignar_espacio(&ctx, 9999, 64);
+            should_int(res_invalido) be equal to(-1);
+
+            // Job valido pero solicitando mas bloques de los que tiene el offload (offload tiene 16 bloques = 1024 bytes)
+            crear_job_en_memoria(&ctx, 11);
+            int res_overflow = asignar_espacio(&ctx, 11, 2048);
+            should_int(res_overflow) be equal to(-1);
+        } end
+
+        it("liberar_espacio desasigna paginas y tolera PIDs o direcciones inexistentes") {
+            crear_job_en_memoria(&ctx, 12);
+            int dir = asignar_espacio(&ctx, 12, 128); // 2 paginas
+            should_int(dir) be equal to(0);
+
+            // Liberar con PID inexistente no debe crashear
+            liberar_espacio(&ctx, 9999, 0);
+
+            // Liberar con direccion inexistente no debe crashear
+            liberar_espacio(&ctx, 12, 9999);
+
+            // Liberar direccion correcta
+            liberar_espacio(&ctx, 12, 0);
+
+            char* pid_str = string_itoa(12);
+            t_tabla_pagina* tp = dictionary_get(ctx.tablas_paginas, pid_str);
+            free(pid_str);
+            t_pagina* p0 = list_get(tp->paginas, 0);
+            should_int(p0->bloque_offload) be equal to(-1);
+        } end
     } end
 }
+

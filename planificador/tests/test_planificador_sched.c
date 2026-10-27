@@ -114,5 +114,59 @@ context(test_planificador_sched) {
 
             destruir_pcb(p);
         } end
+
+        it("actualizar_estimacion_rafaga con alfa 0.0 mantiene la estimacion intacta y con alfa 1.0 toma la rafaga real") {
+            t_pcb* p = crear_pcb(&ctx, 60);
+            p->info_plani->estimacion_proxima_rafaga = 80.0;
+            ctx.hrrn_alfa = 0.0;
+
+            p->times->tiempo_en_ejecucion = temporal_create();
+            usleep(5000);
+            actualizar_estimacion_rafaga(&ctx, p);
+            should_long((long)p->info_plani->estimacion_proxima_rafaga) be equal to(80L);
+
+            // Con alfa 1.0
+            ctx.hrrn_alfa = 1.0;
+            p->times->tiempo_en_ejecucion = temporal_create();
+            usleep(15000); // ~15ms
+            actualizar_estimacion_rafaga(&ctx, p);
+            should_bool(p->info_plani->estimacion_proxima_rafaga >= 10.0) be truthy;
+
+            // Con tiempo_en_ejecucion NULL no debe fallar
+            p->times->tiempo_en_ejecucion = NULL;
+            actualizar_estimacion_rafaga(&ctx, p);
+
+            destruir_pcb(p);
+        } end
+
+        it("encolar_en_ready pasa estado a READY e inicializa temporizador") {
+            t_pcb* p = crear_pcb(&ctx, 70);
+            should_int(p->estado) be equal to(ESTADO_NEW);
+
+            encolar_en_ready(&ctx, p);
+
+            should_int(p->estado) be equal to(ESTADO_READY);
+            should_ptr(p->times->tiempo_espera_en_ready) not be null;
+            should_int(list_size(ctx.cola_ready)) be equal to(1);
+
+            t_pcb* sel = seleccionar_proximo_ejecutar_unlocked(&ctx);
+            should_int(sel->cantidadesDeDatos->cantTransicionesReadyToExec) be equal to(1);
+
+            destruir_pcb(sel);
+        } end
+
+        it("imprimir_estadisticas_job formatea metricas sin fallos") {
+            t_pcb* p = crear_pcb(&ctx, 80);
+            p->tamanioMaxMemDinamica = 512;
+            p->cantidadesDeDatos->cantLlamadasAlSistema = 7;
+            p->cantidadesDeDatos->cantPagFault = 2;
+            p->cantidadesDeDatos->cantTransicionesReadyToExec = 3;
+
+            imprimir_estadisticas_job(&ctx, p);
+            should_bool(true) be truthy;
+
+            destruir_pcb(p);
+        } end
     } end
 }
+

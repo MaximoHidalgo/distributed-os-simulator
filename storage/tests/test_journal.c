@@ -105,5 +105,39 @@ context(test_storage_journal) {
 
             journal_destruir(j_rec);
         } end
+
+        it("funciones de journal con parametros NULL retornan false de forma segura") {
+            uint32_t id = 0;
+            should_bool(journal_iniciar_asiento(NULL, &id)) be falsey;
+            should_bool(journal_iniciar_asiento(j, NULL)) be falsey;
+            should_bool(journal_agregar_modificacion(NULL, 1, "T", "D")) be falsey;
+            should_bool(journal_agregar_modificacion(j, 1, NULL, "D")) be falsey;
+            should_bool(journal_agregar_modificacion(j, 1, "T", NULL)) be falsey;
+            should_bool(journal_commit(NULL, 1)) be falsey;
+            should_bool(journal_applied(NULL, 1)) be falsey;
+            journal_destruir(NULL);
+        } end
+
+        it("recuperacion ignora transacciones que nunca llegaron a COMMIT") {
+            uint32_t id = 0;
+            journal_iniciar_asiento(j, &id);
+            journal_agregar_modificacion(j, id, "OP_INCOMPLETA", "bloque=9 valor=0");
+            // NO se hace commit, simula crash en medio de modificacion
+
+            journal_destruir(j);
+            j = NULL;
+
+            t_journal* j_rec = journal_inicializar(path_journal, 0, log);
+            t_test_recovery_context rec_ctx;
+            memset(&rec_ctx, 0, sizeof(t_test_recovery_context));
+
+            bool rec_ok = journal_recuperar(j_rec, callback_recovery_test, &rec_ctx);
+            should_bool(rec_ok) be truthy;
+            // No se debe reproducir porque no estaba commiteada
+            should_int(rec_ctx.transacciones_reproducidas) be equal to(0);
+
+            journal_destruir(j_rec);
+        } end
     } end
 }
+

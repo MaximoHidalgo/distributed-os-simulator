@@ -112,5 +112,31 @@ context(test_utils_sockets) {
             liberarSocket(sv[1]);
             should_bool(true) be truthy;
         } end
+
+        it("recibir_buffer sobre socket cerrado retorna buffer con size 0") {
+            int sv[2];
+            should_int(socketpair(AF_UNIX, SOCK_STREAM, 0, sv)) be equal to(0);
+
+            close(sv[0]);
+            t_buffer* buf = recibir_buffer(sv[1]);
+            should_ptr(buf) not be null;
+            should_int(buf->size) be equal to(0);
+            should_ptr(buf->stream) be null;
+            buffer_destroy(buf);
+
+            close(sv[1]);
+        } end
+
+        it("conectar con IP invalida o puerto inalcanzable retorna descriptor negativo") {
+            // Puerto 1 en localhost difícilmente tenga servicio escuchando
+            int sock = conectar("127.0.0.1", "1");
+            should_int(sock) be equal to(-1);
+        } end
+
+        it("liberarSocket con descriptor invalido (-1) no produce fallos") {
+            liberarSocket(-1);
+            should_bool(true) be truthy;
+        } end
     } end
 }
+

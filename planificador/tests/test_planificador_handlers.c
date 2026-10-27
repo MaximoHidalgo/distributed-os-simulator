@@ -149,5 +149,158 @@ context(test_planificador_handlers) {
 
             destruir_pcb(pcb);
         } end
+
+        it("manejar_alloc propaga pedido a Placa y responde direccion logica a Core") {
+            t_pcb* pcb = crear_pcb(&ctx, 5);
+            list_add(ctx.cola_exec, pcb);
+
+            // 1. Simular respuesta exitosa de Placa: HANDSHAKE_EXITOSO y paquete con dir 256
+            enviar_codigo(sv_placa[1], HANDSHAKE_EXITOSO);
+            t_buffer* b_placa_resp = buffer_create();
+            buffer_add_int(b_placa_resp, 256);
+            enviar_paquete(sv_placa[1], ASIGNAR_ESPACIO, b_placa_resp);
+            buffer_destroy(b_placa_resp);
+
+            // Core envia pedido de ALLOC
+            t_buffer* b_core = buffer_create();
+            buffer_add_int(b_core, 5);  // PID
+            buffer_add_int(b_core, 64); // Size
+            enviar_paquete(sv_core[1], SYSCALL_ALLOC, b_core);
+            buffer_destroy(b_core);
+
+            recibir_operacion(sv_core[0]);
+            manejar_alloc(&ctx, sv_core[0]);
+
+            // Core recibe paquete HANDSHAKE_EXITOSO con dir_logica
+            int op_asig = recibir_operacion(sv_core[1]);
+            should_int(op_asig) be equal to(HANDSHAKE_EXITOSO);
+            t_buffer* resp_core = recibir_buffer(sv_core[1]);
+            t_buffer_reader* r = buffer_reader_create(resp_core);
+            int dir_rec = buffer_read_int(r);
+            should_int(dir_rec) be equal to(256);
+            buffer_reader_destroy(r);
+            buffer_destroy(resp_core);
+
+            // Consumir el pedido enviado a Placa
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b_p = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b_p);
+
+            destruir_pcb(pcb);
+            list_clean(ctx.cola_exec);
+        } end
+
+        it("manejar_alloc con fallo en Placa responde HANDSHAKE_FALLIDO a Core") {
+            t_pcb* pcb = crear_pcb(&ctx, 6);
+            list_add(ctx.cola_exec, pcb);
+
+            // Placa responde rechazo HANDSHAKE_FALLIDO
+            enviar_codigo(sv_placa[1], HANDSHAKE_FALLIDO);
+
+            t_buffer* b_core = buffer_create();
+            buffer_add_int(b_core, 6);
+            buffer_add_int(b_core, 1024);
+            enviar_paquete(sv_core[1], SYSCALL_ALLOC, b_core);
+            buffer_destroy(b_core);
+
+            recibir_operacion(sv_core[0]);
+            manejar_alloc(&ctx, sv_core[0]);
+
+            int cod_hs = recibir_operacion(sv_core[1]);
+            should_int(cod_hs) be equal to(HANDSHAKE_FALLIDO);
+
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b_p = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b_p);
+
+            destruir_pcb(pcb);
+            list_clean(ctx.cola_exec);
+        } end
+
+        it("manejar_free propaga pedido a Placa y confirma liberacion a Core") {
+            t_pcb* pcb = crear_pcb(&ctx, 7);
+            list_add(ctx.cola_exec, pcb);
+
+            // Placa responde confirmacion
+            enviar_codigo(sv_placa[1], HANDSHAKE_EXITOSO);
+
+            t_buffer* b_core = buffer_create();
+            buffer_add_int(b_core, 7);
+            buffer_add_int(b_core, 256);
+            enviar_paquete(sv_core[1], SYSCALL_FREE, b_core);
+            buffer_destroy(b_core);
+
+            recibir_operacion(sv_core[0]);
+            manejar_free(&ctx, sv_core[0]);
+
+            int op_lib = recibir_operacion(sv_core[1]);
+            should_int(op_lib) be equal to(HANDSHAKE_EXITOSO);
+            t_buffer* b_resp = recibir_buffer(sv_core[1]);
+            buffer_destroy(b_resp);
+
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b_p = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b_p);
+
+            destruir_pcb(pcb);
+            list_clean(ctx.cola_exec);
+        } end
+
+
+        it("manejar_page_fault desaloja PCB a BLOCKED, incrementa cantPagFault y libera core") {
+            t_pcb* pcb = crear_pcb(&ctx, 8);
+            pcb->estado = ESTADO_EXEC;
+            list_add(ctx.cola_exec, pcb);
+
+            ctx.core_libre[3] = false;
+            ctx.core_pid[3] = 8;
+
+            t_contexto_ejecucion regs;
+            memset(&regs, 0, sizeof(t_contexto_ejecucion));
+            regs.PC = 12;
+
+            t_buffer* b_pf = buffer_create();
+            buffer_add_int(b_pf, 8); // PID
+            buffer_add_int(b_pf, 2); // Pagina de fallo
+            buffer_add_contexto(b_pf, &regs);
+            enviar_paquete(sv_core[1], PAGE_FAULT, b_pf);
+            buffer_destroy(b_pf);
+
+            recibir_operacion(sv_core[0]);
+            manejar_page_fault(&ctx, sv_core[0], 3);
+
+            should_int(list_size(ctx.cola_exec)) be equal to(0);
+            should_int(list_size(ctx.cola_blocked)) be equal to(1);
+            should_int(pcb->cantidadesDeDatos->cantPagFault) be equal to(1);
+            should_int(pcb->estado) be equal to(ESTADO_BLOCKED);
+            should_bool(ctx.core_libre[3]) be truthy;
+
+            // Consumir el pedido RESOLVER_PAGE_FAULT que hilo_resolver_page_fault enviara a Placa
+            // y responderle para que el hilo termine limpiamente
+            int op_placa = recibir_operacion(sv_placa[1]);
+            should_int(op_placa) be equal to(RESOLVER_PAGE_FAULT);
+            t_buffer* b_placa = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b_placa);
+
+            t_buffer* resp_placa = buffer_create();
+            enviar_paquete(sv_placa[1], RESOLVER_PAGE_FAULT, resp_placa);
+            buffer_destroy(resp_placa);
+
+            for (int i = 0; i < 50; i++) {
+                pthread_mutex_lock(&ctx.m_ready);
+                if (list_size(ctx.cola_ready) > 0) {
+                    pthread_mutex_unlock(&ctx.m_ready);
+                    break;
+                }
+                pthread_mutex_unlock(&ctx.m_ready);
+                usleep(2000);
+            }
+
+            pthread_mutex_lock(&ctx.m_ready);
+            t_pcb* pcb_listo = list_remove(ctx.cola_ready, 0);
+            pthread_mutex_unlock(&ctx.m_ready);
+            if (pcb_listo) destruir_pcb(pcb_listo);
+        } end
     } end
 }
+

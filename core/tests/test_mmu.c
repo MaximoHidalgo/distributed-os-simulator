@@ -125,5 +125,110 @@ context(test_core_mmu) {
                 buffer_destroy(b);
             }
         } end
+
+        it("traducir_rango_logico retorna NULL si alguna pagina produce Page Fault") {
+            // Pagina 0 responde marco 3, Pagina 1 responde PAGE_FAULT
+            t_buffer* buf = buffer_create();
+            buffer_add_int(buf, 3);
+            enviar_paquete(sv_placa[1], PEDIR_MARCO, buf);
+            buffer_destroy(buf);
+
+            enviar_codigo(sv_placa[1], PAGE_FAULT);
+
+            t_list* fisicas = traducir_rango_logico(&ctx, 1, 0, 128, 64);
+            should_ptr(fisicas) be null;
+
+            // Consumimos pedidos
+            for (int i = 0; i < 2; i++) {
+                recibir_operacion(sv_placa[1]);
+                t_buffer* b = recibir_buffer(sv_placa[1]);
+                buffer_destroy(b);
+            }
+        } end
+
+        it("mmu_leer_memoria solicita marcos y lee datos desde Placa correctamente") {
+            // Simular respuesta de marco 2 para pagina 0
+            t_buffer* buf_marco = buffer_create();
+            buffer_add_int(buf_marco, 2);
+            enviar_paquete(sv_placa[1], PEDIR_MARCO, buf_marco);
+            buffer_destroy(buf_marco);
+
+            // Simular respuesta de LEER_MEMORIA
+            uint32_t valor_a_leer = 987654;
+            t_buffer* buf_datos = buffer_create();
+            buffer_add_int(buf_datos, (int)sizeof(uint32_t));
+            buffer_add_stream(buf_datos, &valor_a_leer, sizeof(uint32_t));
+            enviar_paquete(sv_placa[1], LEER_MEMORIA, buf_datos);
+            buffer_destroy(buf_datos);
+
+            uint32_t valor_leido = 0;
+            int ret = mmu_leer_memoria(&ctx, 1, 0, sizeof(uint32_t), &valor_leido);
+
+            should_int(ret) be equal to(0);
+            should_long((long)valor_leido) be equal to((long)valor_a_leer);
+
+            // Consumir PEDIR_MARCO
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b1 = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b1);
+
+            // Consumir LEER_MEMORIA
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b2 = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b2);
+        } end
+
+        it("mmu_leer_memoria retorna -1 cuando se produce Page Fault") {
+            enviar_codigo(sv_placa[1], PAGE_FAULT);
+
+            uint32_t val = 0;
+            int ret = mmu_leer_memoria(&ctx, 1, 0, sizeof(uint32_t), &val);
+
+            should_int(ret) be equal to(-1);
+
+            // Consumir PEDIR_MARCO
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b);
+        } end
+
+        it("mmu_escribir_memoria solicita marco y envia datos a Placa") {
+            t_buffer* buf_marco = buffer_create();
+            buffer_add_int(buf_marco, 4);
+            enviar_paquete(sv_placa[1], PEDIR_MARCO, buf_marco);
+            buffer_destroy(buf_marco);
+
+            // Placa responde ESCRIBIR_MEMORIA OK (int 1)
+            t_buffer* buf_resp = buffer_create();
+            buffer_add_int(buf_resp, 1);
+            enviar_paquete(sv_placa[1], ESCRIBIR_MEMORIA, buf_resp);
+            buffer_destroy(buf_resp);
+
+            uint32_t val_escribir = 55555;
+            int ret = mmu_escribir_memoria(&ctx, 1, 0, sizeof(uint32_t), &val_escribir);
+
+            should_int(ret) be equal to(0);
+
+            // Consumir PEDIR_MARCO
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b1 = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b1);
+
+            // Consumir ESCRIBIR_MEMORIA enviado por core y validar stream
+            int op = recibir_operacion(sv_placa[1]);
+            should_int(op) be equal to(ESCRIBIR_MEMORIA);
+            t_buffer* b2 = recibir_buffer(sv_placa[1]);
+            t_buffer_reader* r = buffer_reader_create(b2);
+            should_int(buffer_read_int(r)) be equal to(1); // JID
+            should_int(buffer_read_int(r)) be equal to(1); // cant_dfs
+            should_int(buffer_read_int(r)) be equal to(4 * 64); // dir_fisica
+            should_int(buffer_read_int(r)) be equal to((int)sizeof(uint32_t)); // tam
+            void* st = buffer_read_stream(r, sizeof(uint32_t));
+            should_int(memcmp(st, &val_escribir, sizeof(uint32_t))) be equal to(0);
+            free(st);
+            buffer_reader_destroy(r);
+            buffer_destroy(b2);
+        } end
     } end
 }
+

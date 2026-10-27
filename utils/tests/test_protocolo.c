@@ -141,5 +141,70 @@ context(test_utils_protocolo) {
             buffer_reader_destroy(reader);
             buffer_destroy(buf);
         } end
+
+        it("buffer_destroy y buffer_reader_destroy con NULL no producen fallas") {
+            buffer_destroy(NULL);
+            buffer_reader_destroy(NULL);
+            should_bool(true) be truthy;
+        } end
+
+        it("buffer_add ignora payload nulo o tamanios menores o iguales a cero") {
+            t_buffer* buf = buffer_create();
+            int dummy = 123;
+            buffer_add(buf, NULL, 10);
+            buffer_add(buf, &dummy, 0);
+            buffer_add(buf, &dummy, -5);
+
+            should_int(buf->size) be equal to(0);
+            should_ptr(buf->stream) be null;
+
+            buffer_destroy(buf);
+        } end
+
+        it("Serialización y lectura secuencial de múltiples contextos de ejecución") {
+            t_contexto_ejecucion c1, c2;
+            memset(&c1, 0, sizeof(t_contexto_ejecucion));
+            memset(&c2, 0, sizeof(t_contexto_ejecucion));
+            c1.PC = 100;
+            c1.AX = 111;
+            c2.PC = 200;
+            c2.AX = 222;
+
+            t_buffer* buf = buffer_create();
+            buffer_add_contexto(buf, &c1);
+            buffer_add_contexto(buf, &c2);
+
+            t_buffer_reader* reader = buffer_reader_create(buf);
+            t_contexto_ejecucion r1 = buffer_read_contexto(reader);
+            t_contexto_ejecucion r2 = buffer_read_contexto(reader);
+
+            should_long((long)r1.PC) be equal to(100L);
+            should_long((long)r1.AX) be equal to(111L);
+            should_long((long)r2.PC) be equal to(200L);
+            should_long((long)r2.AX) be equal to(222L);
+
+            buffer_reader_destroy(reader);
+            buffer_destroy(buf);
+        } end
+
+        it("Serialización de string extenso (1024 bytes) con caracteres especiales") {
+            char long_str[1024];
+            memset(long_str, 'A', 1023);
+            long_str[1023] = '\0';
+
+            t_buffer* buf = buffer_create();
+            buffer_add_string(buf, long_str);
+
+            t_buffer_reader* reader = buffer_reader_create(buf);
+            char* recovered = buffer_read_string(reader);
+
+            should_int((int)strlen(recovered)) be equal to(1023);
+            should_int(memcmp(long_str, recovered, 1024)) be equal to(0);
+
+            free(recovered);
+            buffer_reader_destroy(reader);
+            buffer_destroy(buf);
+        } end
     } end
 }
+

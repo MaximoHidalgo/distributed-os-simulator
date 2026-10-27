@@ -118,5 +118,53 @@ context(test_storage_filesystem) {
             bool leido = filesystem_cargar_checkpoint(fs, "NO_EXISTE", &cargado, &tam);
             should_bool(leido) be falsey;
         } end
+
+        it("eliminar checkpoint inexistente retorna false") {
+            bool eliminado = filesystem_eliminar_checkpoint(fs, "ARCHIVO_FANTASMA");
+            should_bool(eliminado) be falsey;
+        } end
+
+        it("filesystem_cat visualiza datos de archivo existente y falla si no existe") {
+            char texto[] = "HELLO_STORAGE_FAT";
+            filesystem_guardar_checkpoint(fs, "CP_CAT", texto, strlen(texto) + 1);
+
+            bool ok_cat = filesystem_cat(fs, "CP_CAT", 5);
+            should_bool(ok_cat) be truthy;
+
+            bool fail_cat = filesystem_cat(fs, "NO_EXISTE", 10);
+            should_bool(fail_cat) be falsey;
+        } end
+
+        it("Sobreescritura de checkpoint actualiza tamaño y contenido") {
+            char datos1[] = "VERSION_1";
+            filesystem_guardar_checkpoint(fs, "CP_OVERWRITE", datos1, strlen(datos1) + 1);
+
+            char datos2[] = "VERSION_2_EXTENDIDA_CON_MUCHOS_MAS_BYTES_PARA_PROBAR_ACTUALIZACION";
+            uint32_t tam2 = strlen(datos2) + 1;
+            bool ok_over = filesystem_guardar_checkpoint(fs, "CP_OVERWRITE", datos2, tam2);
+            should_bool(ok_over) be truthy;
+
+            void* cargado = NULL;
+            uint32_t tam_cargado = 0;
+            bool leido = filesystem_cargar_checkpoint(fs, "CP_OVERWRITE", &cargado, &tam_cargado);
+            should_bool(leido) be truthy;
+            should_long((long)tam_cargado) be equal to((long)tam2);
+            should_string((char*)cargado) be equal to(datos2);
+
+            free(cargado);
+        } end
+
+        it("Guardar checkpoint cuando no hay bloques de datos suficientes retorna false y marca error FAT") {
+            // El filesystem de test tiene 64 bloques de 64 bytes (aprox 3500 bytes de datos disponibles)
+            // Intentamos guardar un archivo gigante de 10000 bytes
+            char* datos_gigantes = calloc(1, 10000);
+            bool guardado = filesystem_guardar_checkpoint(fs, "CP_GIGANTE", datos_gigantes, 10000);
+
+            should_bool(guardado) be falsey;
+            should_int(filesystem_obtener_ultimo_error(fs)) be equal to(FILESYSTEM_ERROR_FAT);
+
+            free(datos_gigantes);
+        } end
     } end
 }
+

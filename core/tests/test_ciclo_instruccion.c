@@ -117,5 +117,65 @@ context(test_core_ciclo_instruccion) {
             t_buffer* b = recibir_buffer(sv_placa[1]);
             buffer_destroy(b);
         } end
+
+        it("fetch retorna NULL ante error de operacion en Placa") {
+            enviar_codigo(sv_placa[1], HANDSHAKE_FALLIDO);
+
+            char* texto = fetch(&job, &ctx);
+            should_ptr(texto) be null;
+
+            recibir_operacion(sv_placa[1]);
+            t_buffer* b = recibir_buffer(sv_placa[1]);
+            buffer_destroy(b);
+        } end
+
+        it("chequear_interrupciones detecta desconexion del socket y retorna -1") {
+            close(sv_plani[1]);
+            int ret = chequear_interrupciones(&ctx, 1);
+            should_int(ret) be equal to(-1);
+        } end
+
+        it("ejecutar_ciclo_de_instruccion ejecuta secuencia SET y EXIT enviando FIN_PROCESO") {
+            // 1ra instruccion para PC=0: SET AX 42
+            t_buffer* b_fetch1 = buffer_create();
+            buffer_add_string(b_fetch1, "SET AX 42");
+            enviar_paquete(sv_placa[1], LEER_INSTRUCCION, b_fetch1);
+            buffer_destroy(b_fetch1);
+
+            // 2da instruccion para PC=1: EXIT
+            t_buffer* b_fetch2 = buffer_create();
+            buffer_add_string(b_fetch2, "EXIT");
+            enviar_paquete(sv_placa[1], LEER_INSTRUCCION, b_fetch2);
+            buffer_destroy(b_fetch2);
+
+            ejecutar_ciclo_de_instruccion(&job, &ctx);
+
+            // Verificamos que AX quedó en 42
+            should_long((long)ctx_ejec.AX) be equal to(42L);
+
+            // Planificador debe recibir FIN_PROCESO
+            int op_plan = recibir_operacion(sv_plani[1]);
+            should_int(op_plan) be equal to(FIN_PROCESO);
+            t_buffer* buf_plan = recibir_buffer(sv_plani[1]);
+            t_buffer_reader* r = buffer_reader_create(buf_plan);
+            int jid_rec = buffer_read_int(r);
+            should_int(jid_rec) be equal to(1);
+            t_contexto_ejecucion c_final = buffer_read_contexto(r);
+            should_long((long)c_final.AX) be equal to(42L);
+            buffer_reader_destroy(r);
+            buffer_destroy(buf_plan);
+
+            // Consumimos pedidos de fetch y deslockeo de Placa
+            for (int i = 0; i < 2; i++) {
+                recibir_operacion(sv_placa[1]); // LEER_INSTRUCCION
+                t_buffer* b1 = recibir_buffer(sv_placa[1]);
+                buffer_destroy(b1);
+
+                recibir_operacion(sv_placa[1]); // DESLOCKEO_PAGINAS
+                t_buffer* b2 = recibir_buffer(sv_placa[1]);
+                buffer_destroy(b2);
+            }
+        } end
     } end
 }
+

@@ -391,6 +391,7 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
     
     int op_placa = recibir_operacion(ctx->socket_placa);
     if (op_placa == HANDSHAKE_EXITOSO) { 
+        (void)recibir_operacion(ctx->socket_placa); // Consumir opcode ASIGNAR_ESPACIO enviado por Placa
         t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
         t_buffer_reader* rp = buffer_reader_create(buf_resp_placa);
         int dir_logica = buffer_read_int(rp);
@@ -398,16 +399,12 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
         buffer_destroy(buf_resp_placa);
         pthread_mutex_unlock(&ctx->m_placa_sync);
         
-        enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
         t_buffer* buf_resp_core = buffer_create();
         buffer_add_int(buf_resp_core, dir_logica);
-        enviar_paquete(socket_cliente, ASIGNAR_ESPACIO, buf_resp_core); 
+        enviar_paquete(socket_cliente, HANDSHAKE_EXITOSO, buf_resp_core); 
         buffer_destroy(buf_resp_core);
     } else {
-        t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
-        buffer_destroy(buf_resp_placa); 
         pthread_mutex_unlock(&ctx->m_placa_sync);
-        
         enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
     }
 }
@@ -432,12 +429,10 @@ void manejar_free(t_contexto_planificador* ctx, int socket_cliente) {
     buffer_destroy(buf_placa);
     
     (void)recibir_operacion(ctx->socket_placa);
-    t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
-    buffer_destroy(buf_resp_placa);
     pthread_mutex_unlock(&ctx->m_placa_sync);
     
-    enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
     t_buffer* buf_resp_core = buffer_create();
-    enviar_paquete(socket_cliente, LIBERAR_ESPACIO, buf_resp_core);
+    enviar_paquete(socket_cliente, HANDSHAKE_EXITOSO, buf_resp_core);
     buffer_destroy(buf_resp_core);
 }
+

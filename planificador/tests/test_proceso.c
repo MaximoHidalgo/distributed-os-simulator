@@ -124,5 +124,100 @@ context(test_planificador_proceso) {
             int ninguno = obtener_core_libre(&ctx);
             should_int(ninguno) be equal to(-1);
         } end
+
+        it("destruir_pcb tolera punteros nulos de forma segura") {
+            destruir_pcb(NULL);
+
+            t_pcb* pcb_parcial = malloc(sizeof(t_pcb));
+            memset(pcb_parcial, 0, sizeof(t_pcb));
+            destruir_pcb(pcb_parcial);
+
+            should_bool(true) be truthy;
+        } end
+
+        it("incrementar_syscall e incrementar_alloc actualizan metricas de proceso en cola_exec") {
+            t_pcb* pcb = crear_pcb(&ctx, 100);
+            list_add(ctx.cola_exec, pcb);
+
+            incrementar_syscall(&ctx, 100);
+            incrementar_syscall(&ctx, 100);
+            should_int(pcb->cantidadesDeDatos->cantLlamadasAlSistema) be equal to(2);
+
+            incrementar_alloc(&ctx, 100, 256);
+            incrementar_alloc(&ctx, 100, 128);
+            should_int(pcb->tamanioMaxMemDinamica) be equal to(384);
+
+            // Operar sobre PID inexistente no debe alterar nada ni fallar
+            incrementar_syscall(&ctx, 999);
+            incrementar_alloc(&ctx, 999, 100);
+
+            destruir_pcb(pcb);
+            list_clean(ctx.cola_exec);
+        } end
+
+        it("remover_de_cola_por_pid maneja listas vacias, inicio y fin de cola") {
+            t_list* cola = list_create();
+            should_ptr(remover_de_cola_por_pid(cola, 1)) be null;
+
+            t_pcb* p1 = crear_pcb(&ctx, 10);
+            t_pcb* p2 = crear_pcb(&ctx, 20);
+            list_add(cola, p1);
+            list_add(cola, p2);
+
+            // Remover el primer elemento
+            t_pcb* r1 = remover_de_cola_por_pid(cola, 10);
+            should_ptr(r1) not be null;
+            should_int(r1->pid) be equal to(10);
+            should_int(list_size(cola)) be equal to(1);
+
+            // Remover el ultimo elemento restante
+            t_pcb* r2 = remover_de_cola_por_pid(cola, 20);
+            should_ptr(r2) not be null;
+            should_int(r2->pid) be equal to(20);
+            should_int(list_size(cola)) be equal to(0);
+
+            destruir_pcb(p1);
+            destruir_pcb(p2);
+            list_destroy(cola);
+        } end
+
+        it("ingresar_proceso_al_sistema crea PCB en NEW, avisa a Placa y señaliza semaforo") {
+            int sv_placa[2];
+            socketpair(AF_UNIX, SOCK_STREAM, 0, sv_placa);
+            ctx.socket_placa = sv_placa[0];
+            ctx.cola_new = list_create();
+            pthread_mutex_init(&ctx.m_new, NULL);
+            pthread_mutex_init(&ctx.m_placa_sync, NULL);
+            sem_init(&ctx.sem_new_jobs, 0, 0);
+
+            ingresar_proceso_al_sistema(&ctx, "test_job.asm");
+
+            should_int(list_size(ctx.cola_new)) be equal to(1);
+            t_pcb* nuevo = list_get(ctx.cola_new, 0);
+            should_int(nuevo->estado) be equal to(ESTADO_NEW);
+
+            // Verificar paquete enviado a Placa
+            int op_placa = recibir_operacion(sv_placa[1]);
+            should_int(op_placa) be equal to(CREAR_JOB);
+            t_buffer* buf = recibir_buffer(sv_placa[1]);
+            t_buffer_reader* r = buffer_reader_create(buf);
+            int pid_rec = buffer_read_int(r);
+            should_int(pid_rec) be equal to(nuevo->pid);
+            char* path_rec = buffer_read_string(r);
+            should_string(path_rec) be equal to("test_job.asm");
+            free(path_rec);
+            buffer_reader_destroy(r);
+            buffer_destroy(buf);
+
+            // Limpieza
+            destruir_pcb(nuevo);
+            list_destroy(ctx.cola_new);
+            pthread_mutex_destroy(&ctx.m_new);
+            pthread_mutex_destroy(&ctx.m_placa_sync);
+            sem_destroy(&ctx.sem_new_jobs);
+            close(sv_placa[0]);
+            close(sv_placa[1]);
+        } end
     } end
 }
+
