@@ -36,22 +36,8 @@ typedef struct {
   double estimacion_proxima_rafaga;
 }t_inf_planificacion;
 
-typedef struct {
-    uint32_t PC;
-    uint32_t P0;
-    uint32_t P1;
-    uint32_t P2;
-    uint32_t P3;
-    uint32_t P4;
-    uint32_t P5;
-    uint32_t AX;
-    uint32_t BX;
-    uint32_t CX;
-    uint32_t DX;
-    uint32_t E1;
-    uint32_t E2;
-    uint32_t E3;
-} t_registros;
+// Registros del proceso unificados con el contexto de ejecucion canónico
+typedef t_contexto_ejecucion t_registros;
 
 // Informacion que necesita el so para administrar el proceso = PCB
 typedef struct {
@@ -82,5 +68,6 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path);
 int obtener_core_libre(t_contexto_planificador* ctx);
 void incrementar_syscall(t_contexto_planificador* ctx, int pid);
 void incrementar_alloc(t_contexto_planificador* ctx, int pid, int tamanio);
+void destruir_pcb(t_pcb* pcb);
 
 #endif

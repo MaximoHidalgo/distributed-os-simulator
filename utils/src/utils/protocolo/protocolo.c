@@ -21,6 +21,7 @@ void buffer_destroy(t_buffer* buffer) {
 }
 
 void buffer_add(t_buffer* buffer, void* payload, int size) {
+    if (size <= 0 || payload == NULL) return;
     if (buffer->size == 0) {
         buffer->stream = malloc(size);
     } else {

@@ -33,6 +33,8 @@ void* hilo_corto_plazo(void* arg) {
 
         int core_id = obtener_core_libre(ctx);
         if (core_id == -1) {
+            sem_post(&ctx->sem_cores_libres);
+            pthread_mutex_unlock(&ctx->m_ready);
             continue;
         }
 
@@ -40,7 +42,13 @@ void* hilo_corto_plazo(void* arg) {
         t_pcb* pcb = seleccionar_proximo_ejecutar_unlocked(ctx);
         pthread_mutex_unlock(&ctx->m_ready);
         
-        if (pcb == NULL) continue;
+        if (pcb == NULL) {
+            pthread_mutex_lock(&ctx->m_cores);
+            ctx->core_libre[core_id] = true;
+            pthread_mutex_unlock(&ctx->m_cores);
+            sem_post(&ctx->sem_cores_libres);
+            continue;
+        }
 
         pcb->estado = ESTADO_EXEC;
 
@@ -53,24 +61,7 @@ void* hilo_corto_plazo(void* arg) {
         // Envío de paquete al Core
         t_buffer* buf = buffer_create();
         buffer_add_int(buf, pcb->pid);
-        buffer_add_int(buf, pcb->quantum);
-
-        // Enviar los registros inicializados / actualizados
-        buffer_add_int(buf, pcb->registros.PC);
-        buffer_add_int(buf, pcb->registros.P0);
-        buffer_add_int(buf, pcb->registros.P1);
-        buffer_add_int(buf, pcb->registros.P2);
-        buffer_add_int(buf, pcb->registros.P3);
-        buffer_add_int(buf, pcb->registros.P4);
-        buffer_add_int(buf, pcb->registros.P5);
-        buffer_add_int(buf, pcb->registros.AX);
-        buffer_add_int(buf, pcb->registros.BX);
-        buffer_add_int(buf, pcb->registros.CX);
-        buffer_add_int(buf, pcb->registros.DX);
-        buffer_add_int(buf, pcb->registros.E1);
-        buffer_add_int(buf, pcb->registros.E2);
-        buffer_add_int(buf, pcb->registros.E3);
-
+        buffer_add_contexto(buf, &pcb->registros);
 
         enviar_paquete(ctx->socket_cores[core_id], EJECUTAR_PROCESO, buf);
         buffer_destroy(buf);

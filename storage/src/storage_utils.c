@@ -52,8 +52,19 @@ static void inicializar_filesystem(t_contexto_storage* ctx) {
     log_info(ctx->logger, "TAM_BLOQUE=%u", tam_bloque);
     log_info(ctx->logger, "BLOQUES_DIRECTORIO=%u", bloques_directorio);
 
-    size_t longitud_storage = strlen(path_storage) + strlen("storage.dat") + 1;
-    size_t longitud_journal = strlen(path_storage) + strlen("journal.log") + 1;
+    char comando[512];
+    snprintf(comando, sizeof(comando), "mkdir -p %s", path_storage);
+    int ret = system(comando);
+    if (ret != 0) {
+        log_warning(ctx->logger, "No se pudo asegurar la creacion del directorio de Storage: %s", path_storage);
+    }
+
+    size_t len_path = strlen(path_storage);
+    bool tiene_barra = len_path > 0 && path_storage[len_path - 1] == '/';
+    const char* separador = tiene_barra ? "" : "/";
+
+    size_t longitud_storage = len_path + strlen(separador) + strlen("storage.dat") + 1;
+    size_t longitud_journal = len_path + strlen(separador) + strlen("journal.log") + 1;
 
     char* path_filesystem = malloc(longitud_storage);
     char* path_journal = malloc(longitud_journal);
@@ -65,8 +76,8 @@ static void inicializar_filesystem(t_contexto_storage* ctx) {
         exit(EXIT_FAILURE);
     }
 
-    snprintf(path_filesystem, longitud_storage, "%sstorage.dat", path_storage);
-    snprintf(path_journal, longitud_journal, "%sjournal.log", path_storage);
+    snprintf(path_filesystem, longitud_storage, "%s%sstorage.dat", path_storage, separador);
+    snprintf(path_journal, longitud_journal, "%s%sjournal.log", path_storage, separador);
 
     ctx->journal = journal_inicializar(path_journal, retardo_commit, ctx->logger);
     free(path_journal);

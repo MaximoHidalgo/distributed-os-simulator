@@ -54,6 +54,9 @@ static void validar_y_cargar_configuracion(t_contexto_placa* ctx, char* config_p
 void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path) {
     for (int i = 0; i < 10; i++) ctx->socket_cores[i] = -1;
     validar_y_cargar_configuracion(ctx, config_path);
+    pthread_mutex_init(&ctx->m_paginacion, NULL);
+    pthread_mutex_init(&ctx->m_offload_file, NULL);
+    pthread_mutex_init(&ctx->m_memoria_ram, NULL);
     ctx->instrucciones_por_pid = dictionary_create();
     inicializar_archivo_offload(ctx);
     inicializar_paginacion(ctx);

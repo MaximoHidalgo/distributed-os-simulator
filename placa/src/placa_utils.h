@@ -45,6 +45,11 @@ typedef struct {
     // Inverted page table for replacement algorithms
     void** paginas_en_ram; 
     int puntero_clock;
+
+    // Mutexes de Sincronizacion Concurrente
+    pthread_mutex_t m_paginacion;
+    pthread_mutex_t m_offload_file;
+    pthread_mutex_t m_memoria_ram;
 } t_contexto_placa;
 
 

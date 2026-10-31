@@ -45,24 +45,39 @@ void conectar_con_servidores(t_contexto_planificador* ctx) {
     char* ip_storage = config_get_string_value(ctx->config, "IP_STORAGE");
     char* puerto_storage = config_get_string_value(ctx->config, "PUERTO_STORAGE");
 
-    ctx->socket_placa = conectar(ip_placa, puerto_placa);
-    if (ctx->socket_placa != -1) {
-        int resp = realizar_handshake(ctx->socket_placa, PLANIFICADOR, 0);
-        atender_respuesta_handshake(resp, ctx->logger, "PLACA");
+    int intentos_placa = 0;
+    while (intentos_placa < 10) {
+        ctx->socket_placa = conectar(ip_placa, puerto_placa);
+        if (ctx->socket_placa != -1) {
+            int resp = realizar_handshake(ctx->socket_placa, PLANIFICADOR, 0);
+            atender_respuesta_handshake(resp, ctx->logger, "PLACA");
+            break;
+        }
+        intentos_placa++;
+        sleep(1);
     }
 
-    ctx->socket_storage = conectar(ip_storage, puerto_storage);
-    if (ctx->socket_storage != -1) {
-        int resp = realizar_handshake(ctx->socket_storage, PLANIFICADOR, 0);
-        atender_respuesta_handshake(resp, ctx->logger, "STORAGE");
+    int intentos_storage = 0;
+    while (intentos_storage < 20) {
+        ctx->socket_storage = conectar(ip_storage, puerto_storage);
+        if (ctx->socket_storage != -1) {
+            int resp = realizar_handshake(ctx->socket_storage, PLANIFICADOR, 0);
+            atender_respuesta_handshake(resp, ctx->logger, "STORAGE");
+            break;
+        }
+        intentos_storage++;
+        sleep(1);
     }
 }
 
 void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo) {
+  pthread_mutex_lock(&ctx->m_placa_sync);
   t_buffer* buffer = buffer_create();
   buffer_add_int(buffer, pid);
   buffer_add_string(buffer, path_codigo);
   enviar_paquete(ctx->socket_placa, PATH_CODIGO, buffer);
+  buffer_destroy(buffer);
+  pthread_mutex_unlock(&ctx->m_placa_sync);
 }
 
 void iniciar_comunicacion_con_core(t_contexto_planificador* ctx){
@@ -74,37 +89,7 @@ void iniciar_comunicacion_con_core(t_contexto_planificador* ctx){
 }
 
 void* hilo_escuchar_placa(void* arg) {
-    t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
-    while(1) {
-        int op_code = recibir_operacion(ctx->socket_placa);
-        if (op_code == RESOLVER_PAGE_FAULT) {
-            t_buffer* buffer = recibir_buffer(ctx->socket_placa);
-            t_buffer_reader* reader = buffer_reader_create(buffer);
-            int pid = buffer_read_int(reader);
-            log_info(ctx->logger, "Placa resolvio PAGE_FAULT para PID %d, moviendo a READY", pid);
-            
-            t_pcb* pcb_desbloqueado = NULL;
-            pthread_mutex_lock(&ctx->m_blocked);
-            for (int i = 0; i < list_size(ctx->cola_blocked); i++) {
-                t_pcb* pcb = list_get(ctx->cola_blocked, i);
-                if (pcb->pid == pid) {
-                    pcb_desbloqueado = list_remove(ctx->cola_blocked, i);
-                    break;
-                }
-            }
-            pthread_mutex_unlock(&ctx->m_blocked);
-            
-            if (pcb_desbloqueado != NULL) {
-                encolar_en_ready(ctx, pcb_desbloqueado);
-            }
-            
-            buffer_reader_destroy(reader);
-            buffer_destroy(buffer);
-        } else if (op_code <= 0) {
-            log_error(ctx->logger, "Placa desconectada");
-            break;
-        }
-    }
+    (void)arg;
     return NULL;
 }
 

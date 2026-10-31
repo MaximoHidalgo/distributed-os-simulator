@@ -19,6 +19,7 @@ void procesar_mensaje_planificador(t_contexto_placa* ctx, int socket_cliente) {
             buffer_add_string(buf_core, "FIN DE CICLO");
             enviar_paquete(ctx->socket_cores[i], MENSAJE, buf_core);
             log_info(ctx->logger, "Mensaje enviado a CORE %d", i);
+            buffer_destroy(buf_core);
         }
     }
 }
@@ -41,6 +42,11 @@ void procesar_crear_job(t_contexto_placa* ctx, int socket_cliente) {
     char* path = buffer_read_string(reader);
     
     FILE* f = fopen(path, "r");
+    if (f == NULL && ctx->path_instrucciones != NULL) {
+        char full_path[512];
+        snprintf(full_path, sizeof(full_path), "%s/%s", ctx->path_instrucciones, path);
+        f = fopen(full_path, "r");
+    }
     if (f != NULL) {
         t_list* instrucciones = list_create();
         char linea[256];
@@ -51,7 +57,9 @@ void procesar_crear_job(t_contexto_placa* ctx, int socket_cliente) {
         fclose(f);
         char key_pid[10];
         sprintf(key_pid, "%d", pid);
+        pthread_mutex_lock(&ctx->m_paginacion);
         dictionary_put(ctx->instrucciones_por_pid, key_pid, instrucciones);
+        pthread_mutex_unlock(&ctx->m_paginacion);
         log_info(ctx->logger, "Instrucciones cargadas para PID %d desde %s", pid, path);
         
         crear_job_en_memoria(ctx, pid);
@@ -69,6 +77,7 @@ void procesar_pedir_tam_pagina(t_contexto_placa* ctx, int socket_cliente) {
     t_buffer* resp_buf = buffer_create();
     buffer_add_int(resp_buf, ctx->tam_pagina);
     enviar_paquete(socket_cliente, PEDIR_TAM_PAGINA, resp_buf);
+    buffer_destroy(resp_buf);
     buffer_destroy(buffer);
 }
 
@@ -80,6 +89,7 @@ void procesar_leer_instruccion(t_contexto_placa* ctx, int socket_cliente, int co
     
     char key_pid[10];
     sprintf(key_pid, "%d", jid);
+    pthread_mutex_lock(&ctx->m_paginacion);
     t_list* instrucciones = dictionary_get(ctx->instrucciones_por_pid, key_pid);
     
     char* instr_text = "EXIT";
@@ -89,10 +99,16 @@ void procesar_leer_instruccion(t_contexto_placa* ctx, int socket_cliente, int co
     } else {
         log_warning(ctx->logger, "Instruccion no encontrada o PC fuera de limite para PID %d PC %d", jid, pc);
     }
-    
+    pthread_mutex_unlock(&ctx->m_paginacion);
+
+    if (ctx->retardo_memoria > 0) {
+        usleep(ctx->retardo_memoria * 1000);
+    }
+
     t_buffer* resp_buf = buffer_create();
     buffer_add_string(resp_buf, instr_text);
     enviar_paquete(socket_cliente, LEER_INSTRUCCION, resp_buf);
+    buffer_destroy(resp_buf);
     
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);
@@ -112,6 +128,7 @@ void procesar_pedir_marco(t_contexto_placa* ctx, int socket_cliente, int core_id
     
     buffer_add_int(resp_buf, marco); 
     enviar_paquete(socket_cliente, PEDIR_MARCO, resp_buf);
+    buffer_destroy(resp_buf);
     
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);
@@ -132,6 +149,7 @@ void procesar_resolver_page_fault(t_contexto_placa* ctx, int socket_cliente) {
     t_buffer* resp_buf = buffer_create();
     buffer_add_int(resp_buf, pid);
     enviar_paquete(socket_cliente, RESOLVER_PAGE_FAULT, resp_buf);
+    buffer_destroy(resp_buf);
 
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);
@@ -150,6 +168,7 @@ void procesar_leer_memoria(t_contexto_placa* ctx, int socket_cliente, int core_i
 
     int total_leido = 0;
 
+    pthread_mutex_lock(&ctx->m_memoria_ram);
     for(int i = 0; i < cant_dfs; i++) {
         int df = buffer_read_int(reader);
         int tam = buffer_read_int(reader);
@@ -161,11 +180,13 @@ void procesar_leer_memoria(t_contexto_placa* ctx, int socket_cliente, int core_i
         memcpy((char*)stream + total_leido, (char*)ctx->memoria_principal + df, tam);
         total_leido += tam;
     }
+    pthread_mutex_unlock(&ctx->m_memoria_ram);
 
     t_buffer* resp_buf = buffer_create();
     buffer_add_int(resp_buf, total_leido);
     buffer_add_stream(resp_buf, stream, total_leido);
     enviar_paquete(socket_cliente, LEER_MEMORIA, resp_buf);
+    buffer_destroy(resp_buf);
 
     free(stream);
     buffer_reader_destroy(reader);
@@ -181,6 +202,7 @@ void procesar_escribir_memoria(t_contexto_placa* ctx, int socket_cliente, int co
     log_info(ctx->logger, "CORE %d solicita ESCRIBIR_MEMORIA (PID %d, %d accesos físicos)", core_id, jid, cant_dfs);
     usleep(ctx->retardo_memoria * 1000);
 
+    pthread_mutex_lock(&ctx->m_memoria_ram);
     for(int i = 0; i < cant_dfs; i++) {
         int df = buffer_read_int(reader);
         int tam = buffer_read_int(reader);
@@ -196,10 +218,12 @@ void procesar_escribir_memoria(t_contexto_placa* ctx, int socket_cliente, int co
         memcpy((char*)ctx->memoria_principal + df, datos, tam);
         free(datos);
     }
+    pthread_mutex_unlock(&ctx->m_memoria_ram);
 
     t_buffer* resp_buf = buffer_create();
     buffer_add_int(resp_buf, 1); 
     enviar_paquete(socket_cliente, ESCRIBIR_MEMORIA, resp_buf);
+    buffer_destroy(resp_buf);
 
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);

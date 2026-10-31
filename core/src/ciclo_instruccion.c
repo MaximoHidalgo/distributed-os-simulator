@@ -123,6 +123,7 @@ char* fetch(t_job_actual* job, t_contexto_core* ctx) {
     buffer_add_int(buffer, job->jid);
     buffer_add_int(buffer, job->ctx_ejecucion->PC);
     enviar_paquete(ctx->socket_placa, LEER_INSTRUCCION, buffer);
+    buffer_destroy(buffer);
     
     int op_code = recibir_operacion(ctx->socket_placa);
     if (op_code == LEER_INSTRUCCION) {

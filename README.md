@@ -30,6 +30,30 @@ make
 ./bin/core
 ```
 
+## Tests Unitarios (CSpec)
+
+El proyecto cuenta con una suite completa de **88 tests unitarios** construida con la librería [CSpec](https://docs.utnso.com.ar/guias/herramientas/cspec).
+
+Para compilar y correr toda la suite de tests en todos los módulos:
+```bash
+make test-unitarios
+```
+
+Para correr los tests de un módulo específico:
+```bash
+make -C <modulo> test   # Ejemplo: make -C core test
+```
+
+Para más detalles sobre la arquitectura de tests, reglas de generación y patrones de mocking, consultar:
+- [Documentación de la Suite de Tests (CSpec)](./_documentacion/DOCUMENTACION_TESTS.md)
+- [Documentación Técnica y Conceptual](./_documentacion/DOCUMENTACION_TECNICA.md)
+- **Documentación Detallada por Módulo**:
+  - [Módulo Utils](./_documentacion/modulos/UTILS.md)
+  - [Módulo Core (CPU)](./_documentacion/modulos/CORE.md)
+  - [Módulo Placa (Memoria)](./_documentacion/modulos/PLACA.md)
+  - [Módulo Planificador (Kernel)](./_documentacion/modulos/PLANIFICADOR.md)
+  - [Módulo Storage (Filesystem & Journal)](./_documentacion/modulos/STORAGE.md)
+
 ## Importar desde Visual Studio Code
 
 Para importar el workspace, debemos abrir el archivo `tp.code-workspace` desde
@@ -83,6 +107,7 @@ y compilar el proyecto en la máquina remota.
 
 ## Guías útiles
 
+- [Configuración de Entornos (Local vs VM)](./_documentacion/CONFIGURACIONES.md)
 - [Cómo interpretar errores de compilación](https://docs.utnso.com.ar/primeros-pasos/primer-proyecto-c#errores-de-compilacion)
 - [Cómo utilizar el debugger](https://docs.utnso.com.ar/guias/herramientas/debugger)
 - [Cómo configuramos Visual Studio Code](https://docs.utnso.com.ar/guias/herramientas/code)
