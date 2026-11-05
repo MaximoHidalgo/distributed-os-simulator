@@ -6,17 +6,18 @@
 #include <commons/string.h>
 #include "planificador_handlers.h"
 
-void* atender_cliente(void* arg);
-void* hilo_escuchar_placa(void* arg);
+
+void* hilo_servicio(void* arg){}
 
 void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
-    pthread_t th_loader, th_labeler, th_logger;
+    pthread_t th_loader, th_labeler, th_logger, servicioGeneral;
     pthread_create(&th_loader, NULL, hilo_servicio_loader, ctx);
     pthread_detach(th_loader);
     pthread_create(&th_labeler, NULL, hilo_servicio_labeler, ctx);
     pthread_detach(th_labeler);
     pthread_create(&th_logger, NULL, hilo_servicio_logger, ctx);
     pthread_detach(th_logger);
+    pthread_create(&servicioGeneral, NULL, hilo_servicio, ctx);
 
     char* puerto_escucha = config_get_string_value(ctx->config, "PUERTO_ESCUCHA");
     ctx->socket_servidor = abrir_conexion(puerto_escucha);
@@ -38,36 +39,32 @@ void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
         }
     }
 }
+int conectarAPlaca(t_config*config){
+    char* ip_placa = config_get_string_value(config, "IP_PLACA");
+    char* puerto_placa = config_get_string_value(config, "PUERTO_PLACA");
+    return conectar(ip_placa, puerto_placa);
+}
+int conectarStorage(t_config*config){
+    char* ip_storage = config_get_string_value(config, "IP_STORAGE");
+    char* puerto_storage = config_get_string_value(config, "PUERTO_STORAGE");
+    return conectar(ip_storage, puerto_storage);
+}
+char* moduloSegunCodigo(int modulo){
+    if(PLACA) return "PLACA";
+    else if(STORAGE) return "STORAGE";
+    else NULL;
+}
 
-void conectar_con_servidores(t_contexto_planificador* ctx) {
-    char* ip_placa = config_get_string_value(ctx->config, "IP_PLACA");
-    char* puerto_placa = config_get_string_value(ctx->config, "PUERTO_PLACA");
-    char* ip_storage = config_get_string_value(ctx->config, "IP_STORAGE");
-    char* puerto_storage = config_get_string_value(ctx->config, "PUERTO_STORAGE");
+void operacionHandShakeComoCliente(int socketConexion, int moduloIndentificarse, int idSiEsNecesario, t_log*logger){
+    int respuestaDelHandShake = realizar_handshake(socketConexion, moduloIndentificarse, idSiEsNecesario);
+    atender_respuesta_handshake(respuestaDelHandShake, logger, moduloSegunCodigo(moduloIndentificarse));
+}
 
-    int intentos_placa = 0;
-    while (intentos_placa < 10) {
-        ctx->socket_placa = conectar(ip_placa, puerto_placa);
-        if (ctx->socket_placa != -1) {
-            int resp = realizar_handshake(ctx->socket_placa, PLANIFICADOR, 0);
-            atender_respuesta_handshake(resp, ctx->logger, "PLACA");
-            break;
-        }
-        intentos_placa++;
-        sleep(1);
-    }
-
-    int intentos_storage = 0;
-    while (intentos_storage < 20) {
-        ctx->socket_storage = conectar(ip_storage, puerto_storage);
-        if (ctx->socket_storage != -1) {
-            int resp = realizar_handshake(ctx->socket_storage, PLANIFICADOR, 0);
-            atender_respuesta_handshake(resp, ctx->logger, "STORAGE");
-            break;
-        }
-        intentos_storage++;
-        sleep(1);
-    }
+void conectarseAServidores(t_config*config,t_log*logger){
+    int socketConexionConPlaca = conectarAPlaca(config);
+    operacionHandShakeComoCliente(socketConexionConPlaca,PLACA,0,logger);
+    int socketConexionConStorage = conectarStorage(config);
+    operacionHandShakeComoCliente(socketConexionConStorage,STORAGE,0,logger);
 }
 
 void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo) {

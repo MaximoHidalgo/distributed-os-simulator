@@ -36,9 +36,8 @@ int realizar_handshake(int socket_conexion, int modulo_id, int id_opcional){
   buffer_destroy(payload);
   
   int respuesta_handshake = HANDSHAKE_FALLIDO;
-  if (recv(socket_conexion, &respuesta_handshake, sizeof(int), MSG_WAITALL) <= 0) {
-      return HANDSHAKE_FALLIDO;
-  }
+  if (recv(socket_conexion, &respuesta_handshake, sizeof(int), MSG_WAITALL) <= 0) return HANDSHAKE_FALLIDO;
+
   
   return respuesta_handshake;
 }
