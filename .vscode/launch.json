@@ -1,0 +1,67 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Depurar Planificador",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/planificador/bin/planificador",
+      "args": [
+        "${workspaceFolder}/planificador/configs/planificador.config",
+        "${workspaceFolder}/utils/pathCodigo/probar.prc"
+      ],
+      "cwd": "${workspaceFolder}/planificador",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "externalConsole": true
+    },
+    {
+      "name": "Depurar Core 1",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/core/bin/core",
+      "args": [
+        "${workspaceFolder}/core/configs/core.config",
+        "1"
+      ],
+      "cwd": "${workspaceFolder}/core",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "externalConsole": true
+    },
+    {
+      "name": "Depurar PLACA",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/placa/bin/placa",
+      "args": [
+        "${workspaceFolder}/placa/configs/placa.config"
+      ],
+      "cwd": "${workspaceFolder}/placa",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "externalConsole": true
+    },
+    {
+      "name": "Depurar Storage",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/storage/bin/storage",
+      "args": [
+        "${workspaceFolder}/storage/configs/storage.config"
+      ],
+      "cwd": "${workspaceFolder}/storage",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "externalConsole": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "jobPath",
+      "type": "promptString",
+      "description": "Ruta al archivo .asm que recibe el Planificador",
+      "default": "${workspaceFolder}/job.asm"
+    }
+  ]
+}

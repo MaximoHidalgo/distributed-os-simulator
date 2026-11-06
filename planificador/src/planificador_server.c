@@ -7,17 +7,17 @@
 #include "planificador_handlers.h"
 
 
-void* hilo_servicio(void* arg){}
+//void* hilo_servicio(void* arg){}
 
 void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
-    pthread_t th_loader, th_labeler, th_logger, servicioGeneral;
+    pthread_t th_loader, th_labeler, th_logger;//, servicioGeneral;
     pthread_create(&th_loader, NULL, hilo_servicio_loader, ctx);
     pthread_detach(th_loader);
     pthread_create(&th_labeler, NULL, hilo_servicio_labeler, ctx);
     pthread_detach(th_labeler);
     pthread_create(&th_logger, NULL, hilo_servicio_logger, ctx);
     pthread_detach(th_logger);
-    pthread_create(&servicioGeneral, NULL, hilo_servicio, ctx);
+   // pthread_create(&servicioGeneral, NULL, hilo_servicio, ctx);
 
     char* puerto_escucha = config_get_string_value(ctx->config, "PUERTO_ESCUCHA");
     ctx->socket_servidor = abrir_conexion(puerto_escucha);
@@ -52,6 +52,7 @@ int conectarStorage(t_config*config){
 char* moduloSegunCodigo(int modulo){
     if(PLACA) return "PLACA";
     else if(STORAGE) return "STORAGE";
+    else if(PLANIFICADOR) return "PLANIFICADOR";
     else NULL;
 }
 
@@ -60,11 +61,13 @@ void operacionHandShakeComoCliente(int socketConexion, int moduloIndentificarse,
     atender_respuesta_handshake(respuestaDelHandShake, logger, moduloSegunCodigo(moduloIndentificarse));
 }
 
-void conectarseAServidores(t_config*config,t_log*logger){
+void conectarseAServidores(t_contexto_planificador*ctx,t_config*config,t_log*logger){
     int socketConexionConPlaca = conectarAPlaca(config);
-    operacionHandShakeComoCliente(socketConexionConPlaca,PLACA,0,logger);
+    ctx->socket_placa = socketConexionConPlaca;
+    operacionHandShakeComoCliente(socketConexionConPlaca,PLANIFICADOR,0,logger);
     int socketConexionConStorage = conectarStorage(config);
-    operacionHandShakeComoCliente(socketConexionConStorage,STORAGE,0,logger);
+    ctx->socket_storage = socketConexionConStorage;
+    operacionHandShakeComoCliente(socketConexionConStorage,PLANIFICADOR,0,logger);
 }
 
 void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo) {

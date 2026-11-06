@@ -25,7 +25,8 @@ run:
 	$(TERMINAL) "cd placa && ./bin/placa ./configs/placa.config" &
 	sleep 2
 	@echo "3. Levantando Planificador..."
-	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config" &
+	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config && ../utils/pathCodigo/probar.prc" &
+
 	sleep 10
 	@echo "4. Levantando Core..."
 	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 1" &

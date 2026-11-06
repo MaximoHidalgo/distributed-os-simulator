@@ -1,6 +1,15 @@
 #include "planificador_init.h"
 #include "planificador_server.h"
-
+void iniciarPlanificador(t_contexto_planificador* ctx, char* codigoPath){
+    iniciar_comunicacion_con_placa(ctx, 0, codigoPath);
+    iniciar_comunicacion_con_core(ctx);
+};
+void prepararPlanificador(t_contexto_planificador* ctx, int argc, char* pathConfig){
+    inicializarEstructurasDeControl(ctx,argc,pathConfig);
+    conectarseAServidores(ctx,ctx->config, ctx->logger);
+    iniciar_servidor_planificador(ctx);
+}
+// --------------------------------------------------------------------------------------------
 void inicializarEstructurasDeControl(t_contexto_planificador* ctx, int argc,char* pathConfig){
     if (argc < 2) return;
     cargarConfiguracion(ctx, pathConfig);
@@ -8,18 +17,7 @@ void inicializarEstructurasDeControl(t_contexto_planificador* ctx, int argc,char
     iniciarlizarSemaforos(ctx);
     pthread_cond_init(&ctx->cond_hilos_ready, NULL); //nose para que sirve
     inicializarListas(ctx);
-    
-    //conectar_con_servidores(ctx);
-    
-//   pthread_t thread_placa;
-//   pthread_create(&thread_placa, NULL, hilo_escuchar_placa, ctx);
-//   pthread_detach(thread_placa);
 }
-
-void iniciarConexionClienteServidor(t_contexto_planificador* ctx){
-    conectarseAServidores(ctx->config, ctx->logger);
-}
-
 // --------------------------------------------------------------------------------------------
 t_config* crearConfig(char* pathConfig){
     t_config* config = config_create(pathConfig);

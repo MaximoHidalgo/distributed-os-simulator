@@ -3,6 +3,8 @@
 
 #include "estructuras_planificador.h"
 
+void iniciarPlanificador(t_contexto_planificador* ctx, char* codigoPath);
+void prepararPlanificador(t_contexto_planificador* ctx, int argc, char* pathConfig);
 void inicializarEstructurasDeControl(t_contexto_planificador* ctx, int argc, char* pathConfig);
 t_config* crearConfig(char* pathConfig);
 void validarConfig(t_config* config);
