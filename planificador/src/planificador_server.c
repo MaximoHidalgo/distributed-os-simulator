@@ -49,25 +49,27 @@ int conectarStorage(t_config*config){
     char* puerto_storage = config_get_string_value(config, "PUERTO_STORAGE");
     return conectar(ip_storage, puerto_storage);
 }
-char* moduloSegunCodigo(int modulo){
-    if(PLACA) return "PLACA";
-    else if(STORAGE) return "STORAGE";
-    else if(PLANIFICADOR) return "PLANIFICADOR";
-    else NULL;
-}
-
-void operacionHandShakeComoCliente(int socketConexion, int moduloIndentificarse, int idSiEsNecesario, t_log*logger){
+void operacionHandShakeComoCliente(int socketConexion, int moduloIndentificarse, int idSiEsNecesario, char* moduloServidor, t_log*logger){
     int respuestaDelHandShake = realizar_handshake(socketConexion, moduloIndentificarse, idSiEsNecesario);
-    atender_respuesta_handshake(respuestaDelHandShake, logger, moduloSegunCodigo(moduloIndentificarse));
+    atender_respuesta_handshake(respuestaDelHandShake, logger, moduloServidor);
 }
 
 void conectarseAServidores(t_contexto_planificador*ctx,t_config*config,t_log*logger){
     int socketConexionConPlaca = conectarAPlaca(config);
+    if (socketConexionConPlaca == -1) {
+        log_error(logger, "No se pudo conectar a PLACA");
+        exit(EXIT_FAILURE);
+    }
     ctx->socket_placa = socketConexionConPlaca;
-    operacionHandShakeComoCliente(socketConexionConPlaca,PLANIFICADOR,0,logger);
+    operacionHandShakeComoCliente(socketConexionConPlaca,PLANIFICADOR,0,"PLACA",logger);
+
     int socketConexionConStorage = conectarStorage(config);
+    if (socketConexionConStorage == -1) {
+        log_error(logger, "No se pudo conectar a STORAGE");
+        exit(EXIT_FAILURE);
+    }
     ctx->socket_storage = socketConexionConStorage;
-    operacionHandShakeComoCliente(socketConexionConStorage,PLANIFICADOR,0,logger);
+    operacionHandShakeComoCliente(socketConexionConStorage,PLANIFICADOR,0,"STORAGE",logger);
 }
 
 void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo) {
@@ -92,6 +94,7 @@ void* hilo_escuchar_placa(void* arg) {
     (void)arg;
     return NULL;
 }
+
 
 void* atender_cliente(void* arg) {
     t_hilo_cliente* hilo_info = (t_hilo_cliente*)arg;
@@ -167,4 +170,3 @@ void* atender_cliente(void* arg) {
     }
     return NULL;
 }
-

@@ -19,15 +19,18 @@ all:
 # Regla para levantar todo en terminales separadas
 run:
 	@echo "1. Levantando Storage..."
+	sleep 5
 	$(TERMINAL) "cd storage && ./bin/storage ./configs/storage.config" &
-	sleep 2
+	@echo "Esperando a que Storage esté listo..."
+	@timeout 60s sh -c 'until ss -H -ltn "sport = :8082" | grep -q LISTEN; do sleep 0.5; done'
 	@echo "2. Levantando Placa..."
 	$(TERMINAL) "cd placa && ./bin/placa ./configs/placa.config" &
-	sleep 2
+	@echo "Esperando a que Placa esté lista..."
+	@timeout 60s sh -c 'until ss -H -ltn "sport = :8081" | grep -q LISTEN; do sleep 0.5; done'
 	@echo "3. Levantando Planificador..."
-	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config && ../utils/pathCodigo/probar.prc" &
-
-	sleep 10
+	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config ../utils/pathCodigo/probar.prc" &
+	@echo "Esperando a que el Planificador esté listo..."
+	@timeout 60s sh -c 'until ss -H -ltn "sport = :8080" | grep -q LISTEN; do sleep 0.5; done'
 	@echo "4. Levantando Core..."
 	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 1" &
 	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 2" &
@@ -142,4 +145,3 @@ test-multi2:
 
 test-cp2:
 	./run_test_cp2.sh 01 $(if $(SCRIPT),$(SCRIPT),01_noop.asm)
-

@@ -7,7 +7,6 @@ void iniciarPlanificador(t_contexto_planificador* ctx, char* codigoPath){
 void prepararPlanificador(t_contexto_planificador* ctx, int argc, char* pathConfig){
     inicializarEstructurasDeControl(ctx,argc,pathConfig);
     conectarseAServidores(ctx,ctx->config, ctx->logger);
-    iniciar_servidor_planificador(ctx);
 }
 // --------------------------------------------------------------------------------------------
 void inicializarEstructurasDeControl(t_contexto_planificador* ctx, int argc,char* pathConfig){
@@ -15,6 +14,11 @@ void inicializarEstructurasDeControl(t_contexto_planificador* ctx, int argc,char
     cargarConfiguracion(ctx, pathConfig);
     cargarLogger(ctx);
     iniciarlizarSemaforos(ctx);
+    for (int i = 0; i < 10; i++) {
+        ctx->socket_cores[i] = -1;
+        ctx->core_libre[i] = false;
+        ctx->core_pid[i] = -1;
+    }
     pthread_cond_init(&ctx->cond_hilos_ready, NULL); //nose para que sirve
     inicializarListas(ctx);
 }
@@ -105,5 +109,3 @@ void inicializarListas(t_contexto_planificador* ctx){
     ctx->cola_labeler = list_create();
     ctx->cola_logger = list_create();
 }
-
-
