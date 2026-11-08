@@ -1,26 +1,33 @@
 #include "planificador_init.h"
 #include "planificador_server.h"
 #include "planificador_sched.h"
+
+void prepararPlanificador(t_contexto_planificador* ctx, int argc, char* pathConfig){
+    validarArgumentos(argc);
+    inicializarEstructurasDeControl(ctx,pathConfig);
+    conectarseAServidores(ctx,ctx->config, ctx->logger);
+}
+
 void validarArgumentos(int argc){
     switch (argc)
     {
     case 1:
-        perror("Error: Solo se ingreso 1 parametro\n");
+        perror("Error: Solo se ingreso el nombre del ejecutable\n");
         abort();
         break;
     case 2:
+        perror("Error: Solo se ingreso el nombre del ejecutable y un parametro\n");
+        abort();
+        break;
+    case 3:
         printf("Ingreso la cantidad de argumentos correcta.\n");
+        break;
     default:
         perror("Error: Cantidad incorrecta de argumentos\n");
         perror("Forma correcta: nombrePrograma pathDelConfig pathDelCodigo\n");
         abort();
         break;
     }
-}
-void prepararPlanificador(t_contexto_planificador* ctx, int argc, char* pathConfig){
-    validarArgumentos(argc);
-    inicializarEstructurasDeControl(ctx,pathConfig);
-    conectarseAServidores(ctx,ctx->config, ctx->logger);
 }
 
 void iniciarPlanificador(t_contexto_planificador *ctx, char *codigoPath) {
