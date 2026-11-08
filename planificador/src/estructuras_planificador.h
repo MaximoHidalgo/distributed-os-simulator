@@ -7,7 +7,6 @@
 #include <pthread.h>
 #include <semaphore.h>
 
-
 #include <utils/sockets/sockets.h>
 #include <utils/hello/hello.h>
 #include <utils/protocolo/protocolo.h>
