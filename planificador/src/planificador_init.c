@@ -1,16 +1,40 @@
 #include "planificador_init.h"
 #include "planificador_server.h"
-void iniciarPlanificador(t_contexto_planificador* ctx, char* codigoPath){
-    iniciar_comunicacion_con_placa(ctx, 0, codigoPath);
-    iniciar_comunicacion_con_core(ctx);
-};
+#include "planificador_sched.h"
+void validarArgumentos(int argc){
+    switch (argc)
+    {
+    case 1:
+        perror("Error: Solo se ingreso 1 parametro\n");
+        abort();
+        break;
+    case 2:
+        printf("Ingreso la cantidad de argumentos correcta.\n");
+    default:
+        perror("Error: Cantidad incorrecta de argumentos\n");
+        perror("Forma correcta: nombrePrograma pathDelConfig pathDelCodigo\n");
+        abort();
+        break;
+    }
+}
 void prepararPlanificador(t_contexto_planificador* ctx, int argc, char* pathConfig){
-    inicializarEstructurasDeControl(ctx,argc,pathConfig);
+    validarArgumentos(argc);
+    inicializarEstructurasDeControl(ctx,pathConfig);
     conectarseAServidores(ctx,ctx->config, ctx->logger);
 }
+
+void iniciarPlanificador(t_contexto_planificador *ctx, char *codigoPath) {
+    iniciar_hilos_planificadores(ctx);
+
+    if (codigoPath != NULL) {
+        ingresar_proceso_al_sistema(ctx, codigoPath);
+    }
+
+    iniciar_servidor_planificador(ctx);
+};
+
 // --------------------------------------------------------------------------------------------
-void inicializarEstructurasDeControl(t_contexto_planificador* ctx, int argc,char* pathConfig){
-    if (argc < 2) return;
+void inicializarEstructurasDeControl(t_contexto_planificador* ctx,char* pathConfig){
     cargarConfiguracion(ctx, pathConfig);
     cargarLogger(ctx);
     iniciarlizarSemaforos(ctx);
