@@ -53,6 +53,7 @@ void inicializarEstructurasDeControl(t_contexto_planificador* ctx,char* pathConf
     pthread_cond_init(&ctx->cond_hilos_ready, NULL); //nose para que sirve
     inicializarListas(ctx);
 }
+
 // --------------------------------------------------------------------------------------------
 t_config* crearConfig(char* pathConfig){
     t_config* config = config_create(pathConfig);

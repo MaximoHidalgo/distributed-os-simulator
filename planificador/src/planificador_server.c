@@ -39,6 +39,7 @@ void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
         }
     }
 }
+
 int conectarAPlaca(t_config*config){
     char* ip_placa = config_get_string_value(config, "IP_PLACA");
     char* puerto_placa = config_get_string_value(config, "PUERTO_PLACA");
@@ -72,15 +73,7 @@ void conectarseAServidores(t_contexto_planificador*ctx,t_config*config,t_log*log
     operacionHandShakeComoCliente(socketConexionConStorage,PLANIFICADOR,0,"STORAGE",logger);
 }
 
-void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo) {
-  pthread_mutex_lock(&ctx->m_placa_sync);
-  t_buffer* buffer = buffer_create();
-  buffer_add_int(buffer, pid);
-  buffer_add_string(buffer, path_codigo);
-  enviar_paquete(ctx->socket_placa, PATH_CODIGO, buffer);
-  buffer_destroy(buffer);
-  pthread_mutex_unlock(&ctx->m_placa_sync);
-}
+
 
 void iniciar_comunicacion_con_core(t_contexto_planificador* ctx){
   t_pcb_core proceso_inicial;
@@ -169,4 +162,11 @@ void* atender_cliente(void* arg) {
         }
     }
     return NULL;
+}
+
+void comunicar_a_Core_proceso_inicial(t_pcb_core proceso,t_contexto_planificador* ctx_comunicacion){
+  t_buffer* buffer = buffer_create();
+  buffer_add(buffer,&proceso,sizeof(t_pcb_core));
+  enviar_paquete(ctx_comunicacion->socket_cores[0],ATENDER_PROCESO,buffer);
+  buffer_destroy(buffer);
 }

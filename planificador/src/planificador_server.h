@@ -8,7 +8,9 @@ int conectarAPlaca(t_config* config);
 int conectarStorage(t_config* config);
 void operacionHandShakeComoCliente(int socketConexion, int moduloIndentificarse, int idSiEsNecesario, char* moduloServidor, t_log* logger);
 void conectarseAServidores(t_contexto_planificador* ctx,t_config* config, t_log* logger);
-void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo);
+
+void comunicar_a_Core_proceso_inicial(t_pcb_core proceso, t_contexto_planificador* ctx_comunicacion);
+
 void iniciar_comunicacion_con_core(t_contexto_planificador* ctx);
 void* hilo_escuchar_placa(void* arg);
 void* atender_cliente(void* arg);
