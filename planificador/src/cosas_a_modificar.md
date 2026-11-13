@@ -23,7 +23,7 @@
 | `moduloSegunCodigo` | Se agregó el prototipo definido en `planificador_server.c`. |
 | `operacionHandShakeComoCliente` | Se agregó el prototipo definido en `planificador_server.c`. |
 | `conectarseAServidores` | Se agregó el prototipo definido en `planificador_server.c`. |
-| `atender_cliente` | Se agregó el prototipo definido en `planificador_server.c`. |
+| `atender_core` | Se agregó como worker de conexiones CORE en `planificador_core.c` y se declaró en `planificador_core.h`. |
 | `conectar_con_servidores` | Se quitó porque no tiene definición en `planificador_server.c`. |
 
 ## ¿Falta agregar algo?

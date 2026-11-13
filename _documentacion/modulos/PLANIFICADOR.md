@@ -192,11 +192,13 @@ typedef struct t_contexto_planificador {
 
 ---
 
-### 3.7 [`planificador_server.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_server.h) y [`planificador_server.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_server.c)
-* **Qué hace**: Servidor de escucha y receptor de conexiones entrantes de Cores.
+### 3.7 Servidor y conexiones de CORE
+Archivos: [`planificador_server.c`](../../planificador/src/planificador_server.c), [`planificador_core.c`](../../planificador/src/planificador_core.c) y sus encabezados.
+* **`planificador_server.c`**: Abre el socket servidor, acepta conexiones y crea un worker por conexión. También conserva las conexiones salientes con Placa y Storage.
+* **`planificador_core.c`**: Atiende cada conexión de CORE: valida el handshake, registra o libera el socket y despacha los mensajes recibidos a los handlers del Planificador.
 * **Cómo lo hace**:
-  - Abre el socket servidor en el puerto configurado.
-  - Al recibir una conexión, ejecuta `recibir_handshake()`. Si el cliente es un Core, registra su descriptor en `ctx->socket_cores[core_id]` y lanza un hilo dedicado a escuchar eventos y desalojos de dicho procesador.
+  - El worker de CORE atiende eventos como fin de quantum, fin de proceso, page fault y syscalls.
+  - La lógica de transición y atención de esos eventos permanece en `planificador_handlers.c`; el componente CORE se ocupa de la conexión y el despacho.
 
 ---
 

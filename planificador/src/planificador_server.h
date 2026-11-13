@@ -11,6 +11,5 @@ void conectarseAServidores(t_contexto_planificador* ctx,t_config* config, t_log*
 void iniciar_comunicacion_con_placa(t_contexto_planificador* ctx, int pid, char* path_codigo);
 void iniciar_comunicacion_con_core(t_contexto_planificador* ctx);
 void* hilo_escuchar_placa(void* arg);
-void* atender_cliente(void* arg);
 
 #endif
