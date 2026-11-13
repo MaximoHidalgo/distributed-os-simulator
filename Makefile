@@ -3,9 +3,9 @@
         test-contexto-a test-contexto-b test-corto test-registros-cero \
         test-fifo test-rr test-rr2 test-multi1 test-multi2 test-cp2
 
-# Variable con el comando para abrir una nueva terminal.
-# Usamos xterm con -hold para que la ventana NO se cierre si el módulo crashea.
-TERMINAL = xterm -hold -e bash -c
+# Geometría XTerm en columnas x filas; se puede ajustar al ejecutar make.
+XTERM_GEOMETRY ?= 80x24
+TERMINAL = xterm -hold -bg black -fg white -geometry $(XTERM_GEOMETRY) -e bash -c
 
 
 # Regla para compilar todos los módulos a la vez
@@ -19,22 +19,22 @@ all:
 # Regla para levantar todo en terminales separadas
 run:
 	@echo "1. Levantando Storage..."
-	sleep 5
-	$(TERMINAL) "cd storage && ./bin/storage ./configs/storage.config" &
+	sleep 2
+	$(TERMINAL) "cd storage && ./bin/storage ./configs/storage.config" & sleep 2
 	@echo "Esperando a que Storage esté listo..."
 	@timeout 60s sh -c 'until ss -H -ltn "sport = :8082" | grep -q LISTEN; do sleep 0.5; done'
 	@echo "2. Levantando Placa..."
-	$(TERMINAL) "cd placa && ./bin/placa ./configs/placa.config" &
+	$(TERMINAL) "cd placa && ./bin/placa ./configs/placa.config" & sleep 2
 	@echo "Esperando a que Placa esté lista..."
 	@timeout 60s sh -c 'until ss -H -ltn "sport = :8081" | grep -q LISTEN; do sleep 0.5; done'
 	@echo "3. Levantando Planificador..."
-	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config ../utils/pathCodigo/probar.prc" &
+	$(TERMINAL) "cd planificador && ./bin/planificador ./configs/planificador.config ../utils/pathCodigo/probar.prc" & sleep 2
 	@echo "Esperando a que el Planificador esté listo..."
 	@timeout 60s sh -c 'until ss -H -ltn "sport = :8080" | grep -q LISTEN; do sleep 0.5; done'
 	@echo "4. Levantando Core..."
-	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 1" &
-	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 2" &
-	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 3" &
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 1" & sleep 2
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 2" & sleep 2
+	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 3" & sleep 2
 	$(TERMINAL) "cd core && ./bin/core ./configs/core.config 4" &
 	@echo "¡Se abrieron las terminales independientes!"
 
@@ -81,7 +81,13 @@ reset:
 	$(MAKE) clean
 	$(MAKE) fueraLogs
 	$(MAKE) all
-
+# Regla para ejecutar todo de una
+full: 
+	$(MAKE) stop
+	$(MAKE) clean
+	$(MAKE) fueraLogs
+	$(MAKE) all
+	$(MAKE) run
 # Regla para probar todos los modulos con CSpec
 test: test-unitarios
 

@@ -1,16 +1,19 @@
 #ifndef ESTRUCTURAS_PLANIFICADOR_H_
 #define ESTRUCTURAS_PLANIFICADOR_H_
 
-#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
 #include <pthread.h>
 #include <semaphore.h>
+
 #include <utils/sockets/sockets.h>
 #include <utils/hello/hello.h>
 #include <utils/protocolo/protocolo.h>
-#include <string.h>
+
 #include <commons/log.h>
 #include <commons/config.h>
+
 #include "proceso.h"
 #include "enum_planificador.h"
 

@@ -3,10 +3,9 @@
     {
       "name": "Linux",
       "includePath": [
-        "${workspaceFolder}/includes/",
         "${workspaceFolder}/src",
-        "${workspaceFolder}/utils/src",
-        "${workspaceFolder}/../utils/src"
+        "${workspaceFolder}/../utils/src",
+        "${workspaceFolder}/../utils/src/utils"
       ],
       "defines": [],
       "compilerPath": "/usr/bin/gcc",

@@ -289,6 +289,10 @@ void* hilo_timer_quantum(void* arg) {
     if (!ctx->core_libre[core_id] && ctx->core_pid[core_id] == pid) {
         log_info(ctx->logger, "Enviando FIN_QUANTUM a Core %d (PID %d)", core_id, pid);
         enviar_codigo(ctx->socket_cores[core_id], FIN_QUANTUM);
+    }else{
+        log_error(ctx->logger,
+            "Este core %d no tiene asignado el proceso por el cual se esta evaluando en la planificacion.",core_id);
+        log_error(ctx->logger, "este problema se encuentra en el archivo: planificador_syscalls.c, funcion: hilo_timer_quantum.");
     }
     pthread_mutex_unlock(&ctx->m_cores);
     return NULL;

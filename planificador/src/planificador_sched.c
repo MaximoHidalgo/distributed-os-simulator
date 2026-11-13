@@ -15,7 +15,10 @@ void* hilo_corto_plazo(void* arg) {
     while (1) {
         pthread_mutex_lock(&ctx->m_ready);
 
-        // Esperar mientras la cola de READY esté vacía
+        // Si READY está vacía, no hay procesos para asignar a un core.
+        // pthread_cond_wait duerme este hilo y libera m_ready mientras espera;
+        // al recibir una señal, vuelve a tomar el mutex antes de continuar.
+        // Se usa while para comprobar de nuevo la condición al despertar.
         while (list_is_empty(ctx->cola_ready)) {
             pthread_cond_wait(&ctx->cond_hilos_ready, &ctx->m_ready);
         }
