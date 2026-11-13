@@ -1,5 +1,6 @@
 #include "planificador_syscalls.h"
 #include "planificador_sched.h"
+#include "planificador_core.h"
 void* hilo_servicio_loader(void* arg) {
     t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
     char* path_datos = config_get_string_value(ctx->config, "PATH_DATOS");
@@ -285,16 +286,9 @@ void* hilo_timer_quantum(void* arg) {
 
     usleep(ctx->quantum * 1000); // Wait quantum
 
-    pthread_mutex_lock(&ctx->m_cores);
-    if (!ctx->core_libre[core_id] && ctx->core_pid[core_id] == pid) {
+    if (enviar_interrupcion_si_ejecutando(ctx, core_id, pid, FIN_QUANTUM)) {
         log_info(ctx->logger, "Enviando FIN_QUANTUM a Core %d (PID %d)", core_id, pid);
-        enviar_codigo(ctx->socket_cores[core_id], FIN_QUANTUM);
-    }else{
-        log_error(ctx->logger,
-            "Este core %d no tiene asignado el proceso por el cual se esta evaluando en la planificacion.",core_id);
-        log_error(ctx->logger, "este problema se encuentra en el archivo: planificador_syscalls.c, funcion: hilo_timer_quantum.");
     }
-    pthread_mutex_unlock(&ctx->m_cores);
     return NULL;
 }
 

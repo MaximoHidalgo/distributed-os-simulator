@@ -17,6 +17,13 @@
 #include "proceso.h"
 #include "enum_planificador.h"
 
+typedef struct {
+    int id;
+    int socket;
+    bool libre;
+    int pid;
+} t_core;
+
 typedef struct t_contexto_planificador {
     t_config* config;
     t_log* logger;
@@ -24,10 +31,8 @@ typedef struct t_contexto_planificador {
     int socket_placa;
     int socket_storage;
     
-    // Control de Cores
-    int socket_cores[10];
-    bool core_libre[10];
-    int core_pid[10];
+    // Registro dinámico de Cores, protegido por m_cores
+    t_list* cores;
     pthread_mutex_t m_cores;
 
     // Configuración del Planificador

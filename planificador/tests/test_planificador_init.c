@@ -64,6 +64,7 @@ context(test_planificador_init) {
             list_destroy(ctx.cola_loader);
             list_destroy(ctx.cola_labeler);
             list_destroy(ctx.cola_logger);
+            list_destroy(ctx.cores);
             log_destroy(ctx.logger);
             config_destroy(ctx.config);
             unlink("/tmp/test_plani_init.config");

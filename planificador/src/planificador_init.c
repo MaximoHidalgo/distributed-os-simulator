@@ -45,11 +45,6 @@ void inicializarEstructurasDeControl(t_contexto_planificador* ctx,char* pathConf
     cargarConfiguracion(ctx, pathConfig);
     cargarLogger(ctx);
     iniciarlizarSemaforos(ctx);
-    for (int i = 0; i < 10; i++) {
-        ctx->socket_cores[i] = -1;
-        ctx->core_libre[i] = false;
-        ctx->core_pid[i] = -1;
-    }
     pthread_cond_init(&ctx->cond_hilos_ready, NULL); //nose para que sirve
     inicializarListas(ctx);
 }
@@ -140,4 +135,5 @@ void inicializarListas(t_contexto_planificador* ctx){
     ctx->cola_loader = list_create();
     ctx->cola_labeler = list_create();
     ctx->cola_logger = list_create();
+    ctx->cores = list_create();
 }

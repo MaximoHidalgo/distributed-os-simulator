@@ -90,11 +90,9 @@ typedef struct t_contexto_planificador {
     int socket_placa;
     int socket_storage;
 
-    // Control de Multiprocesador (Cores)
-    int socket_cores[10];                 // Descriptores de conexión por cada Core
-    bool core_libre[10];                  // true si el core está disponible para dispatch
-    int core_pid[10];                     // PID asignado actualmente a cada core
-    pthread_mutex_t m_cores;              // Mutex para exclusión mutua sobre los cores
+    // Control dinámico de Cores
+    t_list* cores;                        // Registros de los Cores conectados, identificados por ID
+    pthread_mutex_t m_cores;              // Protege la lista y el estado de cada Core
 
     // Parámetros de Planificación
     char* algoritmo_planificacion;        // "FIFO", "RR", "HRRN"
@@ -114,6 +112,17 @@ typedef struct t_contexto_planificador {
     sem_t sem_grado_multiprogramacion;    // Control de admisión a memoria
     sem_t sem_procesos_ready;             // Despertador del planificador de corto plazo
 } t_contexto_planificador;
+```
+
+Cada registro `t_core` contiene el ID, socket, disponibilidad y PID en ejecución. La lista crece al conectarse nuevos Cores y se actualiza al desconectarse; los IDs no se usan como índices ni existe un límite fijo de diez.
+
+```c
+typedef struct {
+    int id;
+    int socket;
+    bool libre;
+    int pid;
+} t_core;
 ```
 
 ---
@@ -149,7 +158,7 @@ typedef struct t_contexto_planificador {
   - `ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path)`: Genera atómicamente el siguiente JID (`next_jid++` bajo `m_new`), notifica la creación a Placa bajo `m_placa_sync` y encola en `cola_new` señalizando `sem_new_jobs`.
   - `buscar_pcb_en_cola(t_list* cola, int pid)`: Recorre linealmente la lista protegida y retorna el puntero al PCB que coincida con el PID.
   - `remover_de_cola_por_pid(t_list* cola, int pid)`: Busca el PCB, lo remueve de la lista sin destruirlo y lo retorna para permitir su transición hacia otra cola.
-  - `obtener_core_libre(t_contexto_planificador* ctx)`: Inspecciona el array booleano `core_libre` bajo el mutex `m_cores` y retorna el índice del primer core desocupado (o `-1` si todos están en ejecución).
+  - `obtener_core_libre(t_contexto_planificador* ctx)`: Busca en la lista dinámica bajo el mutex `m_cores` y reserva el primer Core libre, retornando su ID (o `-1` si no hay ninguno disponible).
 
 ---
 
@@ -195,7 +204,7 @@ typedef struct t_contexto_planificador {
 ### 3.7 Servidor y conexiones de CORE
 Archivos: [`planificador_server.c`](../../planificador/src/planificador_server.c), [`planificador_core.c`](../../planificador/src/planificador_core.c) y sus encabezados.
 * **`planificador_server.c`**: Abre el socket servidor, acepta conexiones y crea un worker por conexión. También conserva las conexiones salientes con Placa y Storage.
-* **`planificador_core.c`**: Atiende cada conexión de CORE: valida el handshake, registra o libera el socket y despacha los mensajes recibidos a los handlers del Planificador.
+* **`planificador_core.c`**: Atiende cada conexión de CORE: valida el handshake y que el identificador no sea negativo, registra o elimina su registro de la lista dinámica y despacha los mensajes recibidos a los handlers del Planificador.
 * **Cómo lo hace**:
   - El worker de CORE atiende eventos como fin de quantum, fin de proceso, page fault y syscalls.
   - La lógica de transición y atención de esos eventos permanece en `planificador_handlers.c`; el componente CORE se ocupa de la conexión y el despacho.
