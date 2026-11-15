@@ -82,19 +82,6 @@ t_pcb* buscar_pcb_en_cola(t_list* cola, int pid) {
     return NULL;
 }
 
-int obtener_core_libre(t_contexto_planificador* ctx) {
-    pthread_mutex_lock(&ctx->m_cores);
-    for (int i = 0; i < 10; i++) {
-        if (ctx->socket_cores[i] != -1 && ctx->core_libre[i]) {
-            ctx->core_libre[i] = false;
-            pthread_mutex_unlock(&ctx->m_cores);
-            return i;
-        }
-    }
-    pthread_mutex_unlock(&ctx->m_cores);
-    return -1;
-}
-
 void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path) {
     pthread_mutex_lock(&ctx->m_new);
     int pid = next_jid++;

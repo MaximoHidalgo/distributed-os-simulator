@@ -1,0 +1,6 @@
+flowchart TD
+    A((inicio)) --> B{coreLibre?}
+    B -->|Si| C[agregarAlPrincipioDeLaCola]
+    B -->|No| D[AgregarAlFinalDeLaCola]
+    C --> E((fin))
+    D --> E

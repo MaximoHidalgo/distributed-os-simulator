@@ -3,7 +3,8 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/socket.h>
-#include "../src/planificador_proceso_inicial.h"
+#include "../src/planificador_server.h"
+#include "../src/planificador_core.h"
 #include <cspecs/cspec.h>
 
 #ifdef __INTELLISENSE__
@@ -29,10 +30,19 @@ context(test_planificador_proceso_inicial) {
         before {
             memset(&ctx, 0, sizeof(t_contexto_planificador));
             socketpair(AF_UNIX, SOCK_STREAM, 0, sv);
-            ctx.socket_cores[0] = sv[0];
+            ctx.cores = list_create();
+            pthread_mutex_init(&ctx.m_cores, NULL);
+            t_core* core = malloc(sizeof(t_core));
+            core->id = 0;
+            core->socket = sv[0];
+            core->libre = true;
+            core->pid = -1;
+            list_add(ctx.cores, core);
         } end
 
         after {
+            list_destroy_and_destroy_elements(ctx.cores, free);
+            pthread_mutex_destroy(&ctx.m_cores);
             close(sv[0]);
             close(sv[1]);
         } end

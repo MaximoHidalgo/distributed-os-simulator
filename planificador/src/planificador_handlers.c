@@ -2,6 +2,7 @@
 #include "planificador_syscalls.h"
 #include "planificador_sched.h"
 #include "proceso.h"
+#include "planificador_core.h"
 #include <commons/string.h>
 
 void manejar_fin_quantum(t_contexto_planificador* ctx, int socket_cliente, int core_id) {
@@ -56,10 +57,7 @@ void manejar_fin_quantum(t_contexto_planificador* ctx, int socket_cliente, int c
         log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
     }
 
-    pthread_mutex_lock(&ctx->m_cores);
-    ctx->core_libre[core_id] = true;
-    ctx->core_pid[core_id] = -1;
-    pthread_mutex_unlock(&ctx->m_cores);
+    marcar_core_libre(ctx, core_id);
     sem_post(&ctx->sem_cores_libres);
 }
 
@@ -128,10 +126,7 @@ void manejar_fin_proceso(t_contexto_planificador* ctx, int socket_cliente, int c
         sem_post(&ctx->sem_multiprogramacion);
     }
 
-    pthread_mutex_lock(&ctx->m_cores);
-    ctx->core_libre[core_id] = true;
-    ctx->core_pid[core_id] = -1;
-    pthread_mutex_unlock(&ctx->m_cores);
+    marcar_core_libre(ctx, core_id);
     sem_post(&ctx->sem_cores_libres);
 }
 
@@ -244,10 +239,7 @@ void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int co
         pthread_detach(th_pf);
     }
     
-    pthread_mutex_lock(&ctx->m_cores);
-    ctx->core_libre[core_id] = true;
-    ctx->core_pid[core_id] = -1;
-    pthread_mutex_unlock(&ctx->m_cores);
+    marcar_core_libre(ctx, core_id);
     sem_post(&ctx->sem_cores_libres);
 }
 
@@ -346,10 +338,7 @@ void manejar_syscalls_bloqueantes(t_contexto_planificador* ctx, int socket_clien
     
     free(param);
     
-    pthread_mutex_lock(&ctx->m_cores);
-    ctx->core_libre[core_id] = true;
-    ctx->core_pid[core_id] = -1;
-    pthread_mutex_unlock(&ctx->m_cores);
+    marcar_core_libre(ctx, core_id);
     sem_post(&ctx->sem_cores_libres);
 }
 

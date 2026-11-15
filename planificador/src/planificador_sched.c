@@ -1,6 +1,7 @@
 #include "planificador_sched.h"
 #include "planificador_sched_internals.h"
 #include "planificador_syscalls.h"
+#include "planificador_core.h"
 void iniciar_hilos_planificadores(t_contexto_planificador* ctx) {
     pthread_t thread_cp, thread_lp;
     pthread_create(&thread_cp, NULL, hilo_corto_plazo, ctx);
@@ -15,7 +16,10 @@ void* hilo_corto_plazo(void* arg) {
     while (1) {
         pthread_mutex_lock(&ctx->m_ready);
 
-        // Esperar mientras la cola de READY esté vacía
+        // Si READY está vacía, no hay procesos para asignar a un core.
+        // pthread_cond_wait duerme este hilo y libera m_ready mientras espera;
+        // al recibir una señal, vuelve a tomar el mutex antes de continuar.
+        // Se usa while para comprobar de nuevo la condición al despertar.
         while (list_is_empty(ctx->cola_ready)) {
             pthread_cond_wait(&ctx->cond_hilos_ready, &ctx->m_ready);
         }
@@ -33,7 +37,6 @@ void* hilo_corto_plazo(void* arg) {
 
         int core_id = obtener_core_libre(ctx);
         if (core_id == -1) {
-            sem_post(&ctx->sem_cores_libres);
             pthread_mutex_unlock(&ctx->m_ready);
             continue;
         }
@@ -43,9 +46,7 @@ void* hilo_corto_plazo(void* arg) {
         pthread_mutex_unlock(&ctx->m_ready);
         
         if (pcb == NULL) {
-            pthread_mutex_lock(&ctx->m_cores);
-            ctx->core_libre[core_id] = true;
-            pthread_mutex_unlock(&ctx->m_cores);
+            marcar_core_libre(ctx, core_id);
             sem_post(&ctx->sem_cores_libres);
             continue;
         }
@@ -56,20 +57,23 @@ void* hilo_corto_plazo(void* arg) {
         list_add(ctx->cola_exec, pcb);
         pthread_mutex_unlock(&ctx->m_exec);
 
-        log_info(ctx->logger, "## Cambio de Contexto: Se ejecuta PCB PID: %d en CORE %d", pcb->pid, core_id);
-
-        // Envío de paquete al Core
         t_buffer* buf = buffer_create();
         buffer_add_int(buf, pcb->pid);
         buffer_add_contexto(buf, &pcb->registros);
-
-        enviar_paquete(ctx->socket_cores[core_id], EJECUTAR_PROCESO, buf);
+        bool enviado = despachar_proceso_a_core(ctx, core_id, pcb->pid, buf);
         buffer_destroy(buf);
-        
-        pthread_mutex_lock(&ctx->m_cores);
-        ctx->core_pid[core_id] = pcb->pid;
-        pthread_mutex_unlock(&ctx->m_cores);
 
+        if (!enviado) {
+            log_error(ctx->logger, "CORE %d se desconectó antes del despacho del PID %d", core_id, pcb->pid);
+            pthread_mutex_lock(&ctx->m_exec);
+            remover_de_cola_por_pid(ctx->cola_exec, pcb->pid);
+            pthread_mutex_unlock(&ctx->m_exec);
+            pcb->estado = ESTADO_READY;
+            encolar_en_ready(ctx, pcb);
+            continue;
+        }
+
+        log_info(ctx->logger, "## Cambio de Contexto: Se ejecuta PCB PID: %d en CORE %d", pcb->pid, core_id);
         if (strcasecmp(ctx->algoritmo_planificacion, "RR") == 0) {
             t_argumentos_quantum* args = malloc(sizeof(t_argumentos_quantum));
             args->ctx = ctx;

@@ -56,6 +56,7 @@ int conectar(char* ip_servidor, char* puertoServidor){
   if (resultadoConexion == -1) {
     freeaddrinfo(server_info);
     liberarSocket(socket_cliente);
+    perror("Error en el intento de conexion con servidor");
     return -1;
   }
   freeaddrinfo(server_info);

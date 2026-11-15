@@ -108,7 +108,6 @@ Tras aplicar las correcciones, se ejecutó Valgrind sobre los 5 ejecutables de p
   // CÓDIGO CORREGIDO
   int core_id = obtener_core_libre(ctx);
   if (core_id == -1) {
-      sem_post(&ctx->sem_cores_libres); // Se restituye el permiso al semáforo
       pthread_mutex_unlock(&ctx->m_ready); // Se libera el mutex de la cola
       continue;
   }
@@ -117,13 +116,12 @@ Tras aplicar las correcciones, se ejecutó Valgrind sobre los 5 ejecutables de p
   pthread_mutex_unlock(&ctx->m_ready);
 
   if (pcb == NULL) {
-      pthread_mutex_lock(&ctx->m_cores);
-      ctx->core_libre[core_id] = true; // Se desmarca el core ocupado
-      pthread_mutex_unlock(&ctx->m_cores);
+      marcar_core_libre(ctx, core_id); // Se desmarca el core reservado
       sem_post(&ctx->sem_cores_libres); // Se devuelve el permiso
       continue;
   }
   ```
+  Si no se encuentra un Core luego de consumir un permiso, el token era obsoleto (por ejemplo, el Core se desconectó); no se vuelve a publicar para evitar un ciclo ocupado.
 
 ---
 
@@ -234,7 +232,7 @@ A continuación se resume el inventario completo de semáforos y mutexes en **En
 
 | Módulo | Primitiva | Tipo | Recurso / Sección Crítica Protegida |
 | :--- | :--- | :---: | :--- |
-| **`planificador`** | `m_cores` | `pthread_mutex_t` | Array booleano `core_libre` y mapeo `core_pid`. |
+| **`planificador`** | `m_cores` | `pthread_mutex_t` | Lista dinámica de registros `t_core` (ID, socket, disponibilidad y PID). |
 | **`planificador`** | `m_new` | `pthread_mutex_t` | Cola de estado `NEW` y variable global `next_jid`. |
 | **`planificador`** | `m_ready` | `pthread_mutex_t` | Cola de estado `READY` y selección por HRRN/FIFO/RR. |
 | **`planificador`** | `m_exec` | `pthread_mutex_t` | Cola de estado `EXEC`, actualización de estimaciones y métricas. |

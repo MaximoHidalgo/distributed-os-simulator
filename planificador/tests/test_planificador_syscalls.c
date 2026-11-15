@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include "../src/planificador_syscalls.h"
+#include "../src/planificador_core.h"
 #include <cspecs/cspec.h>
 
 #ifdef __INTELLISENSE__
@@ -30,16 +31,21 @@ context(test_planificador_syscalls) {
             memset(&ctx, 0, sizeof(t_contexto_planificador));
             ctx.logger = log_create("test_psys.log", "TEST_PSYS", false, LOG_LEVEL_DEBUG);
             ctx.quantum = 10; // 10 ms para test rápido
+            ctx.cores = list_create();
 
             socketpair(AF_UNIX, SOCK_STREAM, 0, sv);
-            ctx.socket_cores[0] = sv[0];
-            ctx.core_libre[0] = false;
-            ctx.core_pid[0] = 77;
+            t_core* core = malloc(sizeof(t_core));
+            core->id = 0;
+            core->socket = sv[0];
+            core->libre = false;
+            core->pid = 77;
+            list_add(ctx.cores, core);
             pthread_mutex_init(&ctx.m_cores, NULL);
         } end
 
         after {
             pthread_mutex_destroy(&ctx.m_cores);
+            list_destroy_and_destroy_elements(ctx.cores, free);
             close(sv[0]);
             close(sv[1]);
             log_destroy(ctx.logger);
@@ -59,8 +65,7 @@ context(test_planificador_syscalls) {
         } end
 
         it("hilo_timer_quantum no envia interrupcion si el proceso ya desocupo el core") {
-            ctx.core_libre[0] = true;
-            ctx.core_pid[0] = -1;
+            marcar_core_libre(&ctx, 0);
 
             t_argumentos_quantum* args = malloc(sizeof(t_argumentos_quantum));
             args->ctx = &ctx;
