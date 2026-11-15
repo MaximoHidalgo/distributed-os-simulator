@@ -3,7 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/socket.h>
-#include "../src/planificador_proceso_inicial.h"
+#include "../src/planificador_server.h"
 #include "../src/planificador_core.h"
 #include <cspecs/cspec.h>
 
