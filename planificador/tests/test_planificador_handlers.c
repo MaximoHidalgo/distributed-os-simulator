@@ -5,6 +5,7 @@
 #include <sys/socket.h>
 #include "../src/planificador_handlers.h"
 #include "../src/planificador_sched.h"
+#include "../src/planificador_core.h"
 #include <cspecs/cspec.h>
 
 #ifdef __INTELLISENSE__
@@ -22,6 +23,14 @@
     #define end 
 #endif
 
+static bool core_libre_por_id(t_contexto_planificador* ctx, int core_id) {
+    for (int i = 0; i < list_size(ctx->cores); i++) {
+        t_core* core = list_get(ctx->cores, i);
+        if (core->id == core_id) return core->libre;
+    }
+    return false;
+}
+
 context(test_planificador_handlers) {
     describe("Pruebas de Manejadores de Eventos del Planificador") {
         t_contexto_planificador ctx;
@@ -35,6 +44,7 @@ context(test_planificador_handlers) {
             ctx.cola_ready = list_create();
             ctx.cola_exit = list_create();
             ctx.cola_blocked = list_create();
+            ctx.cores = list_create();
             ctx.algoritmo_planificacion = "FIFO";
             ctx.quantum = 100;
             ctx.hrrn_alfa = 0.5;
@@ -43,17 +53,20 @@ context(test_planificador_handlers) {
             socketpair(AF_UNIX, SOCK_STREAM, 0, sv_placa);
             ctx.socket_placa = sv_placa[0];
 
-            for (int i = 0; i < 10; i++) {
-                ctx.core_libre[i] = true;
-                ctx.core_pid[i] = -1;
-            }
-
             pthread_mutex_init(&ctx.m_exec, NULL);
             pthread_mutex_init(&ctx.m_ready, NULL);
             pthread_mutex_init(&ctx.m_exit, NULL);
             pthread_mutex_init(&ctx.m_blocked, NULL);
             pthread_mutex_init(&ctx.m_cores, NULL);
             pthread_mutex_init(&ctx.m_placa_sync, NULL);
+            for (int i = 0; i < 10; i++) {
+                t_core* core = malloc(sizeof(t_core));
+                core->id = i;
+                core->socket = sv_core[0];
+                core->libre = true;
+                core->pid = -1;
+                list_add(ctx.cores, core);
+            }
             pthread_cond_init(&ctx.cond_hilos_ready, NULL);
             sem_init(&ctx.sem_cores_libres, 0, 0);
             sem_init(&ctx.sem_multiprogramacion, 0, 10);
@@ -64,6 +77,7 @@ context(test_planificador_handlers) {
             list_destroy(ctx.cola_ready);
             list_destroy(ctx.cola_exit);
             list_destroy(ctx.cola_blocked);
+            list_destroy_and_destroy_elements(ctx.cores, free);
             pthread_mutex_destroy(&ctx.m_exec);
             pthread_mutex_destroy(&ctx.m_ready);
             pthread_mutex_destroy(&ctx.m_exit);
@@ -86,8 +100,7 @@ context(test_planificador_handlers) {
             pcb->estado = ESTADO_EXEC;
             list_add(ctx.cola_exec, pcb);
 
-            ctx.core_libre[0] = false;
-            ctx.core_pid[0] = 1;
+            marcar_core_ejecutando(&ctx, 0, 1);
 
             // Enviamos contexto desde el Core simulado
             t_contexto_ejecucion regs;
@@ -107,7 +120,7 @@ context(test_planificador_handlers) {
 
             should_int(list_size(ctx.cola_exec)) be equal to(0);
             should_int(list_size(ctx.cola_ready)) be equal to(1);
-            should_bool(ctx.core_libre[0]) be truthy;
+            should_bool(core_libre_por_id(&ctx, 0)) be truthy;
             should_long((long)pcb->registros.PC) be equal to(15L);
             should_long((long)pcb->registros.AX) be equal to(99L);
             should_int(pcb->estado) be equal to(ESTADO_READY);
@@ -120,8 +133,7 @@ context(test_planificador_handlers) {
             pcb->estado = ESTADO_EXEC;
             list_add(ctx.cola_exec, pcb);
 
-            ctx.core_libre[1] = false;
-            ctx.core_pid[1] = 2;
+            marcar_core_ejecutando(&ctx, 1, 2);
 
             t_contexto_ejecucion regs;
             memset(&regs, 0, sizeof(t_contexto_ejecucion));
@@ -138,7 +150,7 @@ context(test_planificador_handlers) {
 
             should_int(list_size(ctx.cola_exec)) be equal to(0);
             should_int(list_size(ctx.cola_exit)) be equal to(1);
-            should_bool(ctx.core_libre[1]) be truthy;
+            should_bool(core_libre_por_id(&ctx, 1)) be truthy;
             should_int(pcb->estado) be equal to(ESTADO_EXIT);
 
             // Verificamos que se envio FINALIZAR_JOB a Placa
@@ -252,8 +264,7 @@ context(test_planificador_handlers) {
             pcb->estado = ESTADO_EXEC;
             list_add(ctx.cola_exec, pcb);
 
-            ctx.core_libre[3] = false;
-            ctx.core_pid[3] = 8;
+            marcar_core_ejecutando(&ctx, 3, 8);
 
             t_contexto_ejecucion regs;
             memset(&regs, 0, sizeof(t_contexto_ejecucion));
@@ -273,7 +284,7 @@ context(test_planificador_handlers) {
             should_int(list_size(ctx.cola_blocked)) be equal to(1);
             should_int(pcb->cantidadesDeDatos->cantPagFault) be equal to(1);
             should_int(pcb->estado) be equal to(ESTADO_BLOCKED);
-            should_bool(ctx.core_libre[3]) be truthy;
+            should_bool(core_libre_por_id(&ctx, 3)) be truthy;
 
             // Consumir el pedido RESOLVER_PAGE_FAULT que hilo_resolver_page_fault enviara a Placa
             // y responderle para que el hilo termine limpiamente

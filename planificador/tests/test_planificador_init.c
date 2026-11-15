@@ -45,7 +45,7 @@ context(test_planificador_init) {
             t_contexto_planificador ctx;
             memset(&ctx, 0, sizeof(t_contexto_planificador));
 
-            inicializar_entorno_planificador(&ctx, "/tmp/test_plani_init.config");
+            inicializarEstructurasDeControl(&ctx, "/tmp/test_plani_init.config");
 
             should_string(ctx.algoritmo_planificacion) be equal to("RR");
             should_int(ctx.quantum) be equal to(50);
@@ -64,6 +64,7 @@ context(test_planificador_init) {
             list_destroy(ctx.cola_loader);
             list_destroy(ctx.cola_labeler);
             list_destroy(ctx.cola_logger);
+            list_destroy(ctx.cores);
             log_destroy(ctx.logger);
             config_destroy(ctx.config);
             unlink("/tmp/test_plani_init.config");

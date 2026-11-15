@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include "../src/proceso.h"
 #include "../src/estructuras_planificador.h"
+#include "../src/planificador_core.h"
 #include <cspecs/cspec.h>
 
 #ifdef __INTELLISENSE__
@@ -31,18 +32,23 @@ context(test_planificador_proceso) {
             ctx.quantum = 100;
             ctx.estimacion_inicial = 50.0;
             ctx.cola_exec = list_create();
+            ctx.cores = list_create();
+            pthread_mutex_init(&ctx.m_cores, NULL);
 
             for (int i = 0; i < 10; i++) {
-                ctx.core_libre[i] = true;
-                ctx.core_pid[i] = -1;
-                ctx.socket_cores[i] = i + 10;
+                t_core* core = malloc(sizeof(t_core));
+                core->id = i;
+                core->socket = i + 10;
+                core->libre = true;
+                core->pid = -1;
+                list_add(ctx.cores, core);
             }
-            pthread_mutex_init(&ctx.m_cores, NULL);
             pthread_mutex_init(&ctx.m_exec, NULL);
         } end
 
         after {
             list_destroy(ctx.cola_exec);
+            list_destroy_and_destroy_elements(ctx.cores, free);
             pthread_mutex_destroy(&ctx.m_cores);
             pthread_mutex_destroy(&ctx.m_exec);
             log_destroy(ctx.logger);
@@ -108,19 +114,19 @@ context(test_planificador_proceso) {
             list_destroy(lista);
         } end
 
-        it("obtener_core_libre retorna el indice del primer core disponible") {
+        it("obtener_core_libre retorna el ID del primer core disponible") {
             int core = obtener_core_libre(&ctx);
             should_int(core) be equal to(0);
 
             // Ocupamos cores 0 y 1
-            ctx.core_libre[0] = false;
-            ctx.core_libre[1] = false;
+            marcar_core_ejecutando(&ctx, 0, 1);
+            marcar_core_ejecutando(&ctx, 1, 2);
 
             int siguiente = obtener_core_libre(&ctx);
             should_int(siguiente) be equal to(2);
 
             // Ocupamos todos los cores
-            for (int i = 0; i < 10; i++) ctx.core_libre[i] = false;
+            for (int i = 2; i < 10; i++) marcar_core_ejecutando(&ctx, i, i);
             int ninguno = obtener_core_libre(&ctx);
             should_int(ninguno) be equal to(-1);
         } end

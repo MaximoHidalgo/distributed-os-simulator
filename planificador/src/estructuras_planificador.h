@@ -1,18 +1,28 @@
 #ifndef ESTRUCTURAS_PLANIFICADOR_H_
 #define ESTRUCTURAS_PLANIFICADOR_H_
 
-#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
 #include <pthread.h>
 #include <semaphore.h>
+
 #include <utils/sockets/sockets.h>
 #include <utils/hello/hello.h>
 #include <utils/protocolo/protocolo.h>
-#include <string.h>
+
 #include <commons/log.h>
 #include <commons/config.h>
+
 #include "proceso.h"
 #include "enum_planificador.h"
+
+typedef struct {
+    int id;
+    int socket;
+    bool libre;
+    int pid;
+} t_core;
 
 typedef struct t_contexto_planificador {
     t_config* config;
@@ -21,10 +31,8 @@ typedef struct t_contexto_planificador {
     int socket_placa;
     int socket_storage;
     
-    // Control de Cores
-    int socket_cores[10];
-    bool core_libre[10];
-    int core_pid[10];
+    // Registro dinámico de Cores, protegido por m_cores
+    t_list* cores;
     pthread_mutex_t m_cores;
 
     // Configuración del Planificador
