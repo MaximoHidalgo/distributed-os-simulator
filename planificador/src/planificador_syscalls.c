@@ -14,7 +14,7 @@ void* hilo_servicio_loader(void* arg) {
         pthread_mutex_unlock(&ctx->m_loader);
         
         if (args) {
-            log_info(ctx->logger, "## JID: %d - Ejecutando LOAD_BATCH (%s)", args->pcb->pid, args->param);
+            log_info(ctx->logger, "## (%d) inicia LOAD_BATCH", args->pcb->pid);
             
             char full_path[512];
             snprintf(full_path, sizeof(full_path), "%s/%s", path_datos, args->param);
@@ -55,7 +55,7 @@ void* hilo_servicio_loader(void* arg) {
                 t_buffer* resp = recibir_buffer(ctx->socket_placa);
                 buffer_destroy(resp);
                 pthread_mutex_unlock(&ctx->m_placa_sync);
-                
+                //aca podria ir un for para loggear las operaciones de escritura de placa
                 free(buffer);
             } else {
                 log_error(ctx->logger, "No se pudo abrir el archivo %s", full_path);
@@ -68,13 +68,14 @@ void* hilo_servicio_loader(void* arg) {
             enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buf_deslock);
             buffer_destroy(buf_deslock);
             pthread_mutex_unlock(&ctx->m_placa_sync);
+            log_info(ctx->logger, "## (%d) - Deslockeo de páginas", args->pcb->pid);
             
             pthread_mutex_lock(&ctx->m_blocked);
             list_remove_element(ctx->cola_blocked, args->pcb);
             pthread_mutex_unlock(&ctx->m_blocked);
 
             encolar_en_ready(ctx, args->pcb);
-            log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post LOAD_BATCH)", args->pcb->pid);
+            log_info(ctx->logger, "## (%d) finalizó LOAD_BATCH y pasa a READY", args->pcb->pid);
 
             free(args->param);
             list_destroy_and_destroy_elements(args->fisicas, free);
@@ -95,15 +96,15 @@ void* hilo_servicio_labeler(void* arg) {
         pthread_mutex_unlock(&ctx->m_labeler);
         
         if (args) {
-            log_info(ctx->logger, "## JID: %d - Ejecutando LABEL", args->pcb->pid);
+            log_info(ctx->logger, "## (%d) inicia LABEL", args->pcb->pid);
             
             int size_total = 0;
             for (int i=0; i<list_size(args->fisicas); i++) {
                 t_traduccion_fisica* tf = list_get(args->fisicas, i);
                 size_total += tf->tam_a_leer;
             }
-            
-            printf("\n## JID: %d - Ingrese %d caracteres: ", args->pcb->pid, size_total);
+            log_info(ctx->logger, "## (%d) - Ingrese %d caracteres:", args->pcb->pid, size_total);
+            //printf("\n## JID: %d - Ingrese %d caracteres: ", args->pcb->pid, size_total);
             char* input = malloc(size_total + 256);
             if (fgets(input, size_total + 256, stdin)) {
                 input[strcspn(input, "\n")] = 0;
@@ -148,13 +149,14 @@ void* hilo_servicio_labeler(void* arg) {
             enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buf_deslock);
             buffer_destroy(buf_deslock);
             pthread_mutex_unlock(&ctx->m_placa_sync);
+            log_info(ctx->logger, "## (%d) - Deslockeo de páginas", args->pcb->pid);
             
             pthread_mutex_lock(&ctx->m_blocked);
             list_remove_element(ctx->cola_blocked, args->pcb);
             pthread_mutex_unlock(&ctx->m_blocked);
 
             encolar_en_ready(ctx, args->pcb);
-            log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post LABEL)", args->pcb->pid);
+            log_info(ctx->logger, "## %d finalizó LABEL y pasa a READY", args->pcb->pid);
 
             free(args->param);
             list_destroy_and_destroy_elements(args->fisicas, free);
@@ -176,7 +178,7 @@ void* hilo_servicio_logger(void* arg) {
         pthread_mutex_unlock(&ctx->m_logger);
         
         if (args) {
-            log_info(ctx->logger, "## JID: %d - Ejecutando REPORT", args->pcb->pid);
+            log_info(ctx->logger, "## (%d) inicia REPORT", args->pcb->pid);
             
             pthread_mutex_lock(&ctx->m_placa_sync);
             t_buffer* buf = buffer_create();
@@ -202,7 +204,8 @@ void* hilo_servicio_logger(void* arg) {
             
             FILE* f = fopen(path_reportes, "a");
             if (f) {
-                fprintf(f, "## JID: %d - ", args->pcb->pid);
+                //fprintf(f, "## JID: %d - ", args->pcb->pid);
+                fprintf(f, "## (%d) - ", args->pcb->pid);
                 unsigned char* ptr = (unsigned char*)datos;
                 for (int i=0; i<total_leido; i++) {
                     fprintf(f, "%02X ", ptr[i]);
@@ -221,13 +224,14 @@ void* hilo_servicio_logger(void* arg) {
             enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buf_deslock);
             buffer_destroy(buf_deslock);
             pthread_mutex_unlock(&ctx->m_placa_sync);
+            log_info(ctx->logger, "## (%d) - Deslockeo de páginas", args->pcb->pid);
             
             pthread_mutex_lock(&ctx->m_blocked);
             list_remove_element(ctx->cola_blocked, args->pcb);
             pthread_mutex_unlock(&ctx->m_blocked);
 
             encolar_en_ready(ctx, args->pcb);
-            log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post REPORT)", args->pcb->pid);
+            log_info(ctx->logger, "## (%d) finalizó REPORT y pasa a READY", args->pcb->pid);
 
             free(args->param);
             list_destroy_and_destroy_elements(args->fisicas, free);
@@ -263,6 +267,7 @@ void* hilo_manejo_checkpoint(void* arg) {
     enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buf_deslock);
     buffer_destroy(buf_deslock);
     pthread_mutex_unlock(&ctx->m_placa_sync);
+    log_info(ctx->logger, "## (%d) - Deslockeo de páginas", pcb->pid);
 
     pthread_mutex_lock(&ctx->m_blocked);
     list_remove_element(ctx->cola_blocked, pcb);

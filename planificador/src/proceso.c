@@ -102,7 +102,7 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path) {
     list_add(ctx->cola_new, pcb);
     pthread_mutex_unlock(&ctx->m_new);
 
-    log_info(ctx->logger, "## Se crea el proceso PID: %d en NEW", pcb->pid);
+    log_info(ctx->logger, "## (%d) Se crea el Job - Estado: NEW", pcb->pid);
     sem_post(&ctx->sem_new_jobs);
 }
 
