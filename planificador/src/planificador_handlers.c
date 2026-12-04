@@ -26,7 +26,8 @@ void manejar_fin_quantum(t_contexto_planificador* ctx, int socket_cliente, int c
     
     buffer_reader_destroy(r);
     buffer_destroy(buf);
-
+    
+    //log_info(ctx->logger, "## (%d) - Desalojado por fin de quantum", pid);
     log_info(ctx->logger, "## Desalojo de PCB PID %d por Fin de Quantum en CORE %d", pid, core_id);
 
     pthread_mutex_lock(&ctx->m_exec);
