@@ -4,8 +4,10 @@
 
 void prepararPlanificador(t_contexto_planificador* ctx, int argc, char* pathConfig){
     validarArgumentos(argc);
-    inicializarEstructurasDeControl(ctx,pathConfig);
+    inicializarConfiguracion(ctx,pathConfig);
     conectarseAServidores(ctx,ctx->config, ctx->logger);
+    iniciarlizarControladoresDeSincronizacion(ctx);
+    inicializarListas(ctx);
 }
 
 void validarArgumentos(int argc){
@@ -41,12 +43,9 @@ void iniciarPlanificador(t_contexto_planificador *ctx, char *codigoPath) {
 };
 
 // --------------------------------------------------------------------------------------------
-void inicializarEstructurasDeControl(t_contexto_planificador* ctx,char* pathConfig){
+void inicializarConfiguracion(t_contexto_planificador* ctx,char* pathConfig){
     cargarConfiguracion(ctx, pathConfig);
     cargarLogger(ctx);
-    iniciarlizarSemaforos(ctx);
-    pthread_cond_init(&ctx->cond_hilos_ready, NULL); //nose para que sirve
-    inicializarListas(ctx);
 }
 
 // --------------------------------------------------------------------------------------------
@@ -81,15 +80,6 @@ void validarConfig(t_config* config){
     }
 }
 // --------------------------------------------------------------------------------------------
-t_log* crearLogger(char* nivelLog){
-    t_log* logger = log_create("PLANIFICADOR.log", "PLANIFICADOR", 1, log_level_from_string(nivelLog));
-    if(logger==NULL){
-        perror("Error: No se pudo crear el logger.\n");
-        log_destroy(logger);
-    }
-    return logger; 
-}
-// --------------------------------------------------------------------------------------------
 void cargarConfiguracion(t_contexto_planificador* ctx, char* pathConfig){
     ctx->config = crearConfig(pathConfig);
     validarConfig(ctx->config);    
@@ -100,12 +90,22 @@ void cargarConfiguracion(t_contexto_planificador* ctx, char* pathConfig){
     ctx->grado_multiprogramacion = config_get_int_value(ctx->config, "GRADO_MULTIPROGRAMACION");    
 }
 // --------------------------------------------------------------------------------------------
+t_log* crearLogger(char* nivelLog){
+    t_log* logger = log_create("PLANIFICADOR.log", "PLANIFICADOR", 1, log_level_from_string(nivelLog));
+    if(logger==NULL){
+        perror("Error: No se pudo crear el logger.\n");
+        log_destroy(logger);
+    }
+    return logger; 
+}
+// --------------------------------------------------------------------------------------------
 void cargarLogger(t_contexto_planificador* ctx){
     char* level_log = config_get_string_value(ctx->config, "LOG_LEVEL");
     ctx->logger = crearLogger(level_log);
 }
 // --------------------------------------------------------------------------------------------
-void iniciarlizarSemaforos(t_contexto_planificador* ctx){
+void iniciarlizarControladoresDeSincronizacion(t_contexto_planificador* ctx){
+    pthread_cond_init(&ctx->cond_hilos_ready, NULL); //nose para que sirve
     pthread_mutex_init(&ctx->m_new, NULL);
     pthread_mutex_init(&ctx->m_ready, NULL);
     pthread_mutex_init(&ctx->m_exec, NULL);
