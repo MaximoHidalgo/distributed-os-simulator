@@ -72,6 +72,14 @@ void* hilo_corto_plazo(void* arg) {
             encolar_en_ready(ctx, pcb);
             continue;
         }
+        //para inicar temporizador del tiempo en ejecucion del job
+        if (pcb->times->tiempo_en_ejecucion != NULL) {
+
+            temporal_destroy(pcb->times->tiempo_en_ejecucion);
+
+            }
+
+        pcb->times->tiempo_en_ejecucion = temporal_create();
 
         log_info(ctx->logger, "## Cambio de Contexto: Se ejecuta PCB PID: %d en CORE %d", pcb->pid, core_id);
         if (strcasecmp(ctx->algoritmo_planificacion, "RR") == 0) {
@@ -150,7 +158,7 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
         pcb->times->tiempo_en_ejecucion = NULL;
         
         pcb->info_plani->estimacion_proxima_rafaga = ctx->hrrn_alfa * (double)t_real + (1.0 - ctx->hrrn_alfa) * pcb->info_plani->estimacion_proxima_rafaga;
-        log_info(ctx->logger, "PID %d, T_real = %ld, Nueva Estimacion = %f", pcb->pid, (long)t_real, pcb->info_plani->estimacion_proxima_rafaga);
+        log_debug(ctx->logger, "PID %d, T_real = %ld, Nueva Estimacion = %f", pcb->pid, (long)t_real, pcb->info_plani->estimacion_proxima_rafaga);
     }
 }
 
@@ -207,6 +215,9 @@ t_pcb* seleccionar_proximo_ejecutar_unlocked(t_contexto_planificador* ctx) {
                 double s = p->info_plani->estimacion_proxima_rafaga;
                 double rr = 1.0 + ((double)w / s);
                 
+                log_info(ctx->logger, "## (%d) - Prioridad HRRN calculada: %.2f - Estimación próxima ráfaga: %.2f",
+                p->pid, rr, s);
+
                 if (rr > max_rr) {
                     max_rr = rr;
                     max_index = i;
