@@ -38,6 +38,7 @@ static void devolver_contexto_a_planificador(t_job_actual* job, t_contexto_core*
     buffer_add_contexto(buffer, job->ctx_ejecucion);
     
     if (desalojar == DESALOJO_PAGE_FAULT) {
+        operacion_a_enviar = PAGE_FAULT;
         buffer_add_int(buffer, ctx->pagina_fault);
     } else if (desalojar == DESALOJO_SYSCALL_LOAD_BATCH || desalojar == DESALOJO_SYSCALL_LABEL || desalojar == DESALOJO_SYSCALL_REPORT || desalojar == DESALOJO_SYSCALL_SAVE_CHECKPOINT || desalojar == DESALOJO_SYSCALL_LOAD_CHECKPOINT) {
         buffer_add_string(buffer, job->syscall_param);
@@ -84,6 +85,8 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
             desalojar = DESALOJO_EXIT; // Asumimos que 1 devuelto por execute significa EXIT
         } else if (res_execute == -1) {
             desalojar = DESALOJO_PAGE_FAULT;
+        } else if (res_execute > 0) {
+            desalojar = res_execute;  //para que entre DESALOJO_EXIT, DEALOJO_PAGE_FAULT,etc 
         }
 
         // Incrementamos el PC solo si no hubo desalojo y la instrucción NO modificó el PC (ej. JNZ)
