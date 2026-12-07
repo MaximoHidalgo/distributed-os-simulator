@@ -51,7 +51,8 @@ void* hilo_corto_plazo(void* arg) {
             continue;
         }
 
-        pcb->estado = ESTADO_EXEC;
+        cambiar_estado_pcb(ctx, pcb, ESTADO_EXEC);
+        
 
         pthread_mutex_lock(&ctx->m_exec);
         list_add(ctx->cola_exec, pcb);
@@ -68,7 +69,7 @@ void* hilo_corto_plazo(void* arg) {
             pthread_mutex_lock(&ctx->m_exec);
             remover_de_cola_por_pid(ctx->cola_exec, pcb->pid);
             pthread_mutex_unlock(&ctx->m_exec);
-            pcb->estado = ESTADO_READY;
+            
             encolar_en_ready(ctx, pcb);
             continue;
         }
@@ -110,7 +111,7 @@ void* hilo_largo_plazo(void* arg) {
                 pcb->times->acumulado_espera_new += temporal_gettime(pcb->times->tiempo_espera_en_new);
             }
             encolar_en_ready(ctx, pcb);
-            log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
+            
         }
     }
     return NULL;
@@ -167,7 +168,9 @@ void encolar_en_ready(t_contexto_planificador* ctx, t_pcb* pcb) {
         temporal_destroy(pcb->times->tiempo_espera_en_ready);
     }
     pcb->times->tiempo_espera_en_ready = temporal_create();
-    pcb->estado = ESTADO_READY;
+
+    cambiar_estado_pcb(ctx, pcb, ESTADO_READY);
+   
     
     pthread_mutex_lock(&ctx->m_ready);
     list_add(ctx->cola_ready, pcb);
@@ -188,9 +191,9 @@ int obtener_codigo_de_algoritmo(char* tipo_algoritmo){
   else return ALGORITMO_PLANIFICACION_DESCONOCIDO;
 }
 
-void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb) {
-    int64_t actual_time = temporal_gettime(pcb->times->tiempo_estado_anterior);
-    log_info(ctx->logger, "--- ESTADÍSTICAS JOB %d ---", pcb->pid);
+void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb, const char* motivo) {
+    int64_t actual_time = temporal_gettime(pcb->times->tiempo_estado_actual);
+    log_info(ctx->logger, "## (%d) finalizó su ejecución con motivo de %s. Estadísticas: ", pcb->pid, motivo);
     log_info(ctx->logger, "Tiempo total de ejecucion: %ld ms", (long)actual_time);
     log_info(ctx->logger, "Tiempo acumulado espera en READY: %ld ms", (long)pcb->times->acumulado_espera_ready);
     log_info(ctx->logger, "Tiempo acumulado en NEW: %ld ms", (long)pcb->times->acumulado_espera_new);

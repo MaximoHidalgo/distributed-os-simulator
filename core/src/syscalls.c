@@ -56,6 +56,7 @@ int syscall_init_job(t_instruccion* instr, t_job_actual* job, t_contexto_core* c
     log_info(ctx->logger, "## JID: %d - Ejecutando: INIT_JOB - Archivo: %s", job->jid, instr->parametro1);
     
     t_buffer* buffer = buffer_create();
+    buffer_add_int(buffer, job->jid); 
     buffer_add_string(buffer, instr->parametro1);
     enviar_paquete(ctx->socket_planificador, SYSCALL_INIT_JOB, buffer);
     buffer_destroy(buffer);

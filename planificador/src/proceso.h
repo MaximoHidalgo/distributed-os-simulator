@@ -54,13 +54,17 @@ typedef struct {
   t_cantidadesDeInteres* cantidadesDeDatos;
   t_contexto_ejecucion* ctx_ejeucion;
   uint32_t pagina_fault_pendiente;
+  char motivo_fin[32];
 } t_pcb;
 
 // Forward declarations of t_contexto_planificador to avoid circular dependencies
 typedef struct t_contexto_planificador t_contexto_planificador;
 
-void inicializar_contexto_ejecucion(t_contexto_ejecucion*);
+const char* estado_a_string(t_estado estado);
+void cambiar_estado_pcb(t_contexto_planificador* ctx, t_pcb* pcb, t_estado nuevo_estado);
 
+void inicializar_contexto_ejecucion(t_contexto_ejecucion*);
+void establecer_motivo_fin(t_contexto_planificador* ctx, int pid, const char* motivo);
 t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid);
 t_pcb* remover_de_cola_por_pid(t_list* cola, int pid);
 t_pcb* buscar_pcb_en_cola(t_list* cola, int pid);
