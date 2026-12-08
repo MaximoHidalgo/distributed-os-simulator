@@ -5,6 +5,18 @@
 #include "planificador_core.h"
 #include <commons/string.h>
 
+static const char* nombre_syscall(int op_code) {
+    switch (op_code) {
+        case SYSCALL_LOAD_BATCH:        return "LOAD_BATCH";
+        case SYSCALL_LABEL:             return "LABEL";
+        case SYSCALL_REPORT:            return "REPORT";
+        case SYSCALL_SAVE_CHECKPOINT:   return "SAVE_CHECKPOINT";
+        case SYSCALL_LOAD_CHECKPOINT:   return "LOAD_CHECKPOINT";
+        case SYSCALL_DELETE_CHECKPOINT: return "DELETE_CHECKPOINT";
+        default:                        return "DESCONOCIDA";
+    }
+}
+
 void manejar_fin_quantum(t_contexto_planificador* ctx, int socket_cliente, int core_id) {
     t_buffer* buf = recibir_buffer(socket_cliente);
     t_buffer_reader* r = buffer_reader_create(buf);
@@ -52,10 +64,10 @@ void manejar_fin_quantum(t_contexto_planificador* ctx, int socket_cliente, int c
         pcb->registros.E2 = e2_val;
         pcb->registros.E3 = e3_val;
 
-        pcb->estado = ESTADO_READY;
+        
         encolar_en_ready(ctx, pcb);
 
-        log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
+        
     }
 
     marcar_core_libre(ctx, core_id);
@@ -84,7 +96,7 @@ void manejar_fin_proceso(t_contexto_planificador* ctx, int socket_cliente, int c
     buffer_reader_destroy(r);
     buffer_destroy(buf);
 
-    log_info(ctx->logger, "## PCB PID %d finalizó su ejecución en CORE %d", pid, core_id);
+    log_debug(ctx->logger, "## PCB PID %d finalizó su ejecución en CORE %d", pid, core_id);
     
     pthread_mutex_lock(&ctx->m_exec);
     t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
@@ -108,14 +120,20 @@ void manejar_fin_proceso(t_contexto_planificador* ctx, int socket_cliente, int c
         pcb->registros.E2 = e2_val;
         pcb->registros.E3 = e3_val;
 
-        pcb->estado = ESTADO_EXIT;
+    if (strcmp(pcb->motivo_fin, "EXIT") == 0) {
+        pcb->cantidadesDeDatos->cantLlamadasAlSistema++;
+        log_info(ctx->logger, "## (%d) - Solicitó syscall: EXIT", pcb->pid);
+        }
+
+        cambiar_estado_pcb(ctx, pcb, ESTADO_EXIT);
+        
         pthread_mutex_lock(&ctx->m_exit);
         list_add(ctx->cola_exit, pcb);
         pthread_mutex_unlock(&ctx->m_exit);
         
-        imprimir_estadisticas_job(ctx, pcb);
+        imprimir_estadisticas_job(ctx, pcb, pcb->motivo_fin);
 
-        log_info(ctx->logger, "## Finaliza el proceso PID: %d (Pasa a EXIT)", pcb->pid);
+        //log_info(ctx->logger, "## Finaliza el proceso PID: %d (Pasa a EXIT)", pcb->pid); SE LOGUEA CUANDO TENGA LA FUNCION CAMBIAR ESTADO
         
         pthread_mutex_lock(&ctx->m_placa_sync);
         t_buffer* buf_placa = buffer_create();
@@ -158,7 +176,7 @@ static void* hilo_resolver_page_fault(void* arg) {
     }
     pthread_mutex_unlock(&ctx->m_placa_sync);
 
-    log_info(ctx->logger, "Placa resolvio PAGE_FAULT para PID %d, moviendo a READY", pid);
+    log_debug(ctx->logger, "Placa resolvio PAGE_FAULT para PID %d, moviendo a READY", pid);
 
     t_pcb* pcb_desbloqueado = NULL;
     pthread_mutex_lock(&ctx->m_blocked);
@@ -181,7 +199,7 @@ void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int co
     t_buffer* buf = recibir_buffer(socket_cliente);
     t_buffer_reader* r = buffer_reader_create(buf);
     int pid = buffer_read_int(r);
-    int pagina_fault = buffer_read_int(r);
+    
     
     int pc_val = buffer_read_int(r);
     int p0_val = buffer_read_int(r);
@@ -197,6 +215,7 @@ void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int co
     int e1_val = buffer_read_int(r);
     int e2_val = buffer_read_int(r);
     int e3_val = buffer_read_int(r);
+    int pagina_fault = buffer_read_int(r);
     buffer_reader_destroy(r);
     buffer_destroy(buf);
     
@@ -225,7 +244,8 @@ void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int co
         pcb->registros.E2 = e2_val;
         pcb->registros.E3 = e3_val;
         
-        pcb->estado = ESTADO_BLOCKED;
+        cambiar_estado_pcb(ctx, pcb,ESTADO_BLOCKED);
+        
         
         pthread_mutex_lock(&ctx->m_blocked);
         list_add(ctx->cola_blocked, pcb);
@@ -248,6 +268,8 @@ void manejar_syscalls_bloqueantes(t_contexto_planificador* ctx, int socket_clien
     t_buffer* buf = recibir_buffer(socket_cliente);
     t_buffer_reader* r = buffer_reader_create(buf);
     int pid = buffer_read_int(r);
+
+    log_info(ctx->logger, "## (%d) - Solicitó syscall: %s", pid, nombre_syscall(op_code));
     
     incrementar_syscall(ctx, pid);
     
@@ -301,7 +323,8 @@ void manejar_syscalls_bloqueantes(t_contexto_planificador* ctx, int socket_clien
         pcb->registros.E2 = e2_val;
         pcb->registros.E3 = e3_val;
         
-        pcb->estado = ESTADO_BLOCKED;
+        cambiar_estado_pcb(ctx, pcb, ESTADO_BLOCKED);
+        
         
         pthread_mutex_lock(&ctx->m_blocked);
         list_add(ctx->cola_blocked, pcb);
@@ -346,11 +369,16 @@ void manejar_syscalls_bloqueantes(t_contexto_planificador* ctx, int socket_clien
 void manejar_init_job(t_contexto_planificador* ctx, int socket_cliente) {
     t_buffer* buf = recibir_buffer(socket_cliente);
     t_buffer_reader* r = buffer_reader_create(buf);
+    int pid = buffer_read_int(r);
     char* path = buffer_read_string(r);
     buffer_reader_destroy(r);
     buffer_destroy(buf);
+
+    incrementar_syscall(ctx, pid);
     
-    log_info(ctx->logger, "## Solicitud de INIT_JOB recibida. Archivo: %s", path);
+    log_info(ctx->logger, "## (%d) - Solicitó syscall: INIT_JOB", pid);
+
+    log_debug(ctx->logger, "## Solicitud de INIT_JOB recibida. Archivo: %s", path);
     
     enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
 
@@ -368,9 +396,10 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
     buffer_destroy(buf);
     
     incrementar_syscall(ctx, pid);
-    incrementar_alloc(ctx, pid, tamanio);
+    //incrementar_alloc(ctx, pid, tamanio);
     
-    log_info(ctx->logger, "## Solicitud de ALLOC recibida. PID: %d, Tamaño: %d", pid, tamanio);
+    log_info(ctx->logger, "## (%d) - Solicitó syscall: ALLOC", pid);
+    log_debug(ctx->logger, "## Solicitud de ALLOC recibida. PID: %d, Tamaño: %d", pid, tamanio);
     
     pthread_mutex_lock(&ctx->m_placa_sync);
     t_buffer* buf_placa = buffer_create();
@@ -388,13 +417,14 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
         buffer_reader_destroy(rp);
         buffer_destroy(buf_resp_placa);
         pthread_mutex_unlock(&ctx->m_placa_sync);
-        
+        incrementar_alloc(ctx, pid, tamanio);
         t_buffer* buf_resp_core = buffer_create();
         buffer_add_int(buf_resp_core, dir_logica);
         enviar_paquete(socket_cliente, HANDSHAKE_EXITOSO, buf_resp_core); 
         buffer_destroy(buf_resp_core);
     } else {
         pthread_mutex_unlock(&ctx->m_placa_sync);
+        establecer_motivo_fin(ctx, pid, "OUT_OF_MEMORY");
         enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
     }
 }
@@ -408,8 +438,9 @@ void manejar_free(t_contexto_planificador* ctx, int socket_cliente) {
     buffer_destroy(buf);
     
     incrementar_syscall(ctx, pid);
-    
-    log_info(ctx->logger, "## Solicitud de FREE recibida. PID: %d, Dir Logica: %d", pid, dir_logica);
+
+    log_info(ctx->logger, "## (%d) - Solicitó syscall: FREE", pid);
+    log_debug(ctx->logger, "## Solicitud de FREE recibida. PID: %d, Dir Logica: %d", pid, dir_logica);
     
     pthread_mutex_lock(&ctx->m_placa_sync);
     t_buffer* buf_placa = buffer_create();

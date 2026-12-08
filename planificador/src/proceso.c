@@ -55,6 +55,8 @@ t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid) {
     pcb->cantidadesDeDatos->cantTransicionesReadyToExec = 0;
 
     pcb->tamanioMaxMemDinamica = 0;
+    strncpy(pcb->motivo_fin, "EXIT", sizeof(pcb->motivo_fin) - 1);
+    pcb->motivo_fin[sizeof(pcb->motivo_fin) - 1] = '\0';
     pcb->pid = pid;
     pcb->estado = ESTADO_NEW; 
     pcb->quantum = ctx->quantum;
@@ -143,3 +145,31 @@ void destruir_pcb(t_pcb* pcb) {
     free(pcb);
 }
 
+void establecer_motivo_fin(t_contexto_planificador* ctx, int pid, const char* motivo) {
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = buscar_pcb_en_cola(ctx->cola_exec, pid);
+    if (pcb != NULL) {
+        strncpy(pcb->motivo_fin, motivo, sizeof(pcb->motivo_fin) - 1);
+        pcb->motivo_fin[sizeof(pcb->motivo_fin) - 1] = '\0';
+    }
+    pthread_mutex_unlock(&ctx->m_exec);
+}
+
+const char* estado_a_string(t_estado estado) {
+    switch (estado) {
+        case ESTADO_NEW:     return "NEW";
+        case ESTADO_READY:   return "READY";
+        case ESTADO_EXEC:    return "EXEC";
+        case ESTADO_BLOCKED: return "BLOCKED"; 
+        case ESTADO_EXIT:    return "EXIT";
+        default:             return "DESCONOCIDO";
+    }
+}
+
+void cambiar_estado_pcb(t_contexto_planificador* ctx, t_pcb* pcb, t_estado nuevo_estado) {
+    t_estado anterior = pcb->estado;
+    if (anterior == nuevo_estado) return;
+    pcb->estado = nuevo_estado;
+    log_info(ctx->logger, "## (%d) Pasa del estado %s al estado %s",
+             pcb->pid, estado_a_string(anterior), estado_a_string(nuevo_estado));
+}

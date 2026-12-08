@@ -11,6 +11,6 @@ void planificador_corto_plazo(t_pcb* proceso, t_contexto_planificador* ctx_comun
 void planificar_segun_fifo(t_contexto_planificador* ctx);
 void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb);
 int obtener_codigo_de_algoritmo(char* tipo_algoritmo);
-void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb);
+void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb, const char* motivo);
 
 #endif
