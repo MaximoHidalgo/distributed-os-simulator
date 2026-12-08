@@ -26,6 +26,7 @@ static void devolver_contexto_a_planificador(t_job_actual* job, t_contexto_core*
     int operacion_a_enviar = 0;
     if (desalojar == DESALOJO_EXIT) operacion_a_enviar = FIN_PROCESO;
     else if (desalojar == DESALOJO_FIN_QUANTUM) operacion_a_enviar = FIN_QUANTUM;
+    else if (desalojar == DESALOJO_PAGE_FAULT) operacion_a_enviar = PAGE_FAULT;
     else if (desalojar == DESALOJO_SYSCALL_LOAD_BATCH) operacion_a_enviar = SYSCALL_LOAD_BATCH;
     else if (desalojar == DESALOJO_SYSCALL_LABEL) operacion_a_enviar = SYSCALL_LABEL;
     else if (desalojar == DESALOJO_SYSCALL_REPORT) operacion_a_enviar = SYSCALL_REPORT;
