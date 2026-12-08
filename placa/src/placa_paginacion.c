@@ -174,6 +174,7 @@ int obtener_marco_de_pagina(t_contexto_placa* ctx, int pid, int nro_pagina) {
         if (pag->nro_pagina == nro_pagina) {
             if (pag->presente) {
                 pag->uso = true; // Actualizar bit de uso
+                pag->lockeado = true; // Lockear página hasta deslockeo del Core/Planificador
                 pthread_mutex_unlock(&ctx->m_paginacion);
                 return pag->frame;
             }

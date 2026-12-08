@@ -44,7 +44,7 @@ stop:
 	@echo "Deteniendo todos los módulos del TP..."
 	-killall planificador core placa storage
 	-killall xterm
-
+	sleep 1
 # Regla para limpiar binarios y objetos
 clean:
 	@echo "Limpiando archivos compilados de todos los módulos..."
@@ -94,14 +94,28 @@ full:
 #	PRUEBA 01_PLANIFICACION
 FINAL_TEST_ROOT := $(CURDIR)/pruebasARealizar/entrenados-pruebas-main/entregas_finales
 
-.PHONY: run_01_plani_fifo run_01_plani_hrrn run_01_plani_rr \
+.PHONY: check_01_planificacion_ports prepare_01_planificacion_fifo run_01_plani_fifo run_01_plani_hrrn run_01_plani_rr \
         run_02_memoria_lru run_02_memoria_clockm run_03_servicios \
         run_04_storage_checkpoints run_04_storage_fs_lleno \
         run_05_journal_a run_05_journal_b \
         run_05_journal_verificar_a run_05_journal_verificar_b \
         run_06_estabilidad run_06_estabilidad_core3 run_06_estabilidad_core4
 
-run_01_plani_fifo:
+check_01_planificacion_ports:
+	@for port in 8080 8081 8082; do \
+		if ss -H -ltn "sport = :$$port" 2>/dev/null | grep -q LISTEN; then \
+			echo "Error: el puerto $$port sigue ocupado."; \
+			exit 1; \
+		fi; \
+	done
+	@echo "Puertos 8080, 8081 y 8082 libres."
+
+prepare_01_planificacion_fifo:
+	@echo "Preparando runtime FIFO..."
+	rm -rf "$(FINAL_TEST_ROOT)/runtime/01_planificacion_fifo"
+	mkdir -p "$(FINAL_TEST_ROOT)/runtime/01_planificacion_fifo/storage"
+
+run_01_plani_fifo: all stop check_01_planificacion_ports prepare_01_planificacion_fifo
 	@echo "1. Levantando Storage..."
 	sleep 2
 #															STORAGE

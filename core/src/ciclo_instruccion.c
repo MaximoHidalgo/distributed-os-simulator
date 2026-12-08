@@ -26,6 +26,7 @@ static void devolver_contexto_a_planificador(t_job_actual* job, t_contexto_core*
     int operacion_a_enviar = 0;
     if (desalojar == DESALOJO_EXIT) operacion_a_enviar = FIN_PROCESO;
     else if (desalojar == DESALOJO_FIN_QUANTUM) operacion_a_enviar = FIN_QUANTUM;
+    else if (desalojar == DESALOJO_PAGE_FAULT) operacion_a_enviar = PAGE_FAULT;
     else if (desalojar == DESALOJO_SYSCALL_LOAD_BATCH) operacion_a_enviar = SYSCALL_LOAD_BATCH;
     else if (desalojar == DESALOJO_SYSCALL_LABEL) operacion_a_enviar = SYSCALL_LABEL;
     else if (desalojar == DESALOJO_SYSCALL_REPORT) operacion_a_enviar = SYSCALL_REPORT;
@@ -89,8 +90,12 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
             desalojar = res_execute;  //para que entre DESALOJO_EXIT, DEALOJO_PAGE_FAULT,etc 
         }
 
-        // Incrementamos el PC solo si no hubo desalojo y la instrucción NO modificó el PC (ej. JNZ)
-        if (desalojar == CONTINUAR_CICLO && job->ctx_ejecucion->PC == pc_previo) {
+         // Incrementamos el PC en instrucciones normales y en syscalls bloqueantes exitosas
+        // (NO se incrementa en Page Fault, EXIT, Error o si JNZ ya modificó el PC)
+        bool es_syscall_bloqueante = (desalojar >= DESALOJO_SYSCALL_LOAD_BATCH &&
+                                      desalojar <= DESALOJO_SYSCALL_DELETE_CHECKPOINT);
+
+        if ((desalojar == CONTINUAR_CICLO || es_syscall_bloqueante) && job->ctx_ejecucion->PC == pc_previo) {
             job->ctx_ejecucion->PC++;
         }
 
@@ -106,10 +111,20 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
         }
 
         // Deslockeo de páginas en Placa (al finalizar con éxito o por Page Fault)
-        t_buffer* buffer_deslock = buffer_create();
-        buffer_add_int(buffer_deslock, job->jid);
-        enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buffer_deslock);
-        buffer_destroy(buffer_deslock);
+        // Solo deslockea el Core si NO es una syscall bloqueante que opera sobre memoria
+        // (en LOAD_BATCH, LABEL, REPORT, SAVE_CHECKPOINT y LOAD_CHECKPOINT deslockea el Planificador)
+        bool es_syscall_memoria = (desalojar == DESALOJO_SYSCALL_LOAD_BATCH ||
+                                   desalojar == DESALOJO_SYSCALL_LABEL ||
+                                   desalojar == DESALOJO_SYSCALL_REPORT ||
+                                   desalojar == DESALOJO_SYSCALL_SAVE_CHECKPOINT ||
+                                   desalojar == DESALOJO_SYSCALL_LOAD_CHECKPOINT);
+
+        if (!es_syscall_memoria) {
+            t_buffer* buffer_deslock = buffer_create();
+            buffer_add_int(buffer_deslock, job->jid);
+            enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buffer_deslock);
+            buffer_destroy(buffer_deslock);
+        }
 
         // Limpiamos memoria de este ciclo
         free(instruccion_texto);
