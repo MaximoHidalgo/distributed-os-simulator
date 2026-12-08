@@ -19,7 +19,7 @@ int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx)
     buffer_destroy(buffer);
     
     int op_code = recibir_operacion(ctx->socket_planificador);
-    if (op_code == HANDSHAKE_EXITOSO) { 
+    if (op_code == OPERACION_SYSCALL_ALLOC_EXITOSO) {
         t_buffer* resp = recibir_buffer(ctx->socket_planificador);
         t_buffer_reader* r = buffer_reader_create(resp);
         uint32_t dir_logica = buffer_read_int(r);
@@ -44,7 +44,7 @@ int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) 
     buffer_destroy(buffer);
     
     int op_code = recibir_operacion(ctx->socket_planificador);
-    if (op_code == HANDSHAKE_EXITOSO) {
+    if (op_code == OPERACION_SYSCALL_FREE_EXITOSO) {
         t_buffer* resp = recibir_buffer(ctx->socket_planificador);
         buffer_destroy(resp);
     }
@@ -62,7 +62,7 @@ int syscall_init_job(t_instruccion* instr, t_job_actual* job, t_contexto_core* c
     buffer_destroy(buffer);
 
     int op_code = recibir_operacion(ctx->socket_planificador);
-    if (op_code != HANDSHAKE_EXITOSO && op_code != CHECKPOINT_OK) { // We can use CHECKPOINT_OK or define a standard OK
+    if (op_code != OPERACION_SYSCALL_INIT_JOB_EXITOSO) {
         log_error(ctx->logger, "Error al crear Job desde INIT_JOB");
     }
 

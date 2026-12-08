@@ -101,9 +101,9 @@ context(test_placa_handlers) {
             recibir_operacion(sv_plani[1]);
             procesar_asignar_espacio(&ctx, sv_plani[1]);
 
-            // procesar_asignar_espacio envia primero HANDSHAKE_EXITOSO y luego paquete ASIGNAR_ESPACIO
+            // procesar_asignar_espacio envia primero su confirmacion y luego paquete ASIGNAR_ESPACIO
             int cod_hs = recibir_operacion(sv_plani[0]);
-            should_int(cod_hs) be equal to(HANDSHAKE_EXITOSO);
+            should_int(cod_hs) be equal to(OPERACION_ASIGNAR_ESPACIO_EXITOSO);
 
             int op_asig = recibir_operacion(sv_plani[0]);
             should_int(op_asig) be equal to(ASIGNAR_ESPACIO);
@@ -125,9 +125,9 @@ context(test_placa_handlers) {
             recibir_operacion(sv_plani[1]);
             procesar_liberar_espacio(&ctx, sv_plani[1]);
 
-            // procesar_liberar_espacio envia HANDSHAKE_EXITOSO como confirmacion
+            // procesar_liberar_espacio envia su confirmacion
             int op_lib = recibir_operacion(sv_plani[0]);
-            should_int(op_lib) be equal to(HANDSHAKE_EXITOSO);
+            should_int(op_lib) be equal to(OPERACION_LIBERAR_ESPACIO_EXITOSO);
         } end
 
         it("procesar_escribir_memoria y procesar_leer_memoria leen y escriben en RAM") {
@@ -299,7 +299,7 @@ context(test_placa_handlers) {
             should_bool(obtener_marco_de_pagina(&ctx, 55, 0) >= 0) be truthy;
         } end
 
-        it("procesar_asignar_espacio ante memoria insuficiente responde HANDSHAKE_FALLIDO") {
+        it("procesar_asignar_espacio ante memoria insuficiente responde fallo de asignacion") {
             // Intentar asignar a PID inexistente
             t_buffer* b_err = buffer_create();
             buffer_add_int(b_err, 9999);
@@ -311,7 +311,7 @@ context(test_placa_handlers) {
             procesar_asignar_espacio(&ctx, sv_plani[1]);
 
             int cod_hs = recibir_operacion(sv_plani[0]);
-            should_int(cod_hs) be equal to(HANDSHAKE_FALLIDO);
+            should_int(cod_hs) be equal to(OPERACION_ASIGNAR_ESPACIO_FALLIDO);
         } end
     } end
 }

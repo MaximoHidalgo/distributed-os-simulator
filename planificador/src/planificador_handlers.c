@@ -380,7 +380,7 @@ void manejar_init_job(t_contexto_planificador* ctx, int socket_cliente) {
 
     log_debug(ctx->logger, "## Solicitud de INIT_JOB recibida. Archivo: %s", path);
     
-    enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
+    enviar_codigo(socket_cliente, OPERACION_SYSCALL_INIT_JOB_EXITOSO);
 
     ingresar_proceso_al_sistema(ctx, path);
     
@@ -409,7 +409,7 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
     buffer_destroy(buf_placa);
     
     int op_placa = recibir_operacion(ctx->socket_placa);
-    if (op_placa == HANDSHAKE_EXITOSO) { 
+    if (op_placa == OPERACION_ASIGNAR_ESPACIO_EXITOSO) {
         (void)recibir_operacion(ctx->socket_placa); // Consumir opcode ASIGNAR_ESPACIO enviado por Placa
         t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
         t_buffer_reader* rp = buffer_reader_create(buf_resp_placa);
@@ -420,12 +420,12 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
         incrementar_alloc(ctx, pid, tamanio);
         t_buffer* buf_resp_core = buffer_create();
         buffer_add_int(buf_resp_core, dir_logica);
-        enviar_paquete(socket_cliente, HANDSHAKE_EXITOSO, buf_resp_core); 
+        enviar_paquete(socket_cliente, OPERACION_SYSCALL_ALLOC_EXITOSO, buf_resp_core);
         buffer_destroy(buf_resp_core);
     } else {
         pthread_mutex_unlock(&ctx->m_placa_sync);
         establecer_motivo_fin(ctx, pid, "OUT_OF_MEMORY");
-        enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
+        enviar_codigo(socket_cliente, OPERACION_SYSCALL_ALLOC_FALLIDO);
     }
 }
 
@@ -453,7 +453,7 @@ void manejar_free(t_contexto_planificador* ctx, int socket_cliente) {
     pthread_mutex_unlock(&ctx->m_placa_sync);
     
     t_buffer* buf_resp_core = buffer_create();
-    enviar_paquete(socket_cliente, HANDSHAKE_EXITOSO, buf_resp_core);
+    enviar_paquete(socket_cliente, OPERACION_SYSCALL_FREE_EXITOSO, buf_resp_core);
     buffer_destroy(buf_resp_core);
 }
 

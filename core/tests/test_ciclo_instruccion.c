@@ -119,7 +119,7 @@ context(test_core_ciclo_instruccion) {
         } end
 
         it("fetch retorna NULL ante error de operacion en Placa") {
-            enviar_codigo(sv_placa[1], HANDSHAKE_FALLIDO);
+            enviar_codigo(sv_placa[1], OPERACION_LEER_INSTRUCCION_FALLIDO);
 
             char* texto = fetch(&job, &ctx);
             should_ptr(texto) be null;
