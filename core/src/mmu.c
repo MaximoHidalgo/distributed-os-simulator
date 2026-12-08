@@ -10,17 +10,24 @@ static int solicitar_marco_placa(t_contexto_core* ctx, uint32_t jid, uint32_t nr
     buffer_destroy(buffer); // Bugfix: originally buffer was not destroyed
     
     int respuesta = recibir_operacion(ctx->socket_placa);
-    if(respuesta == PAGE_FAULT) {
-        log_info(ctx->logger, "Page Fault JID: %d - Pagina: %d", jid, nro_pagina);
+    if (respuesta == PAGE_FAULT) {
+        log_info(ctx->logger, "## JID: %d - Page Fault - Página: %d", jid, nro_pagina);
         ctx->pagina_fault = nro_pagina;
         return -1;
     }
-    
+
     t_buffer* buffer_resp = recibir_buffer(ctx->socket_placa);
     t_buffer_reader* reader = buffer_reader_create(buffer_resp);
-    uint32_t marco = buffer_read_int(reader);
+    int marco = buffer_read_int(reader); // Cambio uint32_t a int para comparar con -1
     buffer_reader_destroy(reader);
     buffer_destroy(buffer_resp);
+
+    if (marco == -1) {
+        log_info(ctx->logger, "## JID: %d - Page Fault - Página: %d", jid, nro_pagina);
+        ctx->pagina_fault = nro_pagina;
+        return -1;
+    }
+
     return marco;
 }
 

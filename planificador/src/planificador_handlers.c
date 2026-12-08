@@ -199,7 +199,7 @@ void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int co
     t_buffer* buf = recibir_buffer(socket_cliente);
     t_buffer_reader* r = buffer_reader_create(buf);
     int pid = buffer_read_int(r);
-    int pagina_fault = buffer_read_int(r);
+    
     
     int pc_val = buffer_read_int(r);
     int p0_val = buffer_read_int(r);
@@ -215,6 +215,7 @@ void manejar_page_fault(t_contexto_planificador* ctx, int socket_cliente, int co
     int e1_val = buffer_read_int(r);
     int e2_val = buffer_read_int(r);
     int e3_val = buffer_read_int(r);
+    int pagina_fault = buffer_read_int(r);
     buffer_reader_destroy(r);
     buffer_destroy(buf);
     
