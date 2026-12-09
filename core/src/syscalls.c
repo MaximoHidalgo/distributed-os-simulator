@@ -19,7 +19,7 @@ int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx)
     buffer_destroy(buffer);
     
     int op_code = recibir_operacion(ctx->socket_planificador);
-    if (op_code == HANDSHAKE_EXITOSO) { 
+    if (op_code == OPERACION_SYSCALL_ALLOC_EXITOSO) {
         t_buffer* resp = recibir_buffer(ctx->socket_planificador);
         t_buffer_reader* r = buffer_reader_create(resp);
         uint32_t dir_logica = buffer_read_int(r);
@@ -28,8 +28,12 @@ int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx)
         
         asignar_valor_a_registro(job->ctx_ejecucion, instr->parametro1, dir_logica);
         return 0;
+    } else if (op_code == OPERACION_SYSCALL_ALLOC_FALLIDO) {
+        return desalojar_por_syscall(job, ctx, "Falta de Memoria", DESALOJO_EXIT);
+    } else if (op_code == OPERACION_SYSCALL_ALLOC_ERROR_PROTOCOLO) {
+        return desalojar_por_syscall(job, ctx, "Respuesta inválida del Planificador para ALLOC", DESALOJO_EXIT);
     } else {
-        return desalojar_por_syscall(job, ctx, "Falta de Memoria", DESALOJO_EXIT); // Termina por Out of Memory
+        return desalojar_por_syscall(job, ctx, "Respuesta desconocida del Planificador para ALLOC", DESALOJO_EXIT);
     }
 }
 
@@ -44,7 +48,7 @@ int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) 
     buffer_destroy(buffer);
     
     int op_code = recibir_operacion(ctx->socket_planificador);
-    if (op_code == HANDSHAKE_EXITOSO) {
+    if (op_code == OPERACION_SYSCALL_FREE_EXITOSO) {
         t_buffer* resp = recibir_buffer(ctx->socket_planificador);
         buffer_destroy(resp);
     }
@@ -56,12 +60,13 @@ int syscall_init_job(t_instruccion* instr, t_job_actual* job, t_contexto_core* c
     log_info(ctx->logger, "## JID: %d - Ejecutando: INIT_JOB - Archivo: %s", job->jid, instr->parametro1);
     
     t_buffer* buffer = buffer_create();
+    buffer_add_int(buffer, job->jid); 
     buffer_add_string(buffer, instr->parametro1);
     enviar_paquete(ctx->socket_planificador, SYSCALL_INIT_JOB, buffer);
     buffer_destroy(buffer);
 
     int op_code = recibir_operacion(ctx->socket_planificador);
-    if (op_code != HANDSHAKE_EXITOSO && op_code != CHECKPOINT_OK) { // We can use CHECKPOINT_OK or define a standard OK
+    if (op_code != OPERACION_SYSCALL_INIT_JOB_EXITOSO) {
         log_error(ctx->logger, "Error al crear Job desde INIT_JOB");
     }
 

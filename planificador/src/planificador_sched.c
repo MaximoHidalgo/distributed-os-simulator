@@ -51,16 +51,19 @@ void* hilo_corto_plazo(void* arg) {
             continue;
         }
 
-        pcb->estado = ESTADO_EXEC;
+        cambiar_estado_pcb(ctx, pcb, ESTADO_EXEC);
+        
 
         pthread_mutex_lock(&ctx->m_exec);
         list_add(ctx->cola_exec, pcb);
         pthread_mutex_unlock(&ctx->m_exec);
 
+        uint64_t dispatch_id = 0;
+
         t_buffer* buf = buffer_create();
         buffer_add_int(buf, pcb->pid);
         buffer_add_contexto(buf, &pcb->registros);
-        bool enviado = despachar_proceso_a_core(ctx, core_id, pcb->pid, buf);
+        bool enviado = despachar_proceso_a_core(ctx, core_id, pcb->pid, buf, &dispatch_id);
         buffer_destroy(buf);
 
         if (!enviado) {
@@ -68,10 +71,18 @@ void* hilo_corto_plazo(void* arg) {
             pthread_mutex_lock(&ctx->m_exec);
             remover_de_cola_por_pid(ctx->cola_exec, pcb->pid);
             pthread_mutex_unlock(&ctx->m_exec);
-            pcb->estado = ESTADO_READY;
+            
             encolar_en_ready(ctx, pcb);
             continue;
         }
+        //para inicar temporizador del tiempo en ejecucion del job
+        if (pcb->times->tiempo_en_ejecucion != NULL) {
+
+            temporal_destroy(pcb->times->tiempo_en_ejecucion);
+
+            }
+
+        pcb->times->tiempo_en_ejecucion = temporal_create();
 
         log_info(ctx->logger, "## Cambio de Contexto: Se ejecuta PCB PID: %d en CORE %d", pcb->pid, core_id);
         if (strcasecmp(ctx->algoritmo_planificacion, "RR") == 0) {
@@ -79,6 +90,7 @@ void* hilo_corto_plazo(void* arg) {
             args->ctx = ctx;
             args->core_id = core_id;
             args->pid = pcb->pid;
+            args->dispatch_id = dispatch_id; 
             pthread_t hilo_q;
             pthread_create(&hilo_q, NULL, hilo_timer_quantum, args);
             pthread_detach(hilo_q);
@@ -102,7 +114,7 @@ void* hilo_largo_plazo(void* arg) {
                 pcb->times->acumulado_espera_new += temporal_gettime(pcb->times->tiempo_espera_en_new);
             }
             encolar_en_ready(ctx, pcb);
-            log_info(ctx->logger, "## Ingresa PCB PID %d a READY", pcb->pid);
+            
         }
     }
     return NULL;
@@ -150,7 +162,7 @@ void actualizar_estimacion_rafaga(t_contexto_planificador* ctx, t_pcb* pcb) {
         pcb->times->tiempo_en_ejecucion = NULL;
         
         pcb->info_plani->estimacion_proxima_rafaga = ctx->hrrn_alfa * (double)t_real + (1.0 - ctx->hrrn_alfa) * pcb->info_plani->estimacion_proxima_rafaga;
-        log_info(ctx->logger, "PID %d, T_real = %ld, Nueva Estimacion = %f", pcb->pid, (long)t_real, pcb->info_plani->estimacion_proxima_rafaga);
+        log_debug(ctx->logger, "PID %d, T_real = %ld, Nueva Estimacion = %f", pcb->pid, (long)t_real, pcb->info_plani->estimacion_proxima_rafaga);
     }
 }
 
@@ -159,7 +171,9 @@ void encolar_en_ready(t_contexto_planificador* ctx, t_pcb* pcb) {
         temporal_destroy(pcb->times->tiempo_espera_en_ready);
     }
     pcb->times->tiempo_espera_en_ready = temporal_create();
-    pcb->estado = ESTADO_READY;
+
+    cambiar_estado_pcb(ctx, pcb, ESTADO_READY);
+   
     
     pthread_mutex_lock(&ctx->m_ready);
     list_add(ctx->cola_ready, pcb);
@@ -180,9 +194,12 @@ int obtener_codigo_de_algoritmo(char* tipo_algoritmo){
   else return ALGORITMO_PLANIFICACION_DESCONOCIDO;
 }
 
-void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb) {
-    int64_t actual_time = temporal_gettime(pcb->times->tiempo_estado_anterior);
-    log_info(ctx->logger, "--- ESTADÍSTICAS JOB %d ---", pcb->pid);
+void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb, const char* motivo) {
+    int64_t actual_time = temporal_gettime(pcb->times->tiempo_estado_actual);
+    
+    log_info(ctx->logger, "## (%d) finalizó su ejecución con motivo de %s. Estadísticas: ", pcb->pid, motivo);
+    log_info(ctx->logger, "======================================================================");
+    log_info(ctx->logger, "========================= ESTADISTICAS ===============================");
     log_info(ctx->logger, "Tiempo total de ejecucion: %ld ms", (long)actual_time);
     log_info(ctx->logger, "Tiempo acumulado espera en READY: %ld ms", (long)pcb->times->acumulado_espera_ready);
     log_info(ctx->logger, "Tiempo acumulado en NEW: %ld ms", (long)pcb->times->acumulado_espera_new);
@@ -190,7 +207,7 @@ void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb) {
     log_info(ctx->logger, "Cant. llamadas al sistema (syscalls): %d", pcb->cantidadesDeDatos->cantLlamadasAlSistema);
     log_info(ctx->logger, "Cant. page faults: %d", pcb->cantidadesDeDatos->cantPagFault);
     log_info(ctx->logger, "Cant. transiciones READY => EXEC: %d", pcb->cantidadesDeDatos->cantTransicionesReadyToExec);
-    log_info(ctx->logger, "----------------------------");
+    log_info(ctx->logger, "======================================================================");
 }
 
 t_pcb* seleccionar_proximo_ejecutar_unlocked(t_contexto_planificador* ctx) {
@@ -207,6 +224,9 @@ t_pcb* seleccionar_proximo_ejecutar_unlocked(t_contexto_planificador* ctx) {
                 double s = p->info_plani->estimacion_proxima_rafaga;
                 double rr = 1.0 + ((double)w / s);
                 
+                log_info(ctx->logger, "## (%d) - Prioridad HRRN calculada: %.2f - Estimación próxima ráfaga: %.2f",
+                p->pid, rr, s);
+
                 if (rr > max_rr) {
                     max_rr = rr;
                     max_index = i;

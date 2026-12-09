@@ -57,10 +57,10 @@ context(test_core_syscalls) {
         } end
 
         it("syscall_alloc exitoso asigna direccion logica a registro") {
-            // Simulamos respuesta HANDSHAKE_EXITOSO con dir_logica = 128
+            // Simulamos respuesta exitosa de ALLOC con dir_logica = 128
             t_buffer* resp = buffer_create();
             buffer_add_int(resp, 128);
-            enviar_paquete(sv_plani[1], HANDSHAKE_EXITOSO, resp);
+            enviar_paquete(sv_plani[1], OPERACION_SYSCALL_ALLOC_EXITOSO, resp);
             buffer_destroy(resp);
 
             t_instruccion instr = { "ALLOC", "AX", "64", NULL, NULL };
@@ -76,10 +76,23 @@ context(test_core_syscalls) {
         } end
 
         it("syscall_alloc con error retorna desalojo por falta de memoria") {
-            // Planificador responde error (HANDSHAKE_FALLIDO)
-            enviar_codigo(sv_plani[1], HANDSHAKE_FALLIDO);
+            // Planificador responde error en ALLOC
+            enviar_codigo(sv_plani[1], OPERACION_SYSCALL_ALLOC_FALLIDO);
 
             t_instruccion instr = { "ALLOC", "AX", "1024", NULL, NULL };
+            int desalojo = syscall_alloc(&instr, &job, &ctx);
+
+            should_int(desalojo) be equal to(DESALOJO_EXIT);
+
+            recibir_operacion(sv_plani[1]);
+            t_buffer* sol = recibir_buffer(sv_plani[1]);
+            buffer_destroy(sol);
+        } end
+
+        it("syscall_alloc con respuesta de protocolo inválida termina el proceso") {
+            enviar_codigo(sv_plani[1], OPERACION_SYSCALL_ALLOC_ERROR_PROTOCOLO);
+
+            t_instruccion instr = { "ALLOC", "AX", "64", NULL, NULL };
             int desalojo = syscall_alloc(&instr, &job, &ctx);
 
             should_int(desalojo) be equal to(DESALOJO_EXIT);
@@ -92,7 +105,7 @@ context(test_core_syscalls) {
         it("syscall_free envia pedido de liberacion al planificador") {
             ctx_ejec.BX = 256;
             t_buffer* resp = buffer_create();
-            enviar_paquete(sv_plani[1], HANDSHAKE_EXITOSO, resp);
+            enviar_paquete(sv_plani[1], OPERACION_SYSCALL_FREE_EXITOSO, resp);
             buffer_destroy(resp);
 
             t_instruccion instr = { "FREE", "BX", NULL, NULL, NULL };
@@ -119,7 +132,7 @@ context(test_core_syscalls) {
         } end
 
         it("syscall_init_job envia pedido con nombre de archivo al planificador") {
-            enviar_codigo(sv_plani[1], HANDSHAKE_EXITOSO);
+            enviar_codigo(sv_plani[1], OPERACION_SYSCALL_INIT_JOB_EXITOSO);
 
             t_instruccion instr = { "INIT_JOB", "script_tarea.asm", NULL, NULL, NULL };
             int desalojo = syscall_init_job(&instr, &job, &ctx);
@@ -130,6 +143,8 @@ context(test_core_syscalls) {
             should_int(op) be equal to(SYSCALL_INIT_JOB);
             t_buffer* buf = recibir_buffer(sv_plani[1]);
             t_buffer_reader* r = buffer_reader_create(buf);
+            int jid = buffer_read_int(r);
+            should_int(jid) be equal to(job.jid);
             char* file = buffer_read_string(r);
             should_string(file) be equal to("script_tarea.asm");
             free(file);

@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph stream["buffer->stream (bytes)"]
+        b0["Bytes 0..3"] --> b1["Bytes 4..6"] --> b2["Bytes 7..."]
+    end
+
+    start["reader.offset = 0"] --> read1["buffer_read(reader, 4)"]
+    read1 --> result1["Devuelve stream + 0<br/>Apunta a bytes 0..3"]
+    read1 --> offset1["Actualiza offset a 4"]
+    offset1 --> read2["buffer_read(reader, 3)"]
+    read2 --> result2["Devuelve stream + 4<br/>Apunta a bytes 4..6"]
+    read2 --> offset2["Actualiza offset a 7"]
+
+    result1 -.-> b0
+    result2 -.-> b1

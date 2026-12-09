@@ -166,11 +166,11 @@ context(test_planificador_handlers) {
             t_pcb* pcb = crear_pcb(&ctx, 5);
             list_add(ctx.cola_exec, pcb);
 
-            // 1. Simular respuesta exitosa de Placa: HANDSHAKE_EXITOSO y paquete con dir 256
-            enviar_codigo(sv_placa[1], HANDSHAKE_EXITOSO);
+            // 1. Simular respuesta exitosa de Placa y paquete con dir 256
+            enviar_codigo(sv_placa[1], OPERACION_ASIGNAR_ESPACIO_EXITOSO);
             t_buffer* b_placa_resp = buffer_create();
             buffer_add_int(b_placa_resp, 256);
-            enviar_paquete(sv_placa[1], ASIGNAR_ESPACIO, b_placa_resp);
+            enviar_paquete(sv_placa[1], DIRECCION_ASIGNADA, b_placa_resp);
             buffer_destroy(b_placa_resp);
 
             // Core envia pedido de ALLOC
@@ -183,9 +183,9 @@ context(test_planificador_handlers) {
             recibir_operacion(sv_core[0]);
             manejar_alloc(&ctx, sv_core[0]);
 
-            // Core recibe paquete HANDSHAKE_EXITOSO con dir_logica
+            // Core recibe una respuesta exitosa de ALLOC con dir_logica
             int op_asig = recibir_operacion(sv_core[1]);
-            should_int(op_asig) be equal to(HANDSHAKE_EXITOSO);
+            should_int(op_asig) be equal to(OPERACION_SYSCALL_ALLOC_EXITOSO);
             t_buffer* resp_core = recibir_buffer(sv_core[1]);
             t_buffer_reader* r = buffer_reader_create(resp_core);
             int dir_rec = buffer_read_int(r);
@@ -202,12 +202,12 @@ context(test_planificador_handlers) {
             list_clean(ctx.cola_exec);
         } end
 
-        it("manejar_alloc con fallo en Placa responde HANDSHAKE_FALLIDO a Core") {
+        it("manejar_alloc con fallo en Placa responde fallo de ALLOC a Core") {
             t_pcb* pcb = crear_pcb(&ctx, 6);
             list_add(ctx.cola_exec, pcb);
 
-            // Placa responde rechazo HANDSHAKE_FALLIDO
-            enviar_codigo(sv_placa[1], HANDSHAKE_FALLIDO);
+            // Placa responde fallo al asignar espacio
+            enviar_codigo(sv_placa[1], OPERACION_ASIGNAR_ESPACIO_FALLIDO);
 
             t_buffer* b_core = buffer_create();
             buffer_add_int(b_core, 6);
@@ -219,11 +219,42 @@ context(test_planificador_handlers) {
             manejar_alloc(&ctx, sv_core[0]);
 
             int cod_hs = recibir_operacion(sv_core[1]);
-            should_int(cod_hs) be equal to(HANDSHAKE_FALLIDO);
+            should_int(cod_hs) be equal to(OPERACION_SYSCALL_ALLOC_FALLIDO);
 
             recibir_operacion(sv_placa[1]);
             t_buffer* b_p = recibir_buffer(sv_placa[1]);
             buffer_destroy(b_p);
+
+            destruir_pcb(pcb);
+            list_clean(ctx.cola_exec);
+        } end
+
+        it("manejar_alloc rechaza una respuesta Placa con opcode inesperado") {
+            t_pcb* pcb = crear_pcb(&ctx, 8);
+            list_add(ctx.cola_exec, pcb);
+
+            enviar_codigo(sv_placa[1], OPERACION_ASIGNAR_ESPACIO_EXITOSO);
+            t_buffer* respuesta_inesperada = buffer_create();
+            buffer_add_int(respuesta_inesperada, 123);
+            enviar_paquete(sv_placa[1], MENSAJE, respuesta_inesperada);
+            buffer_destroy(respuesta_inesperada);
+
+            t_buffer* b_core = buffer_create();
+            buffer_add_int(b_core, 8);
+            buffer_add_int(b_core, 64);
+            enviar_paquete(sv_core[1], SYSCALL_ALLOC, b_core);
+            buffer_destroy(b_core);
+
+            recibir_operacion(sv_core[0]);
+            manejar_alloc(&ctx, sv_core[0]);
+
+            int respuesta_core = recibir_operacion(sv_core[1]);
+            should_int(respuesta_core) be equal to(OPERACION_SYSCALL_ALLOC_ERROR_PROTOCOLO);
+            should_string(pcb->motivo_fin) be equal to("ERROR_PROTOCOLO_PLACA");
+
+            recibir_operacion(sv_placa[1]);
+            t_buffer* pedido_placa = recibir_buffer(sv_placa[1]);
+            buffer_destroy(pedido_placa);
 
             destruir_pcb(pcb);
             list_clean(ctx.cola_exec);
@@ -234,7 +265,7 @@ context(test_planificador_handlers) {
             list_add(ctx.cola_exec, pcb);
 
             // Placa responde confirmacion
-            enviar_codigo(sv_placa[1], HANDSHAKE_EXITOSO);
+            enviar_codigo(sv_placa[1], OPERACION_LIBERAR_ESPACIO_EXITOSO);
 
             t_buffer* b_core = buffer_create();
             buffer_add_int(b_core, 7);
@@ -246,7 +277,7 @@ context(test_planificador_handlers) {
             manejar_free(&ctx, sv_core[0]);
 
             int op_lib = recibir_operacion(sv_core[1]);
-            should_int(op_lib) be equal to(HANDSHAKE_EXITOSO);
+            should_int(op_lib) be equal to(OPERACION_SYSCALL_FREE_EXITOSO);
             t_buffer* b_resp = recibir_buffer(sv_core[1]);
             buffer_destroy(b_resp);
 

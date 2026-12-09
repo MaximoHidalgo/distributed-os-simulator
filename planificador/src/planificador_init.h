@@ -5,13 +5,13 @@
 void validarArgumentos(int argc);
 void iniciarPlanificador(t_contexto_planificador* ctx, char* codigoPath);
 void prepararPlanificador(t_contexto_planificador* ctx, int argc, char* pathConfig);
-void inicializarEstructurasDeControl(t_contexto_planificador* ctx, char* pathConfig);
+void inicializarConfiguracion(t_contexto_planificador* ctx, char* pathConfig);
 t_config* crearConfig(char* pathConfig);
 void validarConfig(t_config* config);
 t_log* crearLogger(char* nivelLog);
 void cargarConfiguracion(t_contexto_planificador* ctx, char* pathConfig);
 void cargarLogger(t_contexto_planificador* ctx);
-void iniciarlizarSemaforos(t_contexto_planificador* ctx);
+void iniciarlizarControladoresDeSincronizacion(t_contexto_planificador* ctx);
 void inicializarListas(t_contexto_planificador* ctx);
 
 #endif
