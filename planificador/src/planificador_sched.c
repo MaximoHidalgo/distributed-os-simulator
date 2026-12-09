@@ -193,7 +193,10 @@ int obtener_codigo_de_algoritmo(char* tipo_algoritmo){
 
 void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb, const char* motivo) {
     int64_t actual_time = temporal_gettime(pcb->times->tiempo_estado_actual);
+    
     log_info(ctx->logger, "## (%d) finalizó su ejecución con motivo de %s. Estadísticas: ", pcb->pid, motivo);
+    log_info(ctx->logger, "======================================================================");
+    log_info(ctx->logger, "========================= ESTADISTICAS ===============================");
     log_info(ctx->logger, "Tiempo total de ejecucion: %ld ms", (long)actual_time);
     log_info(ctx->logger, "Tiempo acumulado espera en READY: %ld ms", (long)pcb->times->acumulado_espera_ready);
     log_info(ctx->logger, "Tiempo acumulado en NEW: %ld ms", (long)pcb->times->acumulado_espera_new);
@@ -201,7 +204,7 @@ void imprimir_estadisticas_job(t_contexto_planificador* ctx, t_pcb* pcb, const c
     log_info(ctx->logger, "Cant. llamadas al sistema (syscalls): %d", pcb->cantidadesDeDatos->cantLlamadasAlSistema);
     log_info(ctx->logger, "Cant. page faults: %d", pcb->cantidadesDeDatos->cantPagFault);
     log_info(ctx->logger, "Cant. transiciones READY => EXEC: %d", pcb->cantidadesDeDatos->cantTransicionesReadyToExec);
-    log_info(ctx->logger, "----------------------------");
+    log_info(ctx->logger, "======================================================================");
 }
 
 t_pcb* seleccionar_proximo_ejecutar_unlocked(t_contexto_planificador* ctx) {
