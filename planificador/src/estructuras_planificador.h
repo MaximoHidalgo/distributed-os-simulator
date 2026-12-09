@@ -22,6 +22,7 @@ typedef struct {
     int socket;
     bool libre;
     int pid;
+    uint64_t dispatch_id;
 } t_core;
 
 typedef struct t_contexto_planificador {
@@ -96,6 +97,7 @@ typedef struct {
     t_contexto_planificador* ctx;
     int core_id;
     int pid;
+    uint64_t dispatch_id;
 } t_argumentos_quantum;
 
 typedef struct {

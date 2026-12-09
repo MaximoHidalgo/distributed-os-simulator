@@ -1,6 +1,8 @@
 #include "planificador_core.h"
 #include "planificador_handlers.h"
 
+static uint64_t next_dispatch_id = 1;
+
 static t_core* buscar_core_unlocked(t_contexto_planificador* ctx, int core_id, int* index) {
     for (int i = 0; i < list_size(ctx->cores); i++) {
         t_core* core = list_get(ctx->cores, i);
@@ -22,6 +24,7 @@ bool registrar_core(t_contexto_planificador* ctx, int core_id, int socket) {
     core->socket = socket;
     core->libre = true;
     core->pid = -1;
+    core->dispatch_id = 0;
 
     pthread_mutex_lock(&ctx->m_cores);
     if (buscar_core_unlocked(ctx, core_id, NULL) != NULL) {
@@ -54,13 +57,17 @@ bool enviar_paquete_a_core(t_contexto_planificador* ctx, int core_id, int codigo
     return enviado;
 }
 
-bool despachar_proceso_a_core(t_contexto_planificador* ctx, int core_id, int pid, t_buffer* buffer) {
+bool despachar_proceso_a_core(t_contexto_planificador* ctx, int core_id, int pid, t_buffer* buffer,uint64_t* out_dispatch_id) {
     pthread_mutex_lock(&ctx->m_cores);
     t_core* core = buscar_core_unlocked(ctx, core_id, NULL);
     bool enviado = core != NULL && core->socket != -1;
     if (enviado) {
         core->libre = false;
         core->pid = pid;
+        core->dispatch_id = next_dispatch_id++;
+         if (out_dispatch_id != NULL) {
+            *out_dispatch_id = core->dispatch_id;
+        }
         enviar_paquete(core->socket, EJECUTAR_PROCESO, buffer);
     }
     pthread_mutex_unlock(&ctx->m_cores);
@@ -87,6 +94,7 @@ void marcar_core_libre(t_contexto_planificador* ctx, int core_id) {
     if (core != NULL) {
         core->libre = true;
         core->pid = -1;
+        core->dispatch_id = 0;
     }
     pthread_mutex_unlock(&ctx->m_cores);
 }
@@ -101,13 +109,22 @@ void marcar_core_ejecutando(t_contexto_planificador* ctx, int core_id, int pid) 
     pthread_mutex_unlock(&ctx->m_cores);
 }
 
-bool enviar_interrupcion_si_ejecutando(t_contexto_planificador* ctx, int core_id, int pid, int codigo) {
+bool enviar_interrupcion_si_ejecutando(t_contexto_planificador* ctx, int core_id, int pid, int codigo,uint64_t dispatch_id) {
     pthread_mutex_lock(&ctx->m_cores);
     t_core* core = buscar_core_unlocked(ctx, core_id, NULL);
-    bool enviada = core != NULL && !core->libre && core->pid == pid;
+    bool enviada = core != NULL && !core->libre && core->pid == pid && core->dispatch_id == dispatch_id;
     if (enviada) enviar_codigo(core->socket, codigo);
     pthread_mutex_unlock(&ctx->m_cores);
     return enviada;
+}
+
+static void invalidar_dispatch_core(t_contexto_planificador* ctx, int core_id) {
+    pthread_mutex_lock(&ctx->m_cores);
+    t_core* core = buscar_core_unlocked(ctx, core_id, NULL);
+    if (core != NULL) {
+        core->dispatch_id = 0;
+    }
+    pthread_mutex_unlock(&ctx->m_cores);
 }
 
 void* atender_core(void* arg) {
@@ -143,12 +160,15 @@ void* atender_core(void* arg) {
 
         switch (op_code) {
             case FIN_QUANTUM:
+                invalidar_dispatch_core(ctx, core_id);
                 manejar_fin_quantum(ctx, socket_cliente, core_id);
                 break;
             case FIN_PROCESO:
+                invalidar_dispatch_core(ctx, core_id);
                 manejar_fin_proceso(ctx, socket_cliente, core_id);
                 break;
             case PAGE_FAULT:
+                invalidar_dispatch_core(ctx, core_id);
                 manejar_page_fault(ctx, socket_cliente, core_id);
                 break;
             case SYSCALL_LOAD_BATCH:
@@ -157,6 +177,7 @@ void* atender_core(void* arg) {
             case SYSCALL_SAVE_CHECKPOINT:
             case SYSCALL_LOAD_CHECKPOINT:
             case SYSCALL_DELETE_CHECKPOINT:
+                invalidar_dispatch_core(ctx, core_id);
                 manejar_syscalls_bloqueantes(ctx, socket_cliente, core_id, op_code);
                 break;
             case SYSCALL_INIT_JOB:
