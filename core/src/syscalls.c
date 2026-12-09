@@ -28,8 +28,12 @@ int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx)
         
         asignar_valor_a_registro(job->ctx_ejecucion, instr->parametro1, dir_logica);
         return 0;
+    } else if (op_code == OPERACION_SYSCALL_ALLOC_FALLIDO) {
+        return desalojar_por_syscall(job, ctx, "Falta de Memoria", DESALOJO_EXIT);
+    } else if (op_code == OPERACION_SYSCALL_ALLOC_ERROR_PROTOCOLO) {
+        return desalojar_por_syscall(job, ctx, "Respuesta inválida del Planificador para ALLOC", DESALOJO_EXIT);
     } else {
-        return desalojar_por_syscall(job, ctx, "Falta de Memoria", DESALOJO_EXIT); // Termina por Out of Memory
+        return desalojar_por_syscall(job, ctx, "Respuesta desconocida del Planificador para ALLOC", DESALOJO_EXIT);
     }
 }
 

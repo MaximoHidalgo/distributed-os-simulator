@@ -170,7 +170,7 @@ context(test_planificador_handlers) {
             enviar_codigo(sv_placa[1], OPERACION_ASIGNAR_ESPACIO_EXITOSO);
             t_buffer* b_placa_resp = buffer_create();
             buffer_add_int(b_placa_resp, 256);
-            enviar_paquete(sv_placa[1], ASIGNAR_ESPACIO, b_placa_resp);
+            enviar_paquete(sv_placa[1], DIRECCION_ASIGNADA, b_placa_resp);
             buffer_destroy(b_placa_resp);
 
             // Core envia pedido de ALLOC
@@ -224,6 +224,37 @@ context(test_planificador_handlers) {
             recibir_operacion(sv_placa[1]);
             t_buffer* b_p = recibir_buffer(sv_placa[1]);
             buffer_destroy(b_p);
+
+            destruir_pcb(pcb);
+            list_clean(ctx.cola_exec);
+        } end
+
+        it("manejar_alloc rechaza una respuesta Placa con opcode inesperado") {
+            t_pcb* pcb = crear_pcb(&ctx, 8);
+            list_add(ctx.cola_exec, pcb);
+
+            enviar_codigo(sv_placa[1], OPERACION_ASIGNAR_ESPACIO_EXITOSO);
+            t_buffer* respuesta_inesperada = buffer_create();
+            buffer_add_int(respuesta_inesperada, 123);
+            enviar_paquete(sv_placa[1], MENSAJE, respuesta_inesperada);
+            buffer_destroy(respuesta_inesperada);
+
+            t_buffer* b_core = buffer_create();
+            buffer_add_int(b_core, 8);
+            buffer_add_int(b_core, 64);
+            enviar_paquete(sv_core[1], SYSCALL_ALLOC, b_core);
+            buffer_destroy(b_core);
+
+            recibir_operacion(sv_core[0]);
+            manejar_alloc(&ctx, sv_core[0]);
+
+            int respuesta_core = recibir_operacion(sv_core[1]);
+            should_int(respuesta_core) be equal to(OPERACION_SYSCALL_ALLOC_ERROR_PROTOCOLO);
+            should_string(pcb->motivo_fin) be equal to("ERROR_PROTOCOLO_PLACA");
+
+            recibir_operacion(sv_placa[1]);
+            t_buffer* pedido_placa = recibir_buffer(sv_placa[1]);
+            buffer_destroy(pedido_placa);
 
             destruir_pcb(pcb);
             list_clean(ctx.cola_exec);

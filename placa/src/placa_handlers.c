@@ -240,7 +240,7 @@ void procesar_asignar_espacio(t_contexto_placa* ctx, int socket_cliente) {
         enviar_codigo(socket_cliente, OPERACION_ASIGNAR_ESPACIO_EXITOSO);
         t_buffer* resp_buf = buffer_create();
         buffer_add_int(resp_buf, res); 
-        enviar_paquete(socket_cliente, ASIGNAR_ESPACIO, resp_buf);
+        enviar_paquete(socket_cliente, DIRECCION_ASIGNADA, resp_buf);
         buffer_destroy(resp_buf);
     } else {
         enviar_codigo(socket_cliente, OPERACION_ASIGNAR_ESPACIO_FALLIDO);

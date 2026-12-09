@@ -410,8 +410,19 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
     
     int op_placa = recibir_operacion(ctx->socket_placa);
     if (op_placa == OPERACION_ASIGNAR_ESPACIO_EXITOSO) {
-        (void)recibir_operacion(ctx->socket_placa); // Consumir opcode ASIGNAR_ESPACIO enviado por Placa
+        int op_respuesta_placa = recibir_operacion(ctx->socket_placa);
         t_buffer* buf_resp_placa = recibir_buffer(ctx->socket_placa);
+        if (op_respuesta_placa != DIRECCION_ASIGNADA) {
+            log_error(ctx->logger,
+                      "Respuesta inesperada de Placa para ALLOC (PID %d): se esperaba el paquete DIRECCION_ASIGNADA y llegó el opcode %d",
+                      pid, op_respuesta_placa);
+            buffer_destroy(buf_resp_placa);
+            pthread_mutex_unlock(&ctx->m_placa_sync);
+            establecer_motivo_fin(ctx, pid, "ERROR_PROTOCOLO_PLACA");
+            enviar_codigo(socket_cliente, OPERACION_SYSCALL_ALLOC_ERROR_PROTOCOLO);
+            return;
+        }
+
         t_buffer_reader* rp = buffer_reader_create(buf_resp_placa);
         int dir_logica = buffer_read_int(rp);
         buffer_reader_destroy(rp);
@@ -422,6 +433,8 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
         buffer_add_int(buf_resp_core, dir_logica);
         enviar_paquete(socket_cliente, OPERACION_SYSCALL_ALLOC_EXITOSO, buf_resp_core);
         buffer_destroy(buf_resp_core);
+        log_info(ctx->logger, "## (%d) - Syscall ALLOC exitosa - Tamaño: %d - Dirección lógica: %d",
+                 pid, tamanio, dir_logica);
     } else {
         pthread_mutex_unlock(&ctx->m_placa_sync);
         establecer_motivo_fin(ctx, pid, "OUT_OF_MEMORY");

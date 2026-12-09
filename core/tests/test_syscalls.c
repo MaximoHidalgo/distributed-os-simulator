@@ -89,6 +89,19 @@ context(test_core_syscalls) {
             buffer_destroy(sol);
         } end
 
+        it("syscall_alloc con respuesta de protocolo inválida termina el proceso") {
+            enviar_codigo(sv_plani[1], OPERACION_SYSCALL_ALLOC_ERROR_PROTOCOLO);
+
+            t_instruccion instr = { "ALLOC", "AX", "64", NULL, NULL };
+            int desalojo = syscall_alloc(&instr, &job, &ctx);
+
+            should_int(desalojo) be equal to(DESALOJO_EXIT);
+
+            recibir_operacion(sv_plani[1]);
+            t_buffer* sol = recibir_buffer(sv_plani[1]);
+            buffer_destroy(sol);
+        } end
+
         it("syscall_free envia pedido de liberacion al planificador") {
             ctx_ejec.BX = 256;
             t_buffer* resp = buffer_create();

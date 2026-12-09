@@ -101,12 +101,12 @@ context(test_placa_handlers) {
             recibir_operacion(sv_plani[1]);
             procesar_asignar_espacio(&ctx, sv_plani[1]);
 
-            // procesar_asignar_espacio envia primero su confirmacion y luego paquete ASIGNAR_ESPACIO
+            // procesar_asignar_espacio envia primero su confirmacion y luego la direccion asignada
             int cod_hs = recibir_operacion(sv_plani[0]);
             should_int(cod_hs) be equal to(OPERACION_ASIGNAR_ESPACIO_EXITOSO);
 
             int op_asig = recibir_operacion(sv_plani[0]);
-            should_int(op_asig) be equal to(ASIGNAR_ESPACIO);
+            should_int(op_asig) be equal to(DIRECCION_ASIGNADA);
 
             t_buffer* resp_asig = recibir_buffer(sv_plani[0]);
             t_buffer_reader* r_asig = buffer_reader_create(resp_asig);
