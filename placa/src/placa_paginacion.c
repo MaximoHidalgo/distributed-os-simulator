@@ -118,7 +118,7 @@ static t_pagina* elegir_victima_lru(t_contexto_placa* ctx, int frames_totales) {
 
 static t_pagina* elegir_victima_clock_m(t_contexto_placa* ctx, int frames_totales) {
     t_pagina* victima = NULL;
-    while(victima == NULL) {
+    for (int vueltas = 0; vueltas < 2 && victima == NULL; vueltas++) {
         int puntero_inicial = ctx->puntero_clock;
         do {
             t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[ctx->puntero_clock];
@@ -145,7 +145,9 @@ static t_pagina* elegir_victima_clock_m(t_contexto_placa* ctx, int frames_totale
         } while(ctx->puntero_clock != puntero_inicial);
     }
     
-    ctx->puntero_clock = (victima->frame + 1) % frames_totales;
+    if (victima != NULL) {
+        ctx->puntero_clock = (victima->frame + 1) % frames_totales;
+    }
     return victima;
 }
 
@@ -193,7 +195,8 @@ static t_pagina* buscar_o_crear_pagina(t_contexto_placa* ctx, int pid, int nro_p
     if (!tp) {
         tp = malloc(sizeof(t_tabla_pagina));
         tp->paginas = list_create();
-        dictionary_put(ctx->tablas_paginas, strdup(key_pid), tp);
+        tp->asignaciones = dictionary_create();
+        dictionary_put(ctx->tablas_paginas, key_pid, tp);
     }
     
     t_pagina* pag = NULL;
@@ -222,8 +225,12 @@ static t_pagina* buscar_o_crear_pagina(t_contexto_placa* ctx, int pid, int nro_p
     return pag;
 }
 
-static void reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pagina, int* frame_libre) {
+static bool reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pagina, int* frame_libre) {
     t_pagina* victima = elegir_victima_reemplazo(ctx);
+    if (victima == NULL) {
+        log_error(ctx->logger, "No hay paginas deslockeadas disponibles para reemplazo (PID %d Pagina %d)", pid, nro_pagina);
+        return false;
+    }
     log_info(ctx->logger, "REEMPLAZO - PID %d Pagina %d a Offload, Victima PID %d Pagina %d (Frame %d)", pid, nro_pagina, victima->pid, victima->nro_pagina, victima->frame);
     
     usleep(ctx->retardo_offload * 1000); 
@@ -237,6 +244,7 @@ static void reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pag
     victima->modificado = false;
     
     *frame_libre = victima->frame;
+    return true;
 }
 
 void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
@@ -245,7 +253,10 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
     
     int frame_libre = buscar_marco_libre(ctx);
     if (frame_libre == -1) {
-        reemplazar_pagina_en_ram(ctx, pid, nro_pagina, &frame_libre);
+        if (!reemplazar_pagina_en_ram(ctx, pid, nro_pagina, &frame_libre)) {
+            pthread_mutex_unlock(&ctx->m_paginacion);
+            return;
+        }
     } else {
         log_info(ctx->logger, "RAM NO LLENA - Asignando marco libre %d a PID %d Pag %d", frame_libre, pid, nro_pagina);
     }

@@ -41,17 +41,27 @@ void procesar_crear_job(t_contexto_placa* ctx, int socket_cliente) {
     int pid = buffer_read_int(reader);
     char* path = buffer_read_string(reader);
     
+    char full_path[512] = "";
     FILE* f = fopen(path, "r");
+    const char* path_abierto = path;
     if (f == NULL && ctx->path_instrucciones != NULL) {
-        char full_path[512];
-        snprintf(full_path, sizeof(full_path), "%s/%s", ctx->path_instrucciones, path);
+        size_t len_base = strlen(ctx->path_instrucciones);
+        bool tiene_barra = len_base > 0 && ctx->path_instrucciones[len_base - 1] == '/';
+        snprintf(full_path, sizeof(full_path), "%s%s%s", ctx->path_instrucciones, tiene_barra ? "" : "/", path);
         f = fopen(full_path, "r");
+        if (f != NULL) {
+            path_abierto = full_path;
+        }
     }
     if (f != NULL) {
         t_list* instrucciones = list_create();
         char linea[256];
-        while(fgets(linea, sizeof(linea), f) != NULL) {
-            if(linea[strlen(linea)-1] == '\n') linea[strlen(linea)-1] = '\0';
+        while (fgets(linea, sizeof(linea), f) != NULL) {
+            size_t len = strlen(linea);
+            while (len > 0 && (linea[len - 1] == '\n' || linea[len - 1] == '\r')) {
+                linea[--len] = '\0';
+            }
+            if (len == 0) continue;
             list_add(instrucciones, string_duplicate(linea));
         }
         fclose(f);
@@ -60,11 +70,11 @@ void procesar_crear_job(t_contexto_placa* ctx, int socket_cliente) {
         pthread_mutex_lock(&ctx->m_paginacion);
         dictionary_put(ctx->instrucciones_por_pid, key_pid, instrucciones);
         pthread_mutex_unlock(&ctx->m_paginacion);
-        log_info(ctx->logger, "Instrucciones cargadas para PID %d desde %s", pid, path);
+        log_info(ctx->logger, "Instrucciones cargadas para PID %d desde %s", pid, path_abierto);
         
         crear_job_en_memoria(ctx, pid);
     } else {
-        log_error(ctx->logger, "No se pudo abrir el archivo %s para PID %d", path, pid);
+        log_error(ctx->logger, "No se pudo abrir el archivo '%s' (ni '%s') para PID %d", path, full_path, pid);
     }
     
     free(path);
@@ -92,11 +102,13 @@ void procesar_leer_instruccion(t_contexto_placa* ctx, int socket_cliente, int co
     pthread_mutex_lock(&ctx->m_paginacion);
     t_list* instrucciones = dictionary_get(ctx->instrucciones_por_pid, key_pid);
     
-    char* instr_text = "EXIT";
+    char* instr_copia = NULL;
     if (instrucciones != NULL && pc >= 0 && pc < list_size(instrucciones)) {
-        instr_text = list_get(instrucciones, pc);
-        log_info(ctx->logger, "CORE %d pidio instruccion PID: %d, PC: %d -> '%s'", core_id, jid, pc, instr_text);
+        char* instr_text = list_get(instrucciones, pc);
+        instr_copia = string_duplicate(instr_text);
+        log_info(ctx->logger, "CORE %d pidio instruccion PID: %d, PC: %d -> '%s'", core_id, jid, pc, instr_copia);
     } else {
+        instr_copia = string_duplicate("EXIT");
         log_warning(ctx->logger, "Instruccion no encontrada o PC fuera de limite para PID %d PC %d", jid, pc);
     }
     pthread_mutex_unlock(&ctx->m_paginacion);
@@ -106,9 +118,10 @@ void procesar_leer_instruccion(t_contexto_placa* ctx, int socket_cliente, int co
     }
 
     t_buffer* resp_buf = buffer_create();
-    buffer_add_string(resp_buf, instr_text);
+    buffer_add_string(resp_buf, instr_copia);
     enviar_paquete(socket_cliente, LEER_INSTRUCCION, resp_buf);
     buffer_destroy(resp_buf);
+    free(instr_copia);
     
     buffer_reader_destroy(reader);
     buffer_destroy(buffer);
@@ -164,19 +177,32 @@ void procesar_leer_memoria(t_contexto_placa* ctx, int socket_cliente, int core_i
     log_info(ctx->logger, "CORE %d solicita LEER_MEMORIA (PID %d, %d accesos físicos)", core_id, jid, cant_dfs);
     usleep(ctx->retardo_memoria * 1000);
 
-    void* stream = malloc(1024);
-
+    void* stream = NULL;
     int total_leido = 0;
+    int frames_totales = ctx->tam_memoria / ctx->tam_pagina;
 
     pthread_mutex_lock(&ctx->m_memoria_ram);
     for(int i = 0; i < cant_dfs; i++) {
         int df = buffer_read_int(reader);
         int tam = buffer_read_int(reader);
+        if (df < 0 || tam < 0 || df + tam > ctx->tam_memoria) {
+            log_error(ctx->logger, "Acceso fuera de rango en LEER_MEMORIA (PID %d, df %d, tam %d)", jid, df, tam);
+            continue;
+        }
+        if (tam == 0) continue;
 
         int marco = df / ctx->tam_pagina;
-        t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[marco];
-        if (pag != NULL) pag->uso = true;
+        if (marco >= 0 && marco < frames_totales) {
+            t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[marco];
+            if (pag != NULL) pag->uso = true;
+        }
 
+        void* nuevo_stream = realloc(stream, total_leido + tam);
+        if (nuevo_stream == NULL) {
+            log_error(ctx->logger, "Error al reservar memoria en LEER_MEMORIA (PID %d)", jid);
+            break;
+        }
+        stream = nuevo_stream;
         memcpy((char*)stream + total_leido, (char*)ctx->memoria_principal + df, tam);
         total_leido += tam;
     }
@@ -202,17 +228,26 @@ void procesar_escribir_memoria(t_contexto_placa* ctx, int socket_cliente, int co
     log_info(ctx->logger, "CORE %d solicita ESCRIBIR_MEMORIA (PID %d, %d accesos físicos)", core_id, jid, cant_dfs);
     usleep(ctx->retardo_memoria * 1000);
 
+    int frames_totales = ctx->tam_memoria / ctx->tam_pagina;
     pthread_mutex_lock(&ctx->m_memoria_ram);
     for(int i = 0; i < cant_dfs; i++) {
         int df = buffer_read_int(reader);
         int tam = buffer_read_int(reader);
         void* datos = buffer_read_stream(reader, tam);
 
+        if (df < 0 || tam < 0 || df + tam > ctx->tam_memoria) {
+            log_error(ctx->logger, "Acceso fuera de rango en ESCRIBIR_MEMORIA (PID %d, df %d, tam %d)", jid, df, tam);
+            free(datos);
+            continue;
+        }
+
         int marco = df / ctx->tam_pagina;
-        t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[marco];
-        if (pag != NULL) {
-            pag->uso = true;
-            pag->modificado = true;
+        if (marco >= 0 && marco < frames_totales) {
+            t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[marco];
+            if (pag != NULL) {
+                pag->uso = true;
+                pag->modificado = true;
+            }
         }
 
         memcpy((char*)ctx->memoria_principal + df, datos, tam);

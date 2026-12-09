@@ -21,12 +21,19 @@ static void* atender_cliente(void* arg) {
     }
     
     if (modulo_id == CORE) {
+        if (core_id < 0 || core_id >= 10) {
+            log_error(ctx->logger, "CORE con ID invalido (%d) intento conectarse", core_id);
+            enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
+            liberarSocket(socket_cliente);
+            return NULL;
+        }
         ctx->socket_cores[core_id] = socket_cliente;
         log_info(ctx->logger, "Conexion de CORE %d aceptada en socket %d", core_id, socket_cliente);
     } else if (modulo_id == PLANIFICADOR) {
         log_info(ctx->logger, "Conexion de PLANIFICADOR aceptada en socket %d", socket_cliente);
     } else {
         log_error(ctx->logger, "Modulo desconocido intento conectarse");
+        enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
         liberarSocket(socket_cliente);
         return NULL;
     }
@@ -36,8 +43,12 @@ static void* atender_cliente(void* arg) {
     while (1) {
         int op_code = recibir_operacion(socket_cliente);
         if (op_code <= 0) {
-            log_error(ctx->logger, "Cliente desconectado");
-            if (modulo_id == CORE) ctx->socket_cores[core_id] = -1;
+            if (modulo_id == CORE) {
+                log_error(ctx->logger, "Cliente CORE %d desconectado (socket %d)", core_id, socket_cliente);
+                ctx->socket_cores[core_id] = -1;
+            } else {
+                log_error(ctx->logger, "Cliente PLANIFICADOR desconectado (socket %d)", socket_cliente);
+            }
             liberarSocket(socket_cliente);
             break;
         }
