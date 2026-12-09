@@ -68,3 +68,4 @@ _notas_y_explicaciones
 data/
 bin/
 *.pdf
+*:Zone.Identifier
