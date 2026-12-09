@@ -58,10 +58,12 @@ void* hilo_corto_plazo(void* arg) {
         list_add(ctx->cola_exec, pcb);
         pthread_mutex_unlock(&ctx->m_exec);
 
+        uint64_t dispatch_id = 0;
+
         t_buffer* buf = buffer_create();
         buffer_add_int(buf, pcb->pid);
         buffer_add_contexto(buf, &pcb->registros);
-        bool enviado = despachar_proceso_a_core(ctx, core_id, pcb->pid, buf);
+        bool enviado = despachar_proceso_a_core(ctx, core_id, pcb->pid, buf, &dispatch_id);
         buffer_destroy(buf);
 
         if (!enviado) {
@@ -88,6 +90,7 @@ void* hilo_corto_plazo(void* arg) {
             args->ctx = ctx;
             args->core_id = core_id;
             args->pid = pcb->pid;
+            args->dispatch_id = dispatch_id; 
             pthread_t hilo_q;
             pthread_create(&hilo_q, NULL, hilo_timer_quantum, args);
             pthread_detach(hilo_q);

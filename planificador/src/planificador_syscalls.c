@@ -287,12 +287,15 @@ void* hilo_timer_quantum(void* arg) {
     t_contexto_planificador* ctx = args->ctx;
     int core_id = args->core_id;
     int pid = args->pid;
+    uint64_t dispatch_id = args->dispatch_id;
     free(args);
 
     usleep(ctx->quantum * 1000); // Wait quantum
 
-    if (enviar_interrupcion_si_ejecutando(ctx, core_id, pid, FIN_QUANTUM)) {
-        log_info(ctx->logger, "Enviando FIN_QUANTUM a Core %d (PID %d)", core_id, pid);
+    if (enviar_interrupcion_si_ejecutando(ctx, core_id, pid, FIN_QUANTUM,dispatch_id)) {
+         log_info(ctx->logger, "Enviando FIN_QUANTUM a Core %d (PID %d, dispatch %llu)",
+                  core_id, pid, (unsigned long long)dispatch_id);
+        //log_info(ctx->logger, "Enviando FIN_QUANTUM a Core %d (PID %d)", core_id, pid);
     }
     return NULL;
 }
