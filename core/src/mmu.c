@@ -85,6 +85,8 @@ static int solicitar_lectura_placa(t_contexto_core* ctx, uint32_t jid, t_list* f
         t_traduccion_fisica* t = list_get(fisicas, i);
         buffer_add_int(buf, t->dir_fisica);
         buffer_add_int(buf, t->tam_a_leer);
+        log_info(ctx->logger, "## JID: %u - Acción: Lectura - Dirección Física: %u - Tamaño: %u",
+                 jid, t->dir_fisica, t->tam_a_leer);
     }
     
     enviar_paquete(ctx->socket_placa, LEER_MEMORIA, buf);
@@ -126,6 +128,8 @@ static int solicitar_escritura_placa(t_contexto_core* ctx, uint32_t jid, t_list*
         buffer_add_int(buf, t->dir_fisica);
         buffer_add_int(buf, t->tam_a_leer);
         buffer_add_stream(buf, src + offset, t->tam_a_leer);
+        log_info(ctx->logger, "## JID: %u - Acción: Escritura - Dirección Física: %u - Tamaño: %u",
+                 jid, t->dir_fisica, t->tam_a_leer);
         offset += t->tam_a_leer;
     }
     

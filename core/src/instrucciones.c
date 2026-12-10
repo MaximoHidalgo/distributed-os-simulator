@@ -91,7 +91,7 @@ int instr_exit(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* c
 // -------------------------------------------------------------
 
 int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
-    log_info(ctx->logger, "## JID: %d - Ejecutando: FORWARD", job->jid);
+    log_debug(ctx->logger, "## JID: %d - Detalle FORWARD", job->jid);
     uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
     uint32_t dir_entradas = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
     uint32_t dir_salida = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
@@ -116,7 +116,7 @@ int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_contexto_core
 }
 
 int instr_backward(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
-    log_info(ctx->logger, "## JID: %d - Ejecutando: BACKWARD", job->jid);
+    log_debug(ctx->logger, "## JID: %d - Detalle BACKWARD", job->jid);
     uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
     uint32_t dir_activaciones = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
     uint32_t dir_gradientes = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
@@ -140,7 +140,7 @@ int instr_backward(t_instruccion* instruccion, t_job_actual* job, t_contexto_cor
 }
 
 int instr_update(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx) {
-    log_info(ctx->logger, "## JID: %d - Ejecutando: UPDATE", job->jid);
+    log_debug(ctx->logger, "## JID: %d - Detalle UPDATE", job->jid);
     uint32_t dir_gradientes = leer_registro(job->ctx_ejecucion, instruccion->parametro1);
     uint32_t dir_estado = leer_registro(job->ctx_ejecucion, instruccion->parametro2);
     uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
