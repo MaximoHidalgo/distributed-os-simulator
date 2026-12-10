@@ -217,7 +217,8 @@ static t_pagina* buscar_o_crear_pagina(t_contexto_placa* ctx, int pid, int nro_p
         int bloque = buscar_bloque_offload_libre(ctx);
         if (bloque == -1) {
             log_error(ctx->logger, "OUT OF MEMORY: Archivo de Offload Lleno. No se pueden alojar mas paginas.");
-            exit(EXIT_FAILURE);
+            free(pag);
+            return NULL;
         }
         pag->bloque_offload = bloque;
         pag->lockeado = false;
@@ -232,7 +233,8 @@ static bool reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pag
         log_error(ctx->logger, "No hay paginas deslockeadas disponibles para reemplazo (PID %d Pagina %d)", pid, nro_pagina);
         return false;
     }
-    log_info(ctx->logger, "REEMPLAZO - PID %d Pagina %d a Offload, Victima PID %d Pagina %d (Frame %d, M=%d)", pid, nro_pagina, victima->pid, victima->nro_pagina, victima->frame, victima->modificado ? 1 : 0);
+    log_info(ctx->logger, "## Reemplazo - Marco: %d - JID Víctima: %d - Página Víctima: %d",
+             victima->frame, victima->pid, victima->nro_pagina);
     
     if (victima->modificado) {
         usleep(ctx->retardo_offload * 1000); 
@@ -240,6 +242,7 @@ static bool reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pag
         void* ram_src = ctx->memoria_principal + (victima->frame * ctx->tam_pagina);
         escribir_bloque_offload(ctx, victima->bloque_offload, ram_src);
         pthread_mutex_unlock(&ctx->m_memoria_ram);
+        log_info(ctx->logger, "## JID: %d - Bajada al Offload - Página: %d", victima->pid, victima->nro_pagina);
     }
     
     victima->presente = false;
@@ -253,6 +256,10 @@ static bool reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pag
 void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
     pthread_mutex_lock(&ctx->m_paginacion);
     t_pagina* pag = buscar_o_crear_pagina(ctx, pid, nro_pagina);
+    if (pag == NULL) {
+        pthread_mutex_unlock(&ctx->m_paginacion);
+        return;
+    }
     
     int frame_libre = buscar_marco_libre(ctx);
     if (frame_libre == -1) {
@@ -261,7 +268,7 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
             return;
         }
     } else {
-        log_info(ctx->logger, "RAM NO LLENA - Asignando marco libre %d a PID %d Pag %d", frame_libre, pid, nro_pagina);
+        log_debug(ctx->logger, "RAM NO LLENA - Asignando marco libre %d a PID %d Pag %d", frame_libre, pid, nro_pagina);
     }
     
     usleep(ctx->retardo_offload * 1000); 
@@ -277,6 +284,7 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
     pag->tiempo_carga = obtener_tiempo_actual();
     
     ctx->paginas_en_ram[frame_libre] = pag;
+    log_info(ctx->logger, "## JID: %d - Subida a Memoria - Página: %d - Marco: %d", pid, nro_pagina, frame_libre);
     pthread_mutex_unlock(&ctx->m_paginacion);
 }
 
