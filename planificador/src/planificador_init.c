@@ -59,7 +59,7 @@ t_config* crearConfig(char* pathConfig){
 }   
 // --------------------------------------------------------------------------------------------
 void validarConfig(t_config* config){
-    if ((!config_has_property(config, "ALGORITMO_PLANIFICACION") ||
+    if (!config_has_property(config, "ALGORITMO_PLANIFICACION") ||
         !config_has_property(config, "RR_QUANTUM") ||
         !config_has_property(config, "HRRN_ALFA") ||
         !config_has_property(config, "ESTIMACION_INICIAL") ||
@@ -71,8 +71,8 @@ void validarConfig(t_config* config){
         !config_has_property(config, "PATH_DATOS") ||
         !config_has_property(config, "RETARDO_LOADER") ||
         !config_has_property(config, "PATH_REPORTES") ||
-        !config_has_property(config, "PUERTO_ESCUCHA")) && (
-        !config_has_property(config, "LOG_LEVEL"))
+        !config_has_property(config, "PUERTO_ESCUCHA") ||
+        !config_has_property(config, "LOG_LEVEL")
     ) {
         config_destroy(config);
         perror("ERROR: Faltan claves criticas en el archivo de configuracion del Planificador\n");
@@ -94,7 +94,7 @@ t_log* crearLogger(char* nivelLog){
     t_log* logger = log_create("PLANIFICADOR.log", "PLANIFICADOR", 1, log_level_from_string(nivelLog));
     if(logger==NULL){
         perror("Error: No se pudo crear el logger.\n");
-        log_destroy(logger);
+        exit(EXIT_FAILURE);
     }
     return logger; 
 }

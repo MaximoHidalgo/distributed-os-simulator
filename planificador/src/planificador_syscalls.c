@@ -29,9 +29,10 @@ void* hilo_servicio_loader(void* arg) {
                     size_total += tf->tam_a_leer;
                 }
                 
-                void* buffer = malloc(size_total);
-                memset(buffer, 0, size_total);
-                fread(buffer, 1, size_total, f);
+                void* buffer = calloc(1, size_total > 0 ? size_total : 1);
+                if (size_total > 0) {
+                    fread(buffer, 1, size_total, f);
+                }
                 fclose(f);
                 
                 pthread_mutex_lock(&ctx->m_placa_sync);
@@ -44,18 +45,20 @@ void* hilo_servicio_loader(void* arg) {
                     t_traduccion_fisica* tf = list_get(args->fisicas, i);
                     buffer_add_int(buf, tf->dir_fisica);
                     buffer_add_int(buf, tf->tam_a_leer);
-                    buffer_add_stream(buf, buffer + offset, tf->tam_a_leer);
+                    buffer_add_stream(buf, (char*)buffer + offset, tf->tam_a_leer);
+                    log_info(ctx->logger, "## (%d) - Escritura - Dirección Física: %d - Tamaño: %d",
+                             args->pcb->pid, tf->dir_fisica, tf->tam_a_leer);
                     offset += tf->tam_a_leer;
                 }
                 
                 enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf);
                 buffer_destroy(buf);
                 
-                (void)recibir_operacion(ctx->socket_placa);
-                t_buffer* resp = recibir_buffer(ctx->socket_placa);
-                buffer_destroy(resp);
+                if (recibir_operacion(ctx->socket_placa) > 0) {
+                    t_buffer* resp = recibir_buffer(ctx->socket_placa);
+                    buffer_destroy(resp);
+                }
                 pthread_mutex_unlock(&ctx->m_placa_sync);
-                //aca podria ir un for para loggear las operaciones de escritura de placa
                 free(buffer);
             } else {
                 log_error(ctx->logger, "No se pudo abrir el archivo %s", full_path);
@@ -104,18 +107,17 @@ void* hilo_servicio_labeler(void* arg) {
                 size_total += tf->tam_a_leer;
             }
             log_info(ctx->logger, "## (%d) - Ingrese %d caracteres:", args->pcb->pid, size_total);
-            //printf("\n## JID: %d - Ingrese %d caracteres: ", args->pcb->pid, size_total);
+            fflush(stdout);
             char* input = calloc(1, size_total + 256);
             if (fgets(input, size_total + 256, stdin)) {
                 input[strcspn(input, "\r\n")] = 0;
             }
             
             // Pad or truncate
-            void* buffer = malloc(size_total);
-            memset(buffer, 0, size_total);
+            void* buffer = calloc(1, size_total > 0 ? size_total : 1);
             int copy_len = strlen(input);
             if (copy_len > size_total) copy_len = size_total;
-            memcpy(buffer, input, copy_len);
+            if (copy_len > 0) memcpy(buffer, input, copy_len);
             free(input);
             
             pthread_mutex_lock(&ctx->m_placa_sync);
@@ -128,16 +130,19 @@ void* hilo_servicio_labeler(void* arg) {
                 t_traduccion_fisica* tf = list_get(args->fisicas, i);
                 buffer_add_int(buf, tf->dir_fisica);
                 buffer_add_int(buf, tf->tam_a_leer);
-                buffer_add_stream(buf, buffer + offset, tf->tam_a_leer);
+                buffer_add_stream(buf, (char*)buffer + offset, tf->tam_a_leer);
+                log_info(ctx->logger, "## (%d) - Escritura - Dirección Física: %d - Tamaño: %d",
+                         args->pcb->pid, tf->dir_fisica, tf->tam_a_leer);
                 offset += tf->tam_a_leer;
             }
             
             enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf);
             buffer_destroy(buf);
             
-            (void)recibir_operacion(ctx->socket_placa);
-            t_buffer* resp = recibir_buffer(ctx->socket_placa);
-            buffer_destroy(resp);
+            if (recibir_operacion(ctx->socket_placa) > 0) {
+                t_buffer* resp = recibir_buffer(ctx->socket_placa);
+                buffer_destroy(resp);
+            }
             pthread_mutex_unlock(&ctx->m_placa_sync);
             
             free(buffer);
@@ -156,7 +161,7 @@ void* hilo_servicio_labeler(void* arg) {
             pthread_mutex_unlock(&ctx->m_blocked);
 
             encolar_en_ready(ctx, args->pcb);
-            log_info(ctx->logger, "## %d finalizó LABEL y pasa a READY", args->pcb->pid);
+            log_info(ctx->logger, "## (%d) finalizó LABEL y pasa a READY", args->pcb->pid);
 
             free(args->param);
             list_destroy_and_destroy_elements(args->fisicas, free);
@@ -188,26 +193,33 @@ void* hilo_servicio_logger(void* arg) {
                 t_traduccion_fisica* tf = list_get(args->fisicas, i);
                 buffer_add_int(buf, tf->dir_fisica);
                 buffer_add_int(buf, tf->tam_a_leer);
+                log_info(ctx->logger, "## (%d) - Lectura - Dirección Física: %d - Tamaño: %d",
+                         args->pcb->pid, tf->dir_fisica, tf->tam_a_leer);
             }
             
             enviar_paquete(ctx->socket_placa, LEER_MEMORIA, buf);
             buffer_destroy(buf);
             
-            (void)recibir_operacion(ctx->socket_placa);
-            t_buffer* resp = recibir_buffer(ctx->socket_placa);
-            t_buffer_reader* r = buffer_reader_create(resp);
-            int total_leido = buffer_read_int(r);
-            void* datos = buffer_read_stream(r, total_leido);
-            buffer_reader_destroy(r);
-            buffer_destroy(resp);
+            int op_placa = recibir_operacion(ctx->socket_placa);
+            int total_leido = 0;
+            void* datos = NULL;
+            if (op_placa == LEER_MEMORIA) {
+                t_buffer* resp = recibir_buffer(ctx->socket_placa);
+                t_buffer_reader* r = buffer_reader_create(resp);
+                total_leido = buffer_read_int(r);
+                if (total_leido > 0) {
+                    datos = buffer_read_stream(r, total_leido);
+                }
+                buffer_reader_destroy(r);
+                buffer_destroy(resp);
+            }
             pthread_mutex_unlock(&ctx->m_placa_sync);
             
             FILE* f = fopen(path_reportes, "a");
             if (f) {
-                //fprintf(f, "## JID: %d - ", args->pcb->pid);
                 fprintf(f, "## (%d) - ", args->pcb->pid);
                 unsigned char* ptr = (unsigned char*)datos;
-                for (int i=0; i<total_leido; i++) {
+                for (int i=0; i<total_leido && ptr != NULL; i++) {
                     fprintf(f, "%02X ", ptr[i]);
                 }
                 fprintf(f, "\n");
@@ -245,9 +257,13 @@ void* hilo_manejo_checkpoint(void* arg) {
     t_syscall_args* args = (t_syscall_args*)arg;
     t_contexto_planificador* ctx = args->ctx;
     t_pcb* pcb = args->pcb;
+    bool finalizar_job = false;
+    const char* motivo_error = "ERROR_STORAGE";
+    const char* nombre_servicio = "CHECKPOINT";
 
     if (args->operacion == SYSCALL_SAVE_CHECKPOINT) {
-        log_info(ctx->logger, "## (%d) inicia SAVE_CHECKPOINT (%s)", pcb->pid, args->param);
+        nombre_servicio = "SAVE_CHECKPOINT";
+        log_info(ctx->logger, "## (%d) inicia SAVE_CHECKPOINT", pcb->pid);
 
         // 1. Leer memoria desde Placa
         pthread_mutex_lock(&ctx->m_placa_sync);
@@ -258,6 +274,8 @@ void* hilo_manejo_checkpoint(void* arg) {
             t_traduccion_fisica* tf = list_get(args->fisicas, i);
             buffer_add_int(buf_leer, tf->dir_fisica);
             buffer_add_int(buf_leer, tf->tam_a_leer);
+            log_info(ctx->logger, "## (%d) - Lectura - Dirección Física: %d - Tamaño: %d",
+                     pcb->pid, tf->dir_fisica, tf->tam_a_leer);
         }
         enviar_paquete(ctx->socket_placa, LEER_MEMORIA, buf_leer);
         buffer_destroy(buf_leer);
@@ -297,12 +315,15 @@ void* hilo_manejo_checkpoint(void* arg) {
 
         free(datos);
         if (op_st == CHECKPOINT_OK) {
-            log_info(ctx->logger, "## (%d) SAVE_CHECKPOINT (%s) exitoso - Tamaño: %d", pcb->pid, args->param, total_leido);
+            log_debug(ctx->logger, "## (%d) SAVE_CHECKPOINT (%s) exitoso - Tamaño: %d", pcb->pid, args->param, total_leido);
         } else {
-            log_error(ctx->logger, "## (%d) SAVE_CHECKPOINT (%s) falló en Storage", pcb->pid, args->param);
+            log_error(ctx->logger, "## (%d) ERROR al ejecutar SAVE_CHECKPOINT (%s) en Storage - Finalizando Job", pcb->pid, args->param);
+            finalizar_job = true;
+            motivo_error = "ERROR_STORAGE_SAVE";
         }
     } else if (args->operacion == SYSCALL_LOAD_CHECKPOINT) {
-        log_info(ctx->logger, "## (%d) inicia LOAD_CHECKPOINT (%s)", pcb->pid, args->param);
+        nombre_servicio = "LOAD_CHECKPOINT";
+        log_info(ctx->logger, "## (%d) inicia LOAD_CHECKPOINT", pcb->pid);
 
         // 1. Solicitar checkpoint a Storage
         pthread_mutex_lock(&ctx->m_storage_sync);
@@ -351,6 +372,8 @@ void* hilo_manejo_checkpoint(void* arg) {
                 buffer_add_int(buf_esc, tf->dir_fisica);
                 buffer_add_int(buf_esc, tf->tam_a_leer);
                 buffer_add_stream(buf_esc, (char*)buffer_mem + offset, tf->tam_a_leer);
+                log_info(ctx->logger, "## (%d) - Escritura - Dirección Física: %d - Tamaño: %d",
+                         pcb->pid, tf->dir_fisica, tf->tam_a_leer);
                 offset += tf->tam_a_leer;
             }
             enviar_paquete(ctx->socket_placa, ESCRIBIR_MEMORIA, buf_esc);
@@ -363,13 +386,16 @@ void* hilo_manejo_checkpoint(void* arg) {
             pthread_mutex_unlock(&ctx->m_placa_sync);
 
             free(buffer_mem);
-            log_info(ctx->logger, "## (%d) LOAD_CHECKPOINT (%s) exitoso - Tamaño: %d", pcb->pid, args->param, tam_checkpoint);
+            log_debug(ctx->logger, "## (%d) LOAD_CHECKPOINT (%s) exitoso - Tamaño: %d", pcb->pid, args->param, tam_checkpoint);
         } else {
-            log_error(ctx->logger, "## (%d) LOAD_CHECKPOINT (%s) falló en Storage", pcb->pid, args->param);
+            log_error(ctx->logger, "## (%d) ERROR al ejecutar LOAD_CHECKPOINT (%s) en Storage - Finalizando Job", pcb->pid, args->param);
+            finalizar_job = true;
+            motivo_error = "ERROR_STORAGE_LOAD";
         }
         free(datos_st);
     } else if (args->operacion == SYSCALL_DELETE_CHECKPOINT) {
-        log_info(ctx->logger, "## (%d) inicia DELETE_CHECKPOINT (%s)", pcb->pid, args->param);
+        nombre_servicio = "DELETE_CHECKPOINT";
+        log_info(ctx->logger, "## (%d) inicia DELETE_CHECKPOINT", pcb->pid);
 
         pthread_mutex_lock(&ctx->m_storage_sync);
         t_buffer* buf_st = buffer_create();
@@ -385,9 +411,10 @@ void* hilo_manejo_checkpoint(void* arg) {
         pthread_mutex_unlock(&ctx->m_storage_sync);
 
         if (op_st == CHECKPOINT_OK) {
-            log_info(ctx->logger, "## (%d) DELETE_CHECKPOINT (%s) exitoso", pcb->pid, args->param);
+            log_debug(ctx->logger, "## (%d) DELETE_CHECKPOINT (%s) exitoso", pcb->pid, args->param);
         } else {
-            log_error(ctx->logger, "## (%d) DELETE_CHECKPOINT (%s) falló en Storage", pcb->pid, args->param);
+            // Según enunciado: fallo en DELETE_CHECKPOINT solo loguea error, NO finaliza el Job
+            log_error(ctx->logger, "## (%d) ERROR al ejecutar DELETE_CHECKPOINT (%s): checkpoint inexistente", pcb->pid, args->param);
         }
     }
 
@@ -406,8 +433,30 @@ void* hilo_manejo_checkpoint(void* arg) {
     list_remove_element(ctx->cola_blocked, pcb);
     pthread_mutex_unlock(&ctx->m_blocked);
 
-    encolar_en_ready(ctx, pcb);
-    log_info(ctx->logger, "## Ingresa PCB PID %d a READY (Post Checkpoint)", pcb->pid);
+    if (finalizar_job) {
+        strncpy(pcb->motivo_fin, motivo_error, sizeof(pcb->motivo_fin) - 1);
+        pcb->motivo_fin[sizeof(pcb->motivo_fin) - 1] = '\0';
+
+        cambiar_estado_pcb(ctx, pcb, ESTADO_EXIT);
+
+        pthread_mutex_lock(&ctx->m_exit);
+        list_add(ctx->cola_exit, pcb);
+        pthread_mutex_unlock(&ctx->m_exit);
+
+        imprimir_estadisticas_job(ctx, pcb, pcb->motivo_fin);
+
+        pthread_mutex_lock(&ctx->m_placa_sync);
+        t_buffer* buf_placa = buffer_create();
+        buffer_add_int(buf_placa, pcb->pid);
+        enviar_paquete(ctx->socket_placa, FINALIZAR_JOB, buf_placa);
+        buffer_destroy(buf_placa);
+        pthread_mutex_unlock(&ctx->m_placa_sync);
+
+        sem_post(&ctx->sem_multiprogramacion);
+    } else {
+        encolar_en_ready(ctx, pcb);
+        log_info(ctx->logger, "## (%d) finalizó %s y pasa a READY", pcb->pid, nombre_servicio);
+    }
 
     free(args->param);
     list_destroy_and_destroy_elements(args->fisicas, free);

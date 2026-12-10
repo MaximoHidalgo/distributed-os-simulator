@@ -39,8 +39,7 @@ void manejar_fin_quantum(t_contexto_planificador* ctx, int socket_cliente, int c
     buffer_reader_destroy(r);
     buffer_destroy(buf);
     
-    //log_info(ctx->logger, "## (%d) - Desalojado por fin de quantum", pid);
-    log_info(ctx->logger, "## Desalojo de PCB PID %d por Fin de Quantum en CORE %d", pid, core_id);
+    log_info(ctx->logger, "## (%d) - Desalojado por fin de quantum", pid);
 
     pthread_mutex_lock(&ctx->m_exec);
     t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid);
@@ -428,7 +427,7 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
         buffer_reader_destroy(rp);
         buffer_destroy(buf_resp_placa);
         pthread_mutex_unlock(&ctx->m_placa_sync);
-        incrementar_alloc(ctx, pid, tamanio);
+        registrar_alloc(ctx, pid, dir_logica, tamanio);
         t_buffer* buf_resp_core = buffer_create();
         buffer_add_int(buf_resp_core, dir_logica);
         enviar_paquete(socket_cliente, OPERACION_SYSCALL_ALLOC_EXITOSO, buf_resp_core);
@@ -464,6 +463,8 @@ void manejar_free(t_contexto_planificador* ctx, int socket_cliente) {
     
     (void)recibir_operacion(ctx->socket_placa);
     pthread_mutex_unlock(&ctx->m_placa_sync);
+
+    registrar_free(ctx, pid, dir_logica);
     
     t_buffer* buf_resp_core = buffer_create();
     enviar_paquete(socket_cliente, OPERACION_SYSCALL_FREE_EXITOSO, buf_resp_core);

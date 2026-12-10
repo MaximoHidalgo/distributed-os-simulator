@@ -31,6 +31,7 @@ void* hilo_corto_plazo(void* arg) {
 
         // Volver a verificar la cola ready por si las dudas (aunque no debería estar vacía)
         if (list_is_empty(ctx->cola_ready)) {
+            pthread_mutex_unlock(&ctx->m_ready);
             sem_post(&ctx->sem_cores_libres); // Devolvemos el permiso
             continue;
         }
@@ -54,6 +55,12 @@ void* hilo_corto_plazo(void* arg) {
         cambiar_estado_pcb(ctx, pcb, ESTADO_EXEC);
         
 
+        // Iniciar temporizador de ráfaga ANTES de despachar al Core para evitar race condition
+        if (pcb->times->tiempo_en_ejecucion != NULL) {
+            temporal_destroy(pcb->times->tiempo_en_ejecucion);
+        }
+        pcb->times->tiempo_en_ejecucion = temporal_create();
+
         pthread_mutex_lock(&ctx->m_exec);
         list_add(ctx->cola_exec, pcb);
         pthread_mutex_unlock(&ctx->m_exec);
@@ -71,18 +78,14 @@ void* hilo_corto_plazo(void* arg) {
             pthread_mutex_lock(&ctx->m_exec);
             remover_de_cola_por_pid(ctx->cola_exec, pcb->pid);
             pthread_mutex_unlock(&ctx->m_exec);
-            
+
+            if (pcb->times->tiempo_en_ejecucion != NULL) {
+                temporal_destroy(pcb->times->tiempo_en_ejecucion);
+                pcb->times->tiempo_en_ejecucion = NULL;
+            }
             encolar_en_ready(ctx, pcb);
             continue;
         }
-        //para inicar temporizador del tiempo en ejecucion del job
-        if (pcb->times->tiempo_en_ejecucion != NULL) {
-
-            temporal_destroy(pcb->times->tiempo_en_ejecucion);
-
-            }
-
-        pcb->times->tiempo_en_ejecucion = temporal_create();
 
         log_info(ctx->logger, "## Cambio de Contexto: Se ejecuta PCB PID: %d en CORE %d", pcb->pid, core_id);
         if (strcasecmp(ctx->algoritmo_planificacion, "RR") == 0) {

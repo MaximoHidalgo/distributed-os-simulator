@@ -147,7 +147,7 @@ void* atender_core(void* arg) {
     }
 
     enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
-    log_info(ctx->logger, "## Módulo: CORE %d conectado", core_id);
+    log_info(ctx->logger, "## Módulo: CORE %d", core_id);
     sem_post(&ctx->sem_cores_libres);
 
     while (1) {
