@@ -194,7 +194,10 @@ void procesar_leer_memoria(t_contexto_placa* ctx, int socket_cliente, int core_i
         int marco = df / ctx->tam_pagina;
         if (marco >= 0 && marco < frames_totales) {
             t_pagina* pag = (t_pagina*)ctx->paginas_en_ram[marco];
-            if (pag != NULL) pag->uso = true;
+            if (pag != NULL) {
+                pag->uso = true;
+                pag->tiempo_carga = obtener_tiempo_actual();
+            }
         }
 
         void* nuevo_stream = realloc(stream, total_leido + tam);
@@ -247,6 +250,7 @@ void procesar_escribir_memoria(t_contexto_placa* ctx, int socket_cliente, int co
             if (pag != NULL) {
                 pag->uso = true;
                 pag->modificado = true;
+                pag->tiempo_carga = obtener_tiempo_actual();
             }
         }
 
