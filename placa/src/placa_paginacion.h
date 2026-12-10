@@ -38,5 +38,6 @@ void liberar_espacio(t_contexto_placa* ctx, int pid, int dir_logica);
 void finalizar_job_en_memoria(t_contexto_placa* ctx, int pid);
 void deslockear_paginas(t_contexto_placa* ctx, int pid);
 t_pagina* elegir_victima_reemplazo(t_contexto_placa* ctx);
+long obtener_tiempo_actual(void);
 
 #endif

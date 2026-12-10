@@ -180,6 +180,7 @@ context(test_placa_paginacion) {
                 resolver_page_fault(&ctx, 10, i);
                 should_int(obtener_marco_de_pagina(&ctx, 10, i)) be equal to(i);
             }
+            deslockear_paginas(&ctx, 10);
 
             // Simulamos que la pagina 0 tiene uso=0 y modificado=0 para que sea victima de Clock
             char* pid_str = string_itoa(10);

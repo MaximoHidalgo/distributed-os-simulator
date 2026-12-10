@@ -69,3 +69,6 @@ data/
 bin/
 *.pdf
 *:Zone.Identifier
+Dockerfile.dev
+run_docker.ps1
+run_prueba_headless.sh

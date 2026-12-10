@@ -54,7 +54,9 @@ t_pcb* crear_pcb(t_contexto_planificador* ctx, int pid) {
     pcb->cantidadesDeDatos->cantPagFault = 0;
     pcb->cantidadesDeDatos->cantTransicionesReadyToExec = 0;
 
+    pcb->tamanioActualMemDinamica = 0;
     pcb->tamanioMaxMemDinamica = 0;
+    pcb->asignaciones_activas = dictionary_create();
     strncpy(pcb->motivo_fin, "EXIT", sizeof(pcb->motivo_fin) - 1);
     pcb->motivo_fin[sizeof(pcb->motivo_fin) - 1] = '\0';
     pcb->pid = pid;
@@ -98,6 +100,7 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path) {
     buffer_add_string(buf_placa, path);
     enviar_paquete(ctx->socket_placa, CREAR_JOB, buf_placa);
     buffer_destroy(buf_placa);
+    (void)recibir_operacion(ctx->socket_placa);
     pthread_mutex_unlock(&ctx->m_placa_sync);
 
     pthread_mutex_lock(&ctx->m_new);
@@ -121,13 +124,63 @@ void incrementar_alloc(t_contexto_planificador* ctx, int pid, int tamanio) {
     pthread_mutex_lock(&ctx->m_exec);
     t_pcb* pcb = buscar_pcb_en_cola(ctx->cola_exec, pid);
     if (pcb != NULL) {
-        pcb->tamanioMaxMemDinamica += tamanio;
+        pcb->tamanioActualMemDinamica += tamanio;
+        if (pcb->tamanioActualMemDinamica > pcb->tamanioMaxMemDinamica) {
+            pcb->tamanioMaxMemDinamica = pcb->tamanioActualMemDinamica;
+        }
+    }
+    pthread_mutex_unlock(&ctx->m_exec);
+}
+
+void registrar_alloc(t_contexto_planificador* ctx, int pid, int dir_logica, int tamanio) {
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = buscar_pcb_en_cola(ctx->cola_exec, pid);
+    if (pcb != NULL) {
+        if (pcb->asignaciones_activas != NULL) {
+            char key_dir[20];
+            snprintf(key_dir, sizeof(key_dir), "%d", dir_logica);
+            int* prev = dictionary_remove(pcb->asignaciones_activas, key_dir);
+            if (prev != NULL) {
+                pcb->tamanioActualMemDinamica -= *prev;
+                free(prev);
+            }
+            int* ptr_tam = malloc(sizeof(int));
+            if (ptr_tam != NULL) {
+                *ptr_tam = tamanio;
+                dictionary_put(pcb->asignaciones_activas, key_dir, ptr_tam);
+            }
+        }
+        pcb->tamanioActualMemDinamica += tamanio;
+        if (pcb->tamanioActualMemDinamica > pcb->tamanioMaxMemDinamica) {
+            pcb->tamanioMaxMemDinamica = pcb->tamanioActualMemDinamica;
+        }
+    }
+    pthread_mutex_unlock(&ctx->m_exec);
+}
+
+void registrar_free(t_contexto_planificador* ctx, int pid, int dir_logica) {
+    pthread_mutex_lock(&ctx->m_exec);
+    t_pcb* pcb = buscar_pcb_en_cola(ctx->cola_exec, pid);
+    if (pcb != NULL && pcb->asignaciones_activas != NULL) {
+        char key_dir[20];
+        snprintf(key_dir, sizeof(key_dir), "%d", dir_logica);
+        int* ptr_tam = dictionary_remove(pcb->asignaciones_activas, key_dir);
+        if (ptr_tam != NULL) {
+            pcb->tamanioActualMemDinamica -= *ptr_tam;
+            if (pcb->tamanioActualMemDinamica < 0) {
+                pcb->tamanioActualMemDinamica = 0;
+            }
+            free(ptr_tam);
+        }
     }
     pthread_mutex_unlock(&ctx->m_exec);
 }
 
 void destruir_pcb(t_pcb* pcb) {
     if (pcb == NULL) return;
+    if (pcb->asignaciones_activas != NULL) {
+        dictionary_destroy_and_destroy_elements(pcb->asignaciones_activas, free);
+    }
     if (pcb->times != NULL) {
         if (pcb->times->tiempo_estado_anterior != NULL) temporal_destroy(pcb->times->tiempo_estado_anterior);
         if (pcb->times->tiempo_estado_actual != NULL) temporal_destroy(pcb->times->tiempo_estado_actual);

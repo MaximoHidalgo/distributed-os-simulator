@@ -10,7 +10,7 @@ static int desalojar_por_syscall(t_job_actual* job, t_contexto_core* ctx, char* 
 
 int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
     uint32_t tamanio = atoi(instr->parametro2);
-    log_info(ctx->logger, "## JID: %d - Ejecutando: ALLOC - Tamaño: %d", job->jid, tamanio);
+    log_debug(ctx->logger, "## JID: %d - Syscall ALLOC - Tamaño: %d", job->jid, tamanio);
     
     t_buffer* buffer = buffer_create();
     buffer_add_int(buffer, job->jid);
@@ -39,7 +39,7 @@ int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx)
 
 int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
     uint32_t dir_logica = leer_registro(job->ctx_ejecucion, instr->parametro1);
-    log_info(ctx->logger, "## JID: %d - Ejecutando: FREE - Dir Logica: %d", job->jid, dir_logica);
+    log_debug(ctx->logger, "## JID: %d - Syscall FREE - Dir Logica: %d", job->jid, dir_logica);
     
     t_buffer* buffer = buffer_create();
     buffer_add_int(buffer, job->jid);
@@ -57,7 +57,7 @@ int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) 
 }
 
 int syscall_init_job(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
-    log_info(ctx->logger, "## JID: %d - Ejecutando: INIT_JOB - Archivo: %s", job->jid, instr->parametro1);
+    log_debug(ctx->logger, "## JID: %d - Syscall INIT_JOB - Archivo: %s", job->jid, instr->parametro1);
     
     t_buffer* buffer = buffer_create();
     buffer_add_int(buffer, job->jid); 

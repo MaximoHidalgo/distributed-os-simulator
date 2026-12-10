@@ -64,7 +64,8 @@ context(test_planificador_core) {
             int core_id = obtener_core_libre(&ctx);
             t_buffer* buffer = buffer_create();
             buffer_add_int(buffer, 900);
-            bool despachado = despachar_proceso_a_core(&ctx, core_id, 900, buffer);
+            uint64_t dispatch_id = 0;
+            bool despachado = despachar_proceso_a_core(&ctx, core_id, 900, buffer, &dispatch_id);
             buffer_destroy(buffer);
             int op_code = recibir_operacion(sockets[1]);
             t_buffer* recibido = recibir_buffer(sockets[1]);

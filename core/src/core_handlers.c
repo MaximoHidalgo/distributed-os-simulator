@@ -13,7 +13,7 @@ void procesar_ejecutar_proceso(t_contexto_core* ctx, int socket_planificador) {
     
     // enviar_codigo(socket_planificador, EJECUTANDO_PROCESO);
 
-    t_job_actual job;
+    t_job_actual job = {0};
     job.jid = jid;
     job.ctx_ejecucion = &ctx_ejecucion;
 

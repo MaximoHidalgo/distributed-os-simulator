@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <commons/temporal.h>
 #include <commons/collections/list.h>
+#include <commons/collections/dictionary.h>
 
 typedef struct {
   int cantLlamadasAlSistema; //cantidad de llamadas al sistema
@@ -50,7 +51,9 @@ typedef struct {
   // --- Campos para algoritmos (Davi) ---
   t_inf_planificacion* info_plani; //info para planificacion
   t_registroDeTiempo* times;
-  int tamanioMaxMemDinamica; //tamanio maximo de memoria dinamica
+  int tamanioActualMemDinamica; // tamanio actual de memoria dinamica ocupada
+  int tamanioMaxMemDinamica; // tamanio maximo (pico) de memoria dinamica ocupada
+  t_dictionary* asignaciones_activas; // dir_logica -> int* tamanio
   t_cantidadesDeInteres* cantidadesDeDatos;
   t_contexto_ejecucion* ctx_ejeucion;
   uint32_t pagina_fault_pendiente;
@@ -72,6 +75,8 @@ void ingresar_proceso_al_sistema(t_contexto_planificador* ctx, char* path);
 
 void incrementar_syscall(t_contexto_planificador* ctx, int pid);
 void incrementar_alloc(t_contexto_planificador* ctx, int pid, int tamanio);
+void registrar_alloc(t_contexto_planificador* ctx, int pid, int dir_logica, int tamanio);
+void registrar_free(t_contexto_planificador* ctx, int pid, int dir_logica);
 void destruir_pcb(t_pcb* pcb);
 
 #endif

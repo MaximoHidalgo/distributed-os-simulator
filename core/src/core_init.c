@@ -40,7 +40,10 @@ static void conectar_con_planificador(t_contexto_core* ctx) {
     ctx->socket_planificador = conectar(ip, puerto);
     if (ctx->socket_planificador != -1) {
         int resp = realizar_handshake(ctx->socket_planificador, CORE, ctx->id_core);
-        atender_respuesta_handshake(resp, ctx->logger, "PLANIFICADOR");
+        atender_respuesta_handshake(resp, ctx->logger, "Planificador");
+        if (resp != HANDSHAKE_EXITOSO) {
+            exit(EXIT_FAILURE);
+        }
     } else {
         log_error(ctx->logger, "Error conectando al Planificador");
         exit(EXIT_FAILURE);
@@ -54,7 +57,10 @@ static void conectar_con_placa(t_contexto_core* ctx) {
     ctx->socket_placa = conectar(ip, puerto);
     if (ctx->socket_placa != -1) {
         int resp = realizar_handshake(ctx->socket_placa, CORE, ctx->id_core);
-        atender_respuesta_handshake(resp, ctx->logger, "PLACA");
+        atender_respuesta_handshake(resp, ctx->logger, "Placa");
+        if (resp != HANDSHAKE_EXITOSO) {
+            exit(EXIT_FAILURE);
+        }
         
         t_buffer* buf = buffer_create();
         enviar_paquete(ctx->socket_placa, PEDIR_TAM_PAGINA, buf);

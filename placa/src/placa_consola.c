@@ -25,6 +25,7 @@ static void* hilo_consola_placa(void* arg) {
         char* linea = readline("> ");
         if (linea == NULL) break;
 
+        string_trim(&linea);
         if (string_is_empty(linea)) {
             free(linea);
             continue;
@@ -32,6 +33,7 @@ static void* hilo_consola_placa(void* arg) {
         add_history(linea);
 
         if (string_equals_ignore_case(linea, "INFO")) {
+            pthread_mutex_lock(&ctx->m_paginacion);
             int frames_totales = ctx->tam_memoria / ctx->tam_pagina;
             int bloques_totales = ctx->tam_offload / ctx->tam_pagina;
             int frames_libres = 0;
@@ -58,6 +60,7 @@ static void* hilo_consola_placa(void* arg) {
             float off_pct = bloques_totales > 0 ? ((float)offload_ocupados / bloques_totales * 100.0f) : 0;
 
             int cant_jobs = dictionary_size(ctx->tablas_paginas);
+            pthread_mutex_unlock(&ctx->m_paginacion);
 
             printf("\n--- INFO PLACA ---\n");
             printf("Memoria RAM Ocupada: %.2f%% (%d/%d frames)\n", mem_pct, frames_ocupados, frames_totales);
@@ -65,13 +68,18 @@ static void* hilo_consola_placa(void* arg) {
             printf("Offload Ocupado: %.2f%% (%d/%d bloques)\n", off_pct, offload_ocupados, bloques_totales);
             printf("Cantidad de Jobs actuales: %d\n", cant_jobs);
             printf("------------------\n\n");
+            fflush(stdout);
 
         } else if (string_equals_ignore_case(linea, "TLS")) {
             printf("\n--- TLS (Jobs Actuales) ---\n");
+            pthread_mutex_lock(&ctx->m_paginacion);
             dictionary_iterator(ctx->tablas_paginas, imprimir_job_stats);
+            pthread_mutex_unlock(&ctx->m_paginacion);
             printf("---------------------------\n\n");
+            fflush(stdout);
         } else {
             printf("Comando no reconocido. Use INFO o TLS.\n");
+            fflush(stdout);
         }
 
         free(linea);

@@ -1,5 +1,6 @@
 #include "planificador_core.h"
 #include "planificador_handlers.h"
+#include "planificador_sched.h"
 
 static uint64_t next_dispatch_id = 1;
 
@@ -146,15 +147,42 @@ void* atender_core(void* arg) {
     }
 
     enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
-    log_info(ctx->logger, "## Módulo: CORE %d conectado", core_id);
+    log_info(ctx->logger, "## Módulo: CORE %d", core_id);
     sem_post(&ctx->sem_cores_libres);
 
     while (1) {
         int op_code = recibir_operacion(socket_cliente);
         if (op_code <= 0) {
             log_info(ctx->logger, "Desconexión de CORE %d", core_id);
+            int pid_en_exec = -1;
+            pthread_mutex_lock(&ctx->m_cores);
+            t_core* core_actual = buscar_core_unlocked(ctx, core_id, NULL);
+            if (core_actual != NULL && core_actual->socket == socket_cliente && !core_actual->libre) {
+                pid_en_exec = core_actual->pid;
+            }
+            pthread_mutex_unlock(&ctx->m_cores);
+
             desconectar_core(ctx, core_id, socket_cliente);
             liberarSocket(socket_cliente);
+
+            if (pid_en_exec != -1) {
+                pthread_mutex_lock(&ctx->m_exec);
+                t_pcb* pcb = remover_de_cola_por_pid(ctx->cola_exec, pid_en_exec);
+                pthread_mutex_unlock(&ctx->m_exec);
+
+                if (pcb != NULL) {
+                    log_warning(ctx->logger, "## CORE %d desconectado mientras ejecutaba PID %d - Reencolando a READY", core_id, pid_en_exec);
+                    pthread_mutex_lock(&ctx->m_placa_sync);
+                    t_buffer* buf_deslock = buffer_create();
+                    buffer_add_int(buf_deslock, pcb->pid);
+                    enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buf_deslock);
+                    buffer_destroy(buf_deslock);
+                    pthread_mutex_unlock(&ctx->m_placa_sync);
+
+                    actualizar_estimacion_rafaga(ctx, pcb);
+                    encolar_en_ready(ctx, pcb);
+                }
+            }
             break;
         }
 
