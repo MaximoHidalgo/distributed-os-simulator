@@ -53,7 +53,7 @@ static void inicializar_filesystem(t_contexto_storage* ctx) {
     log_info(ctx->logger, "BLOQUES_DIRECTORIO=%u", bloques_directorio);
 
     char comando[512];
-    snprintf(comando, sizeof(comando), "mkdir -p %s", path_storage);
+    snprintf(comando, sizeof(comando), "mkdir -p '%s'", path_storage);
     int ret = system(comando);
     if (ret != 0) {
         log_warning(ctx->logger, "No se pudo asegurar la creacion del directorio de Storage: %s", path_storage);
@@ -155,8 +155,18 @@ static void procesar_guardar_checkpoint(t_contexto_storage* ctx, int socket_clie
         tamanio
     );
 
-    if (resultado)
+    if (resultado) {
         log_info(ctx->logger, "## Guardado Checkpoint: %s - Tamaño: %d completada", nombre, tamanio);
+    } else {
+        t_filesystem_error err = filesystem_obtener_ultimo_error(ctx->filesystem);
+        if (err == FILESYSTEM_ERROR_FAT) {
+            log_info(ctx->logger, "## ERROR - Falta de espacio en FAT al intentar guardar: %s", nombre);
+        } else if (err == FILESYSTEM_ERROR_DIRECTORIO) {
+            log_info(ctx->logger, "## ERROR - Directorio lleno al intentar guardar: %s", nombre);
+        } else {
+            log_error(ctx->logger, "## ERROR - Error desconocido al intentar guardar: %s", nombre);
+        }
+    }
 
     t_buffer* respuesta = buffer_create();
 
@@ -217,10 +227,17 @@ static void procesar_eliminar_checkpoint(t_contexto_storage* ctx, int socket_cli
 
     log_info(ctx->logger, "## Solicitud Eliminacion Checkpoint: %s", nombre);
 
+    uint32_t tamanio_previo = 0;
+    (void)filesystem_obtener_tamanio_checkpoint(ctx->filesystem, nombre, &tamanio_previo);
+
     bool resultado = filesystem_eliminar_checkpoint(
         ctx->filesystem,
         nombre
     );
+
+    if (resultado) {
+        log_info(ctx->logger, "## Eliminacion Checkpoint: %s - Tamaño: %u completada", nombre, tamanio_previo);
+    }
 
     t_buffer* respuesta = buffer_create();
 
@@ -293,7 +310,7 @@ static void* consola_storage(void* arg) {
     printf("Comandos: INFO | LS | CAT <Checkpoint> <cantBytes> | WRITE <Checkpoint> <hex> | RM <Checkpoint>\n");
 
     while (fgets(linea, sizeof(linea), stdin) != NULL) {
-        char* comando = strtok(linea, " \t\n");
+        char* comando = strtok(linea, " \t\r\n");
 
         if (comando == NULL)
             continue;
@@ -303,21 +320,23 @@ static void* consola_storage(void* arg) {
         } else if (strcmp(comando, "LS") == 0) {
             filesystem_ls(ctx->filesystem);
         } else if (strcmp(comando, "CAT") == 0) {
-            char* nombre = strtok(NULL, " \t\n");
-            char* cantidad = strtok(NULL, " \t\n");
+            char* nombre = strtok(NULL, " \t\r\n");
+            char* cantidad = strtok(NULL, " \t\r\n");
 
             if (nombre == NULL || cantidad == NULL) {
                 printf("Uso: CAT <CheckpointName> <cantBytes>\n");
+                fflush(stdout);
                 continue;
             }
 
             ejecutar_cat(ctx, nombre, strtoul(cantidad, NULL, 10));
         } else if (strcmp(comando, "WRITE") == 0) {
-            char* nombre = strtok(NULL, " \t\n");
-            char* hex = strtok(NULL, " \t\n");
+            char* nombre = strtok(NULL, " \t\r\n");
+            char* hex = strtok(NULL, " \t\r\n");
 
             if (nombre == NULL || hex == NULL) {
                 printf("Uso: WRITE <CheckpointName> <hexaContent>\n");
+                fflush(stdout);
                 continue;
             }
 
@@ -326,6 +345,7 @@ static void* consola_storage(void* arg) {
 
             if (!convertir_hex(hex, &contenido, &tamanio)) {
                 printf("Contenido hexadecimal invalido. Maximo: 20 bytes.\n");
+                fflush(stdout);
                 continue;
             }
 
@@ -336,10 +356,11 @@ static void* consola_storage(void* arg) {
 
             free(contenido);
         } else if (strcmp(comando, "RM") == 0) {
-            char* nombre = strtok(NULL, " \t\n");
+            char* nombre = strtok(NULL, " \t\r\n");
 
             if (nombre == NULL) {
                 printf("Uso: RM <CheckpointName>\n");
+                fflush(stdout);
                 continue;
             }
 
@@ -350,6 +371,7 @@ static void* consola_storage(void* arg) {
         } else {
             printf("Comando desconocido.\n");
         }
+        fflush(stdout);
     }
 
     return NULL;
@@ -379,7 +401,7 @@ static void* atender_cliente(void* arg) {
     }
 
     enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
-    log_info(ctx->logger, "## Módulo: PLANIFICADOR conectado");
+    log_info(ctx->logger, "## Módulo: PLANIFICADOR");
 
     while (1) {
         int op_code = recibir_operacion(socket_cliente);
