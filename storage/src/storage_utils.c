@@ -132,6 +132,7 @@ static void procesar_mensaje(t_contexto_storage* ctx, int socket_cliente) {
     t_buffer* respuesta = buffer_create();
     buffer_add_string(respuesta, "MENSAJE RECIBIDO");
     enviar_paquete(socket_cliente, MENSAJE, respuesta);
+    buffer_destroy(respuesta);
 
     free(mensaje);
     buffer_reader_destroy(reader);
@@ -164,6 +165,7 @@ static void procesar_guardar_checkpoint(t_contexto_storage* ctx, int socket_clie
         resultado ? CHECKPOINT_OK : CHECKPOINT_ERROR,
         respuesta
     );
+    buffer_destroy(respuesta);
 
     free(nombre);
     buffer_reader_destroy(reader);
@@ -200,6 +202,7 @@ static void procesar_cargar_checkpoint(t_contexto_storage* ctx, int socket_clien
     } else {
         enviar_paquete(socket_cliente, CHECKPOINT_ERROR, respuesta);
     }
+    buffer_destroy(respuesta);
 
     free(contenido);
     free(nombre);
@@ -226,6 +229,7 @@ static void procesar_eliminar_checkpoint(t_contexto_storage* ctx, int socket_cli
         resultado ? CHECKPOINT_OK : CHECKPOINT_ERROR,
         respuesta
     );
+    buffer_destroy(respuesta);
 
     free(nombre);
     buffer_reader_destroy(reader);
