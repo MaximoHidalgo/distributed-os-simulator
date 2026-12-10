@@ -45,7 +45,9 @@ context(test_planificador_init) {
             t_contexto_planificador ctx;
             memset(&ctx, 0, sizeof(t_contexto_planificador));
 
-            inicializarEstructurasDeControl(&ctx, "/tmp/test_plani_init.config");
+            inicializarConfiguracion(&ctx, "/tmp/test_plani_init.config");
+            iniciarlizarControladoresDeSincronizacion(&ctx);
+            inicializarListas(&ctx);
 
             should_string(ctx.algoritmo_planificacion) be equal to("RR");
             should_int(ctx.quantum) be equal to(50);

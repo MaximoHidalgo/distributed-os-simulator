@@ -162,7 +162,7 @@ context(test_planificador_sched) {
             p->cantidadesDeDatos->cantPagFault = 2;
             p->cantidadesDeDatos->cantTransicionesReadyToExec = 3;
 
-            imprimir_estadisticas_job(&ctx, p);
+            imprimir_estadisticas_job(&ctx, p, "EXIT");
             should_bool(true) be truthy;
 
             destruir_pcb(p);

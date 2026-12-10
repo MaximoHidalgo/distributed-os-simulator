@@ -39,6 +39,7 @@ context(test_planificador_syscalls) {
             core->socket = sv[0];
             core->libre = false;
             core->pid = 77;
+            core->dispatch_id = 1;
             list_add(ctx.cores, core);
             pthread_mutex_init(&ctx.m_cores, NULL);
         } end
@@ -57,6 +58,7 @@ context(test_planificador_syscalls) {
             args->ctx = &ctx;
             args->core_id = 0;
             args->pid = 77;
+            args->dispatch_id = 1;
 
             hilo_timer_quantum(args);
 
@@ -71,6 +73,7 @@ context(test_planificador_syscalls) {
             args->ctx = &ctx;
             args->core_id = 0;
             args->pid = 77;
+            args->dispatch_id = 1;
 
             hilo_timer_quantum(args);
 
