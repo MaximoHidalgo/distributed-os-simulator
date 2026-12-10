@@ -196,6 +196,9 @@ context(test_planificador_proceso) {
             pthread_mutex_init(&ctx.m_placa_sync, NULL);
             sem_init(&ctx.sem_new_jobs, 0, 0);
 
+            // Simular ACK de Placa al procesar CREAR_JOB
+            enviar_codigo(sv_placa[1], CREAR_JOB);
+
             ingresar_proceso_al_sistema(&ctx, "test_job.asm");
 
             should_int(list_size(ctx.cola_new)) be equal to(1);
@@ -223,6 +226,33 @@ context(test_planificador_proceso) {
             sem_destroy(&ctx.sem_new_jobs);
             close(sv_placa[0]);
             close(sv_placa[1]);
+        } end
+
+        it("registrar_alloc y registrar_free calculan el pico maximo real de memoria dinamica") {
+            t_pcb* pcb = crear_pcb(&ctx, 50);
+            list_add(ctx.cola_exec, pcb);
+
+            registrar_alloc(&ctx, 50, 0, 128);
+            registrar_alloc(&ctx, 50, 128, 256);
+            should_int(pcb->tamanioActualMemDinamica) be equal to(384);
+            should_int(pcb->tamanioMaxMemDinamica) be equal to(384);
+
+            registrar_free(&ctx, 50, 128);
+            should_int(pcb->tamanioActualMemDinamica) be equal to(128);
+            should_int(pcb->tamanioMaxMemDinamica) be equal to(384);
+
+            // Nuevo alloc menor al liberado no debe superar el pico previo
+            registrar_alloc(&ctx, 50, 512, 64);
+            should_int(pcb->tamanioActualMemDinamica) be equal to(192);
+            should_int(pcb->tamanioMaxMemDinamica) be equal to(384);
+
+            // Nuevo alloc que si supera el pico previo actualiza el maximo
+            registrar_alloc(&ctx, 50, 1024, 300);
+            should_int(pcb->tamanioActualMemDinamica) be equal to(492);
+            should_int(pcb->tamanioMaxMemDinamica) be equal to(492);
+
+            list_remove_element(ctx.cola_exec, pcb);
+            destruir_pcb(pcb);
         } end
     } end
 }
