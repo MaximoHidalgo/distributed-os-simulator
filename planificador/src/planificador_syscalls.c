@@ -6,11 +6,12 @@ void* hilo_servicio_loader(void* arg) {
     char* path_datos = config_get_string_value(ctx->config, "PATH_DATOS");
     int retardo_loader = config_get_int_value(ctx->config, "RETARDO_LOADER");
 
-    while (1) {
+    while (ctx->ejecutando) {
         sem_wait(&ctx->sem_loader);
+        if (!ctx->ejecutando) break;
         
         pthread_mutex_lock(&ctx->m_loader);
-        t_syscall_args* args = list_remove(ctx->cola_loader, 0);
+        t_syscall_args* args = list_is_empty(ctx->cola_loader) ? NULL : list_remove(ctx->cola_loader, 0);
         pthread_mutex_unlock(&ctx->m_loader);
         
         if (args) {
@@ -91,11 +92,12 @@ void* hilo_servicio_loader(void* arg) {
 void* hilo_servicio_labeler(void* arg) {
     t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
 
-    while (1) {
+    while (ctx->ejecutando) {
         sem_wait(&ctx->sem_labeler);
+        if (!ctx->ejecutando) break;
         
         pthread_mutex_lock(&ctx->m_labeler);
-        t_syscall_args* args = list_remove(ctx->cola_labeler, 0);
+        t_syscall_args* args = list_is_empty(ctx->cola_labeler) ? NULL : list_remove(ctx->cola_labeler, 0);
         pthread_mutex_unlock(&ctx->m_labeler);
         
         if (args) {
@@ -175,11 +177,12 @@ void* hilo_servicio_logger(void* arg) {
     t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
     char* path_reportes = config_get_string_value(ctx->config, "PATH_REPORTES");
 
-    while (1) {
+    while (ctx->ejecutando) {
         sem_wait(&ctx->sem_logger);
+        if (!ctx->ejecutando) break;
         
         pthread_mutex_lock(&ctx->m_logger);
-        t_syscall_args* args = list_remove(ctx->cola_logger, 0);
+        t_syscall_args* args = list_is_empty(ctx->cola_logger) ? NULL : list_remove(ctx->cola_logger, 0);
         pthread_mutex_unlock(&ctx->m_logger);
         
         if (args) {

@@ -3,30 +3,32 @@
 #include "planificador_syscalls.h"
 #include "planificador_core.h"
 void iniciar_hilos_planificadores(t_contexto_planificador* ctx) {
-    pthread_t thread_cp, thread_lp;
-    pthread_create(&thread_cp, NULL, hilo_corto_plazo, ctx);
-    pthread_detach(thread_cp);
-    pthread_create(&thread_lp, NULL, hilo_largo_plazo, ctx);
-    pthread_detach(thread_lp);
+    if (pthread_create(&ctx->th_corto_plazo, NULL, hilo_corto_plazo, ctx) == 0 &&
+        pthread_create(&ctx->th_largo_plazo, NULL, hilo_largo_plazo, ctx) == 0) {
+        ctx->hilos_planificadores_activos = true;
+    }
 }
 
 void* hilo_corto_plazo(void* arg) {
     t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
 
-    while (1) {
+    while (ctx->ejecutando) {
         pthread_mutex_lock(&ctx->m_ready);
 
-        // Si READY está vacía, no hay procesos para asignar a un core.
-        // pthread_cond_wait duerme este hilo y libera m_ready mientras espera;
-        // al recibir una señal, vuelve a tomar el mutex antes de continuar.
-        // Se usa while para comprobar de nuevo la condición al despertar.
-        while (list_is_empty(ctx->cola_ready)) {
+        while (list_is_empty(ctx->cola_ready) && ctx->ejecutando) {
             pthread_cond_wait(&ctx->cond_hilos_ready, &ctx->m_ready);
+        }
+        if (!ctx->ejecutando) {
+            pthread_mutex_unlock(&ctx->m_ready);
+            break;
         }
 
         // Esperar por un core libre usando el semáforo
         pthread_mutex_unlock(&ctx->m_ready);
         sem_wait(&ctx->sem_cores_libres);
+        if (!ctx->ejecutando) {
+            break;
+        }
         pthread_mutex_lock(&ctx->m_ready);
 
         // Volver a verificar la cola ready por si las dudas (aunque no debería estar vacía)
@@ -104,9 +106,11 @@ void* hilo_corto_plazo(void* arg) {
 
 void* hilo_largo_plazo(void* arg) {
     t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
-    while(1) {
+    while (ctx->ejecutando) {
         sem_wait(&ctx->sem_new_jobs);
+        if (!ctx->ejecutando) break;
         sem_wait(&ctx->sem_multiprogramacion);
+        if (!ctx->ejecutando) break;
         
         pthread_mutex_lock(&ctx->m_new);
         t_pcb* pcb = list_remove(ctx->cola_new, 0);

@@ -4,17 +4,20 @@
 #include "planificador_core.h"
 
 
-//void* hilo_servicio(void* arg){}
+#include <signal.h>
+
+static volatile sig_atomic_t planificador_aceptando = 1;
+
+void solicitar_cierre_planificador(void) {
+    planificador_aceptando = 0;
+}
 
 void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
-    pthread_t th_loader, th_labeler, th_logger;//, servicioGeneral;
-    pthread_create(&th_loader, NULL, hilo_servicio_loader, ctx);
-    pthread_detach(th_loader);
-    pthread_create(&th_labeler, NULL, hilo_servicio_labeler, ctx);
-    pthread_detach(th_labeler);
-    pthread_create(&th_logger, NULL, hilo_servicio_logger, ctx);
-    pthread_detach(th_logger);
-   // pthread_create(&servicioGeneral, NULL, hilo_servicio, ctx);
+    if (pthread_create(&ctx->th_loader, NULL, hilo_servicio_loader, ctx) == 0 &&
+        pthread_create(&ctx->th_labeler, NULL, hilo_servicio_labeler, ctx) == 0 &&
+        pthread_create(&ctx->th_logger, NULL, hilo_servicio_logger, ctx) == 0) {
+        ctx->hilos_servicios_activos = true;
+    }
 
     char* puerto_escucha = config_get_string_value(ctx->config, "PUERTO_ESCUCHA");
     ctx->socket_servidor = abrir_conexion(puerto_escucha);
@@ -24,16 +27,19 @@ void iniciar_servidor_planificador(t_contexto_planificador* ctx) {
     }
 
     log_info(ctx->logger, "Servidor escuchando en %s", puerto_escucha);
-    while (1) {
+    planificador_aceptando = 1;
+    while (planificador_aceptando && ctx->ejecutando) {
         int socket_cliente = aceptar_pedidos(ctx->socket_servidor);
-        if (socket_cliente != -1) {
-            t_hilo_cliente* hilo_info = malloc(sizeof(t_hilo_cliente));
-            hilo_info->ctx = ctx;
-            hilo_info->socket_cliente = socket_cliente;
-            pthread_t hilo;
-            pthread_create(&hilo, NULL, atender_core, hilo_info);
-            pthread_detach(hilo);
+        if (socket_cliente == -1) {
+            if (!planificador_aceptando || !ctx->ejecutando) break;
+            continue;
         }
+        t_hilo_cliente* hilo_info = malloc(sizeof(t_hilo_cliente));
+        hilo_info->ctx = ctx;
+        hilo_info->socket_cliente = socket_cliente;
+        pthread_t hilo;
+        pthread_create(&hilo, NULL, atender_core, hilo_info);
+        pthread_detach(hilo);
     }
 }
 

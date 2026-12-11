@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <pthread.h>
 #include <semaphore.h>
+#include <signal.h>
 
 #include <utils/sockets/sockets.h>
 #include <utils/hello/hello.h>
@@ -76,6 +77,16 @@ typedef struct t_contexto_planificador {
     sem_t sem_loader;
     sem_t sem_labeler;
     sem_t sem_logger;
+
+    // Control de ciclo de vida para cierre ordenado
+    volatile sig_atomic_t ejecutando;
+    pthread_t th_corto_plazo;
+    pthread_t th_largo_plazo;
+    pthread_t th_loader;
+    pthread_t th_labeler;
+    pthread_t th_logger;
+    bool hilos_planificadores_activos;
+    bool hilos_servicios_activos;
 } t_contexto_planificador;
 
 typedef struct {
