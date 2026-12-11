@@ -155,20 +155,23 @@ static void procesar_guardar_checkpoint(t_contexto_storage* ctx, int socket_clie
         tamanio
     );
 
+    t_buffer* respuesta = buffer_create();
+
     if (resultado) {
         log_info(ctx->logger, "## Guardado Checkpoint: %s - Tamaño: %d completada", nombre, tamanio);
     } else {
         t_filesystem_error err = filesystem_obtener_ultimo_error(ctx->filesystem);
         if (err == FILESYSTEM_ERROR_FAT) {
             log_info(ctx->logger, "## ERROR - Falta de espacio en FAT al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Falta de espacio en FAT");
         } else if (err == FILESYSTEM_ERROR_DIRECTORIO) {
             log_info(ctx->logger, "## ERROR - Directorio lleno al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Directorio lleno");
         } else {
             log_error(ctx->logger, "## ERROR - Error desconocido al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Error interno en Storage");
         }
     }
-
-    t_buffer* respuesta = buffer_create();
 
     enviar_paquete(
         socket_cliente,
@@ -210,6 +213,7 @@ static void procesar_cargar_checkpoint(t_contexto_storage* ctx, int socket_clien
         enviar_paquete(socket_cliente, CHECKPOINT_OK, respuesta);
         log_info(ctx->logger, "## Carga Checkpoint: %s - Tamaño: %u completada", nombre, tamanio);
     } else {
+        buffer_add_string(respuesta, "Checkpoint inexistente");
         enviar_paquete(socket_cliente, CHECKPOINT_ERROR, respuesta);
     }
     buffer_destroy(respuesta);
@@ -235,11 +239,13 @@ static void procesar_eliminar_checkpoint(t_contexto_storage* ctx, int socket_cli
         nombre
     );
 
+    t_buffer* respuesta = buffer_create();
+
     if (resultado) {
         log_info(ctx->logger, "## Eliminacion Checkpoint: %s - Tamaño: %u completada", nombre, tamanio_previo);
+    } else {
+        buffer_add_string(respuesta, "Checkpoint inexistente");
     }
-
-    t_buffer* respuesta = buffer_create();
 
     enviar_paquete(
         socket_cliente,
