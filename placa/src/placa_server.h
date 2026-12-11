@@ -4,5 +4,6 @@
 #include "placa_utils.h"
 
 void iniciar_servidor_placa(t_contexto_placa* ctx);
+void solicitar_cierre_placa(void);
 
 #endif

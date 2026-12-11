@@ -1,6 +1,13 @@
 #include "placa_server.h"
 #include "placa_handlers.h"
 #include <pthread.h>
+#include <signal.h>
+
+static volatile sig_atomic_t placa_ejecutando = 1;
+
+void solicitar_cierre_placa(void) {
+    placa_ejecutando = 0;
+}
 
 typedef struct {
     t_contexto_placa* ctx;
@@ -112,15 +119,18 @@ void iniciar_servidor_placa(t_contexto_placa* ctx) {
     }
 
     log_info(ctx->logger, "Servidor Placa escuchando en el puerto %s", puerto_escucha);
-    while (1) {
+    placa_ejecutando = 1;
+    while (placa_ejecutando) {
         int socket_cliente = aceptar_pedidos(ctx->socket_servidor);
-        if (socket_cliente != -1) {
-            t_hilo_cliente* hilo_info = malloc(sizeof(t_hilo_cliente));
-            hilo_info->ctx = ctx;
-            hilo_info->socket_cliente = socket_cliente;
-            pthread_t hilo;
-            pthread_create(&hilo, NULL, atender_cliente, hilo_info);
-            pthread_detach(hilo);
+        if (socket_cliente == -1) {
+            if (!placa_ejecutando) break;
+            continue;
         }
+        t_hilo_cliente* hilo_info = malloc(sizeof(t_hilo_cliente));
+        hilo_info->ctx = ctx;
+        hilo_info->socket_cliente = socket_cliente;
+        pthread_t hilo;
+        pthread_create(&hilo, NULL, atender_cliente, hilo_info);
+        pthread_detach(hilo);
     }
 }

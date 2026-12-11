@@ -87,8 +87,20 @@ static void* hilo_consola_placa(void* arg) {
     return NULL;
 }
 
+static pthread_t g_hilo_consola_placa;
+static bool g_consola_placa_activa = false;
+
 void iniciar_consola_placa(t_contexto_placa* ctx) {
-    pthread_t hilo;
-    pthread_create(&hilo, NULL, hilo_consola_placa, ctx);
-    pthread_detach(hilo);
+    if (pthread_create(&g_hilo_consola_placa, NULL, hilo_consola_placa, ctx) == 0) {
+        g_consola_placa_activa = true;
+    }
+}
+
+void detener_consola_placa(void) {
+    if (g_consola_placa_activa) {
+        pthread_cancel(g_hilo_consola_placa);
+        pthread_join(g_hilo_consola_placa, NULL);
+        g_consola_placa_activa = false;
+    }
+    rl_clear_history();
 }
