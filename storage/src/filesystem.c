@@ -412,8 +412,11 @@ static bool aplicar_op_write(t_filesystem* fs, const char* datos) {
 
     bool ok = hex_a_bytes(separador + 1, buffer, fs->tam_bloque);
 
-    if (ok)
+    if (ok) {
         ok = escribir_bloque(fs, bloque, buffer);
+        if (ok)
+            fsync(fs->fd);
+    }
 
     free(buffer);
     free(copia);
@@ -443,7 +446,11 @@ static bool aplicar_op_fat(t_filesystem* fs, const char* datos) {
     }
 
     fs->fat[bloque] = valor;
+    if (fs->logger != NULL)
+        log_info(fs->logger, "## Acceso FAT - Entrada: %u - Valor: 0x%08X", bloque, valor);
     bool ok = guardar_fat(fs);
+    if (ok)
+        fsync(fs->fd);
     free(copia);
     return ok;
 }
@@ -487,8 +494,11 @@ static bool aplicar_op_dir(t_filesystem* fs, const char* datos) {
 
     bool ok = hex_a_bytes(campos[4], entrada->nombre, sizeof(entrada->nombre));
 
-    if (ok)
+    if (ok) {
         ok = guardar_directorio(fs);
+        if (ok)
+            fsync(fs->fd);
+    }
 
     free(copia);
     return ok;
@@ -716,6 +726,11 @@ bool filesystem_guardar_checkpoint(t_filesystem* fs, const char* nombre, const v
         return false;
     }
 
+    for (uint32_t i = 0; i < fs->cant_bloques; i++) {
+        if (fat_nueva[i] != fs->fat[i] && fs->logger != NULL)
+            log_info(fs->logger, "## Acceso FAT - Entrada: %u - Valor: 0x%08X", i, fat_nueva[i]);
+    }
+
     memcpy(fs->fat, fat_nueva, fs->cant_bloques * sizeof(uint32_t));
     memcpy(&fs->directorio[indice], &entrada, sizeof(t_entrada_directorio));
     free(fat_nueva);
@@ -736,6 +751,8 @@ bool filesystem_guardar_checkpoint(t_filesystem* fs, const char* nombre, const v
             copiar = fs->tam_bloque;
 
         memcpy(bloque, (const char*) contenido + offset, copiar);
+        if (fs->logger != NULL)
+            log_info(fs->logger, "## Acceso Bloque - Checkpoint: %s - Bloque: %u", nombre, bloques[i]);
         bool ok = escribir_bloque(fs, bloques[i], bloque);
         free(bloque);
 
@@ -794,8 +811,17 @@ bool filesystem_cargar_checkpoint(t_filesystem* fs, const char* nombre, void** c
     uint32_t offset = 0;
 
     while (restante > 0) {
-        if (actual < fs->bloque_inicio_datos || actual >= fs->cant_bloques ||
-            !leer_bloque(fs, actual, bloque)) {
+        if (actual < fs->bloque_inicio_datos || actual >= fs->cant_bloques) {
+            free(resultado);
+            free(bloque);
+            pthread_mutex_unlock(&fs->mutex);
+            return false;
+        }
+
+        if (fs->logger != NULL)
+            log_info(fs->logger, "## Acceso Bloque - Checkpoint: %s - Bloque: %u", nombre, actual);
+
+        if (!leer_bloque(fs, actual, bloque)) {
             free(resultado);
             free(bloque);
             pthread_mutex_unlock(&fs->mutex);
@@ -807,10 +833,14 @@ bool filesystem_cargar_checkpoint(t_filesystem* fs, const char* nombre, void** c
         offset += copiar;
         restante -= copiar;
 
+        uint32_t siguiente = fs->fat[actual];
+        if (fs->logger != NULL)
+            log_info(fs->logger, "## Acceso FAT - Entrada: %u - Valor: 0x%08X", actual, siguiente);
+
         if (restante == 0)
             break;
 
-        actual = fs->fat[actual];
+        actual = siguiente;
 
         if (actual == FAT_FIN || actual == FAT_LIBRE ||
             actual == FAT_RESERVADO || actual >= fs->cant_bloques) {
@@ -874,6 +904,11 @@ bool filesystem_eliminar_checkpoint(t_filesystem* fs, const char* nombre) {
         return false;
     }
 
+    for (uint32_t i = 0; i < fs->cant_bloques; i++) {
+        if (fat_nueva[i] != fs->fat[i] && fs->logger != NULL)
+            log_info(fs->logger, "## Acceso FAT - Entrada: %u - Valor: 0x%08X", i, fat_nueva[i]);
+    }
+
     memcpy(fs->fat, fat_nueva, fs->cant_bloques * sizeof(uint32_t));
     memcpy(&fs->directorio[indice], &entrada, sizeof(t_entrada_directorio));
     free(fat_nueva);
@@ -886,6 +921,21 @@ bool filesystem_eliminar_checkpoint(t_filesystem* fs, const char* nombre) {
     bool ok = journal_applied(fs->journal, asiento);
     pthread_mutex_unlock(&fs->mutex);
     return ok;
+}
+
+bool filesystem_obtener_tamanio_checkpoint(t_filesystem* fs, const char* nombre, uint32_t* tamanio) {
+    if (fs == NULL || nombre == NULL || tamanio == NULL)
+        return false;
+
+    pthread_mutex_lock(&fs->mutex);
+    int indice = buscar_entrada(fs, nombre);
+    if (indice < 0) {
+        pthread_mutex_unlock(&fs->mutex);
+        return false;
+    }
+    *tamanio = fs->directorio[indice].tamanio;
+    pthread_mutex_unlock(&fs->mutex);
+    return true;
 }
 
 bool filesystem_obtener_superbloque(t_filesystem* fs, t_superbloque* superbloque) {

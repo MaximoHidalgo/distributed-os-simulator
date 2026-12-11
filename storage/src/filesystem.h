@@ -81,6 +81,12 @@ bool filesystem_eliminar_checkpoint(
     const char* nombre
 );
 
+bool filesystem_obtener_tamanio_checkpoint(
+    t_filesystem* filesystem,
+    const char* nombre,
+    uint32_t* tamanio
+);
+
 bool filesystem_obtener_superbloque(
     t_filesystem* filesystem,
     t_superbloque* superbloque

@@ -47,12 +47,14 @@ static bool escribir_linea(t_journal* journal, const char* linea) {
 }
 
 static uint32_t obtener_siguiente_id(t_journal* journal) {
+    pthread_mutex_lock(&journal->mutex);
     uint32_t id = journal->proximo_id;
 
     journal->proximo_id++;
 
     if (journal->proximo_id == 0)
         journal->proximo_id = 1;
+    pthread_mutex_unlock(&journal->mutex);
 
     return id;
 }
@@ -91,6 +93,8 @@ t_journal* journal_inicializar(const char* path, uint32_t retardo_commit, t_log*
     journal->archivo = fopen(path, "a+");
 
     if (journal->archivo == NULL) {
+        if (logger != NULL)
+            log_error(logger, "Error al abrir o crear archivo de journal en %s: %s", path, strerror(errno));
         pthread_mutex_destroy(&journal->mutex);
         free(journal->path);
         free(journal);

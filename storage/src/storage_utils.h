@@ -8,8 +8,8 @@
 #include <commons/config.h>
 #include <commons/log.h>
 
-#include <utils/hello.h>
-#include <utils/sockets.h>
+#include <utils/sockets/sockets.h>
+#include <utils/hello/hello.h>
 
 #include "filesystem.h"
 #include "journal.h"
@@ -28,6 +28,12 @@ void inicializar_entorno_storage(
 );
 
 void iniciar_servidor_storage(
+    t_contexto_storage* ctx
+);
+
+void solicitar_cierre_storage(void);
+
+void finalizar_entorno_storage(
     t_contexto_storage* ctx
 );
 

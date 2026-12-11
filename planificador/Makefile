@@ -24,18 +24,14 @@ ARFLAGS=rcs
 MAKE=make --no-print-directory
 
 # Set prerrequisites
-#SRCS_C += $(shell find src -iname "*.c") --MODIFICADO
-#SRCS_H += $(shell find src -iname "*.h") --MODIFICADO
-SRCS_C += main.c
 SRCS_C += $(shell find src -iname "*.c")
-SRCS_H += $(shell find includes -iname "*.h")
+SRCS_H += $(shell find src -iname "*.h")
 
 DEPS = $(foreach SHL,$(SHARED_LIBPATHS),$(SHL:%=%/lib/lib$(notdir $(SHL)).so)) \
 	$(foreach STL,$(STATIC_LIBPATHS),$(STL:%=%/lib/lib$(notdir $(STL)).a))
 
 # Set header paths to (-I)nclude
-#IDIRS += $(addsuffix /src,$(SHARED_LIBPATHS) $(STATIC_LIBPATHS) .) /usr/local/include --MODIFICADO
-IDIRS += ./includes
+IDIRS += ./src
 IDIRS += $(addsuffix /src,$(SHARED_LIBPATHS) $(STATIC_LIBPATHS) .) /usr/local/include
 
 # Set library paths to (-L)ook
@@ -45,8 +41,7 @@ LIBDIRS = $(addsuffix /lib,$(SHARED_LIBPATHS) $(STATIC_LIBPATHS)) /usr/local/lib
 RUNDIRS = $(SHARED_LIBPATHS:%=$(shell pwd)/%/lib)
 
 # Set intermediate objects
-#OBJS = $(patsubst src/%.c,obj/%.o,$(SRCS_C)) --MODIFICADO
-OBJS = $(patsubst %.c,obj/%.o,$(SRCS_C))
+OBJS = $(patsubst src/%.c,obj/%.o,$(SRCS_C))
 
 # Set output
 OUT = $(call outname,$(NAME))
@@ -59,9 +54,7 @@ TESTS_C += $(shell find $(TESTS_DIR)/ -iname "*.c" 2> /dev/null)
 TESTS_H += $(shell find $(TESTS_DIR)/ -iname "*.h" 2> /dev/null)
 
 # Set test intermediate objects
-#TEST_OBJS = $(filter-out $(TEST_EXCLUDE), $(TESTS_C)) $(patsubst src/%.c,obj/%.o,$(filter-out $(TEST_EXCLUDE), $(SRCS_C))) --MODIFICADO
-TEST_OBJS = $(filter-out $(TEST_EXCLUDE), $(TESTS_C)) \
-            $(patsubst %.c,obj/%.o,$(filter-out $(TEST_EXCLUDE), $(SRCS_C)))
+TEST_OBJS = $(filter-out $(TEST_EXCLUDE), $(TESTS_C)) $(patsubst src/%.c,obj/%.o,$(filter-out $(TEST_EXCLUDE), $(SRCS_C)))
 
 # Set test binary targets
 TEST = bin/$(NAME)_tests
@@ -80,6 +73,7 @@ release: $(OUT)
 .PHONY: test
 test: CFLAGS = $(CDEBUG)
 test: $(TEST)
+	./$(TEST)
 
 .PHONY: clean
 clean:
@@ -92,8 +86,7 @@ $(OUT): $(OBJS) | $(dir $(OUT))
 $(TEST): $(TEST_OBJS) $(DEPS) | $(dir $(TEST))
 	$(CC) $(CFLAGS) -o "$@" $^ $(IDIRS:%=-I%) $(LIBDIRS:%=-L%) $(RUNDIRS:%=-Wl,-rpath,%) $(LIBS:%=-l%) -lcspecs
 
-#obj/%.o: src/%.c $(SRCS_H) $(DEPS) | $(dir $(OBJS)) --MODIFICADO
-obj/%.o: %.c $(SRCS_H) $(DEPS) | $(dir $(OBJS))	
+obj/%.o: src/%.c $(SRCS_H) $(DEPS) | $(dir $(OBJS))
 	$(call compile_objs)
 
 .SECONDEXPANSION:

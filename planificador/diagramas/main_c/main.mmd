@@ -1,0 +1,5 @@
+flowchart TD
+    A["main(argc, argv)"] --> B["t_contexto_planificador ctx = {0}"]
+    B --> C["prepararPlanificador(&ctx, argc, argv[1])"]
+    C --> D["iniciarPlanificador(&ctx, argv[2])"]
+    D --> E["return EXIT_SUCCESS"]
