@@ -20,6 +20,21 @@ static void destruir_instruccion(t_instruccion* inst) {
 // CICLO DE INSTRUCCION
 // -------------------------------------------------------------
 
+static const char* motivo_desalojo_a_string(int op_code) {
+    switch (op_code) {
+        case FIN_PROCESO:               return "FIN_PROCESO";
+        case FIN_QUANTUM:               return "FIN_QUANTUM";
+        case PAGE_FAULT:                return "PAGE_FAULT";
+        case SYSCALL_LOAD_BATCH:        return "SYSCALL_LOAD_BATCH";
+        case SYSCALL_LABEL:             return "SYSCALL_LABEL";
+        case SYSCALL_REPORT:            return "SYSCALL_REPORT";
+        case SYSCALL_SAVE_CHECKPOINT:   return "SYSCALL_SAVE_CHECKPOINT";
+        case SYSCALL_LOAD_CHECKPOINT:   return "SYSCALL_LOAD_CHECKPOINT";
+        case SYSCALL_DELETE_CHECKPOINT: return "SYSCALL_DELETE_CHECKPOINT";
+        default:                        return "DESCONOCIDO";
+    }
+}
+
 static void devolver_contexto_a_planificador(t_job_actual* job, t_contexto_core* ctx, int desalojar) {
     if (desalojar == DESALOJO_ERROR) return;
 
@@ -59,7 +74,8 @@ static void devolver_contexto_a_planificador(t_job_actual* job, t_contexto_core*
     enviar_paquete(ctx->socket_planificador, operacion_a_enviar, buffer);
     buffer_destroy(buffer);
     
-    log_info(ctx->logger, "Devolviendo contexto del JID %d al Planificador (Motivo: %d)", job->jid, operacion_a_enviar);
+    log_info(ctx->logger, "Devolviendo contexto del JID %d al Planificador (Motivo: %s)",
+             job->jid, motivo_desalojo_a_string(operacion_a_enviar));
 }
 
 void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
@@ -79,6 +95,7 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
         t_instruccion* instruccion_decodificada = decode(instruccion_texto);
         
         /* 3. EXECUTE */
+        ctx->paginas_lockeadas = false;
         uint32_t pc_previo = job->ctx_ejecucion->PC;
         int res_execute = execute(instruccion_decodificada, job, ctx);
         
@@ -119,12 +136,13 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
                                    desalojar == DESALOJO_SYSCALL_SAVE_CHECKPOINT ||
                                    desalojar == DESALOJO_SYSCALL_LOAD_CHECKPOINT);
 
-        if (!es_syscall_memoria) {
+        if (ctx->paginas_lockeadas && !es_syscall_memoria) {
             t_buffer* buffer_deslock = buffer_create();
             buffer_add_int(buffer_deslock, job->jid);
             enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buffer_deslock);
             buffer_destroy(buffer_deslock);
         }
+        ctx->paginas_lockeadas = false;
 
         // Limpiamos memoria de este ciclo
         free(instruccion_texto);

@@ -165,15 +165,12 @@ context(test_core_ciclo_instruccion) {
             buffer_reader_destroy(r);
             buffer_destroy(buf_plan);
 
-            // Consumimos pedidos de fetch y deslockeo de Placa
+            // Consumimos los 2 pedidos de fetch (SET y EXIT no acceden a memoria, por lo que no envían DESLOCKEO_PAGINAS)
             for (int i = 0; i < 2; i++) {
-                recibir_operacion(sv_placa[1]); // LEER_INSTRUCCION
+                int op_placa = recibir_operacion(sv_placa[1]);
+                should_int(op_placa) be equal to(LEER_INSTRUCCION);
                 t_buffer* b1 = recibir_buffer(sv_placa[1]);
                 buffer_destroy(b1);
-
-                recibir_operacion(sv_placa[1]); // DESLOCKEO_PAGINAS
-                t_buffer* b2 = recibir_buffer(sv_placa[1]);
-                buffer_destroy(b2);
             }
         } end
     } end
