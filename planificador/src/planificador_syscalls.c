@@ -6,11 +6,12 @@ void* hilo_servicio_loader(void* arg) {
     char* path_datos = config_get_string_value(ctx->config, "PATH_DATOS");
     int retardo_loader = config_get_int_value(ctx->config, "RETARDO_LOADER");
 
-    while (1) {
+    while (ctx->ejecutando) {
         sem_wait(&ctx->sem_loader);
+        if (!ctx->ejecutando) break;
         
         pthread_mutex_lock(&ctx->m_loader);
-        t_syscall_args* args = list_remove(ctx->cola_loader, 0);
+        t_syscall_args* args = list_is_empty(ctx->cola_loader) ? NULL : list_remove(ctx->cola_loader, 0);
         pthread_mutex_unlock(&ctx->m_loader);
         
         if (args) {
@@ -91,11 +92,12 @@ void* hilo_servicio_loader(void* arg) {
 void* hilo_servicio_labeler(void* arg) {
     t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
 
-    while (1) {
+    while (ctx->ejecutando) {
         sem_wait(&ctx->sem_labeler);
+        if (!ctx->ejecutando) break;
         
         pthread_mutex_lock(&ctx->m_labeler);
-        t_syscall_args* args = list_remove(ctx->cola_labeler, 0);
+        t_syscall_args* args = list_is_empty(ctx->cola_labeler) ? NULL : list_remove(ctx->cola_labeler, 0);
         pthread_mutex_unlock(&ctx->m_labeler);
         
         if (args) {
@@ -175,11 +177,12 @@ void* hilo_servicio_logger(void* arg) {
     t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
     char* path_reportes = config_get_string_value(ctx->config, "PATH_REPORTES");
 
-    while (1) {
+    while (ctx->ejecutando) {
         sem_wait(&ctx->sem_logger);
+        if (!ctx->ejecutando) break;
         
         pthread_mutex_lock(&ctx->m_logger);
-        t_syscall_args* args = list_remove(ctx->cola_logger, 0);
+        t_syscall_args* args = list_is_empty(ctx->cola_logger) ? NULL : list_remove(ctx->cola_logger, 0);
         pthread_mutex_unlock(&ctx->m_logger);
         
         if (args) {
@@ -253,6 +256,19 @@ void* hilo_servicio_logger(void* arg) {
     return NULL;
 }
 
+static char* extraer_detalle_error_storage(t_buffer* resp_st, const char* fallback) {
+    if (resp_st != NULL && resp_st->size >= (int)sizeof(int)) {
+        t_buffer_reader* reader = buffer_reader_create(resp_st);
+        char* detalle = buffer_read_string(reader);
+        buffer_reader_destroy(reader);
+        if (detalle != NULL && detalle[0] != '\0') {
+            return detalle;
+        }
+        free(detalle);
+    }
+    return strdup(fallback);
+}
+
 void* hilo_manejo_checkpoint(void* arg) {
     t_syscall_args* args = (t_syscall_args*)arg;
     t_contexto_planificador* ctx = args->ctx;
@@ -307,20 +323,36 @@ void* hilo_manejo_checkpoint(void* arg) {
         buffer_destroy(buf_st);
 
         int op_st = recibir_operacion(ctx->socket_storage);
+        char* detalle_err = NULL;
         if (op_st > 0) {
             t_buffer* resp_st = recibir_buffer(ctx->socket_storage);
+            if (op_st != CHECKPOINT_OK) {
+                detalle_err = extraer_detalle_error_storage(resp_st, "Error al guardar checkpoint en Storage");
+            }
             buffer_destroy(resp_st);
+        } else {
+            detalle_err = strdup("Desconexión de Storage");
         }
         pthread_mutex_unlock(&ctx->m_storage_sync);
 
         free(datos);
         if (op_st == CHECKPOINT_OK) {
-            log_debug(ctx->logger, "## (%d) SAVE_CHECKPOINT (%s) exitoso - Tamaño: %d", pcb->pid, args->param, total_leido);
+            log_info(ctx->logger, "## (%d) - SAVE_CHECKPOINT '%s' guardado exitosamente (%d bytes)", pcb->pid, args->param, total_leido);
         } else {
-            log_error(ctx->logger, "## (%d) ERROR al ejecutar SAVE_CHECKPOINT (%s) en Storage - Finalizando Job", pcb->pid, args->param);
+            log_error(ctx->logger, "## (%d) - Error en SAVE_CHECKPOINT '%s': %s - Se finaliza el Job",
+                      pcb->pid, args->param, detalle_err);
             finalizar_job = true;
-            motivo_error = "ERROR_STORAGE_SAVE";
+            if (op_st <= 0) {
+                motivo_error = "ERROR_CONEXION_STORAGE";
+            } else if (strstr(detalle_err, "FAT") != NULL) {
+                motivo_error = "STORAGE_SIN_ESPACIO_FAT";
+            } else if (strstr(detalle_err, "Directorio") != NULL) {
+                motivo_error = "STORAGE_DIRECTORIO_LLENO";
+            } else {
+                motivo_error = "ERROR_STORAGE_SAVE";
+            }
         }
+        free(detalle_err);
     } else if (args->operacion == SYSCALL_LOAD_CHECKPOINT) {
         nombre_servicio = "LOAD_CHECKPOINT";
         log_info(ctx->logger, "## (%d) inicia LOAD_CHECKPOINT", pcb->pid);
@@ -335,6 +367,7 @@ void* hilo_manejo_checkpoint(void* arg) {
         int op_st = recibir_operacion(ctx->socket_storage);
         int tam_checkpoint = 0;
         void* datos_st = NULL;
+        char* detalle_err = NULL;
         if (op_st > 0) {
             t_buffer* resp_st = recibir_buffer(ctx->socket_storage);
             if (op_st == CHECKPOINT_OK && resp_st->size >= (int)sizeof(int)) {
@@ -344,8 +377,12 @@ void* hilo_manejo_checkpoint(void* arg) {
                     datos_st = buffer_read_stream(rs, tam_checkpoint);
                 }
                 buffer_reader_destroy(rs);
+            } else if (op_st != CHECKPOINT_OK) {
+                detalle_err = extraer_detalle_error_storage(resp_st, "Checkpoint inexistente");
             }
             buffer_destroy(resp_st);
+        } else {
+            detalle_err = strdup("Desconexión de Storage");
         }
         pthread_mutex_unlock(&ctx->m_storage_sync);
 
@@ -386,12 +423,14 @@ void* hilo_manejo_checkpoint(void* arg) {
             pthread_mutex_unlock(&ctx->m_placa_sync);
 
             free(buffer_mem);
-            log_debug(ctx->logger, "## (%d) LOAD_CHECKPOINT (%s) exitoso - Tamaño: %d", pcb->pid, args->param, tam_checkpoint);
+            log_info(ctx->logger, "## (%d) - LOAD_CHECKPOINT '%s' cargado exitosamente (%d bytes)", pcb->pid, args->param, tam_checkpoint);
         } else {
-            log_error(ctx->logger, "## (%d) ERROR al ejecutar LOAD_CHECKPOINT (%s) en Storage - Finalizando Job", pcb->pid, args->param);
+            log_error(ctx->logger, "## (%d) - Error en LOAD_CHECKPOINT '%s': %s - Se finaliza el Job",
+                      pcb->pid, args->param, detalle_err);
             finalizar_job = true;
-            motivo_error = "ERROR_STORAGE_LOAD";
+            motivo_error = (op_st <= 0) ? "ERROR_CONEXION_STORAGE" : "CHECKPOINT_INEXISTENTE";
         }
+        free(detalle_err);
         free(datos_st);
     } else if (args->operacion == SYSCALL_DELETE_CHECKPOINT) {
         nombre_servicio = "DELETE_CHECKPOINT";
@@ -404,18 +443,26 @@ void* hilo_manejo_checkpoint(void* arg) {
         buffer_destroy(buf_st);
 
         int op_st = recibir_operacion(ctx->socket_storage);
+        char* detalle_err = NULL;
         if (op_st > 0) {
             t_buffer* resp_st = recibir_buffer(ctx->socket_storage);
+            if (op_st != CHECKPOINT_OK) {
+                detalle_err = extraer_detalle_error_storage(resp_st, "Checkpoint inexistente");
+            }
             buffer_destroy(resp_st);
+        } else {
+            detalle_err = strdup("Desconexión de Storage");
         }
         pthread_mutex_unlock(&ctx->m_storage_sync);
 
         if (op_st == CHECKPOINT_OK) {
-            log_debug(ctx->logger, "## (%d) DELETE_CHECKPOINT (%s) exitoso", pcb->pid, args->param);
+            log_info(ctx->logger, "## (%d) - DELETE_CHECKPOINT '%s' eliminado exitosamente", pcb->pid, args->param);
         } else {
             // Según enunciado: fallo en DELETE_CHECKPOINT solo loguea error, NO finaliza el Job
-            log_error(ctx->logger, "## (%d) ERROR al ejecutar DELETE_CHECKPOINT (%s): checkpoint inexistente", pcb->pid, args->param);
+            log_error(ctx->logger, "## (%d) - Error en DELETE_CHECKPOINT '%s': %s (el Job continúa su ejecución)",
+                      pcb->pid, args->param, detalle_err);
         }
+        free(detalle_err);
     }
 
     // Enviar deslockeo a Placa si la syscall lockeó páginas

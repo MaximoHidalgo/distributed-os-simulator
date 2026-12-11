@@ -1,6 +1,43 @@
 #include "storage_utils.h"
 
+#include <signal.h>
 #include <string.h>
+
+static volatile sig_atomic_t storage_ejecutando = 1;
+
+void solicitar_cierre_storage(void) {
+    storage_ejecutando = 0;
+}
+
+void finalizar_entorno_storage(t_contexto_storage* ctx) {
+    if (ctx == NULL)
+        return;
+
+    if (ctx->socket_servidor != -1) {
+        liberarSocket(ctx->socket_servidor);
+        ctx->socket_servidor = -1;
+    }
+
+    if (ctx->filesystem != NULL) {
+        filesystem_destruir(ctx->filesystem);
+        ctx->filesystem = NULL;
+    }
+
+    if (ctx->journal != NULL) {
+        journal_destruir(ctx->journal);
+        ctx->journal = NULL;
+    }
+
+    if (ctx->logger != NULL) {
+        log_destroy(ctx->logger);
+        ctx->logger = NULL;
+    }
+
+    if (ctx->config != NULL) {
+        config_destroy(ctx->config);
+        ctx->config = NULL;
+    }
+}
 
 typedef struct {
     t_contexto_storage* ctx;
@@ -155,20 +192,23 @@ static void procesar_guardar_checkpoint(t_contexto_storage* ctx, int socket_clie
         tamanio
     );
 
+    t_buffer* respuesta = buffer_create();
+
     if (resultado) {
         log_info(ctx->logger, "## Guardado Checkpoint: %s - Tamaño: %d completada", nombre, tamanio);
     } else {
         t_filesystem_error err = filesystem_obtener_ultimo_error(ctx->filesystem);
         if (err == FILESYSTEM_ERROR_FAT) {
             log_info(ctx->logger, "## ERROR - Falta de espacio en FAT al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Falta de espacio en FAT");
         } else if (err == FILESYSTEM_ERROR_DIRECTORIO) {
             log_info(ctx->logger, "## ERROR - Directorio lleno al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Directorio lleno");
         } else {
             log_error(ctx->logger, "## ERROR - Error desconocido al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Error interno en Storage");
         }
     }
-
-    t_buffer* respuesta = buffer_create();
 
     enviar_paquete(
         socket_cliente,
@@ -210,6 +250,7 @@ static void procesar_cargar_checkpoint(t_contexto_storage* ctx, int socket_clien
         enviar_paquete(socket_cliente, CHECKPOINT_OK, respuesta);
         log_info(ctx->logger, "## Carga Checkpoint: %s - Tamaño: %u completada", nombre, tamanio);
     } else {
+        buffer_add_string(respuesta, "Checkpoint inexistente");
         enviar_paquete(socket_cliente, CHECKPOINT_ERROR, respuesta);
     }
     buffer_destroy(respuesta);
@@ -235,11 +276,13 @@ static void procesar_eliminar_checkpoint(t_contexto_storage* ctx, int socket_cli
         nombre
     );
 
+    t_buffer* respuesta = buffer_create();
+
     if (resultado) {
         log_info(ctx->logger, "## Eliminacion Checkpoint: %s - Tamaño: %u completada", nombre, tamanio_previo);
+    } else {
+        buffer_add_string(respuesta, "Checkpoint inexistente");
     }
-
-    t_buffer* respuesta = buffer_create();
 
     enviar_paquete(
         socket_cliente,
@@ -449,17 +492,19 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
     }
 
     pthread_t hilo_consola;
-
-    if (pthread_create(&hilo_consola, NULL, consola_storage, ctx) == 0)
-        pthread_detach(hilo_consola);
+    bool consola_creada = (pthread_create(&hilo_consola, NULL, consola_storage, ctx) == 0);
 
     log_info(ctx->logger, "Servidor de Storage escuchando en puerto %s", puerto_escucha);
 
-    while (1) {
+    storage_ejecutando = 1;
+    while (storage_ejecutando) {
         int socket_cliente = aceptar_pedidos(ctx->socket_servidor);
 
-        if (socket_cliente == -1)
+        if (socket_cliente == -1) {
+            if (!storage_ejecutando)
+                break;
             continue;
+        }
 
         t_hilo_cliente* hilo_info = malloc(sizeof(t_hilo_cliente));
 
@@ -480,5 +525,10 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
         }
 
         pthread_detach(hilo);
+    }
+
+    if (consola_creada) {
+        pthread_cancel(hilo_consola);
+        pthread_join(hilo_consola, NULL);
     }
 }

@@ -44,8 +44,11 @@ context(test_core_init) {
             should_string(config_get_string_value(ctx.config, "PUERTO_PLANIFICADOR")) be equal to("9000");
             should_string(config_get_string_value(ctx.config, "PUERTO_PLACA")) be equal to("9001");
 
-            config_destroy(ctx.config);
-            log_destroy(ctx.logger);
+            finalizar_entorno_core(&ctx);
+            should_ptr(ctx.config) be null;
+            should_ptr(ctx.logger) be null;
+            should_int(ctx.socket_planificador) be equal to(-1);
+            should_int(ctx.socket_placa) be equal to(-1);
             unlink("/tmp/test_core_init.config");
             unlink("CORE_2.log");
         } end

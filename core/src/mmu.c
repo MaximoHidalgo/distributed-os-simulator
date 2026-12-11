@@ -38,6 +38,7 @@ int mmu_traducir(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32
     int marco = solicitar_marco_placa(ctx, jid, nro_pagina);
     if (marco == -1) return -1; // Page fault
 
+    ctx->paginas_lockeadas = true;
     *dir_fisica = (marco * tam_pagina) + desplazamiento;
     log_info(ctx->logger, "MMU Traducida - Logica: %d -> Fisica: %d", dir_logica, *dir_fisica);
     return 0;

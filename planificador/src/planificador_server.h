@@ -4,6 +4,7 @@
 #include "estructuras_planificador.h"
 
 void iniciar_servidor_planificador(t_contexto_planificador* ctx);
+void solicitar_cierre_planificador(void);
 int conectarAPlaca(t_config* config);
 int conectarStorage(t_config* config);
 void operacionHandShakeComoCliente(int socketConexion, int moduloIndentificarse, int idSiEsNecesario, char* moduloServidor, t_log* logger);

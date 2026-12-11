@@ -7,6 +7,17 @@
 
 static int desalojar_por_syscall(t_job_actual* job, t_contexto_core* ctx, char* log_msg, int codigo_desalojo);
 
+static int esperar_respuesta_planificador(t_contexto_core* ctx) {
+    while (1) {
+        int op_code = recibir_operacion(ctx->socket_planificador);
+        if (op_code == FIN_QUANTUM) {
+            log_info(ctx->logger, "## Interrupción recibida");
+            ctx->interrupcion_quantum_pendiente = true;
+            continue;
+        }
+        return op_code;
+    }
+}
 
 int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) {
     uint32_t tamanio = atoi(instr->parametro2);
@@ -18,7 +29,7 @@ int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx)
     enviar_paquete(ctx->socket_planificador, SYSCALL_ALLOC, buffer);
     buffer_destroy(buffer);
     
-    int op_code = recibir_operacion(ctx->socket_planificador);
+    int op_code = esperar_respuesta_planificador(ctx);
     if (op_code == OPERACION_SYSCALL_ALLOC_EXITOSO) {
         t_buffer* resp = recibir_buffer(ctx->socket_planificador);
         t_buffer_reader* r = buffer_reader_create(resp);
@@ -47,7 +58,7 @@ int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) 
     enviar_paquete(ctx->socket_planificador, SYSCALL_FREE, buffer);
     buffer_destroy(buffer);
     
-    int op_code = recibir_operacion(ctx->socket_planificador);
+    int op_code = esperar_respuesta_planificador(ctx);
     if (op_code == OPERACION_SYSCALL_FREE_EXITOSO) {
         t_buffer* resp = recibir_buffer(ctx->socket_planificador);
         buffer_destroy(resp);
@@ -65,7 +76,7 @@ int syscall_init_job(t_instruccion* instr, t_job_actual* job, t_contexto_core* c
     enviar_paquete(ctx->socket_planificador, SYSCALL_INIT_JOB, buffer);
     buffer_destroy(buffer);
 
-    int op_code = recibir_operacion(ctx->socket_planificador);
+    int op_code = esperar_respuesta_planificador(ctx);
     if (op_code != OPERACION_SYSCALL_INIT_JOB_EXITOSO) {
         log_error(ctx->logger, "Error al crear Job desde INIT_JOB");
     }

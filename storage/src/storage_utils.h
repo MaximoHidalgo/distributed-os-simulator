@@ -31,4 +31,10 @@ void iniciar_servidor_storage(
     t_contexto_storage* ctx
 );
 
+void solicitar_cierre_storage(void);
+
+void finalizar_entorno_storage(
+    t_contexto_storage* ctx
+);
+
 #endif

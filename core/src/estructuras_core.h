@@ -15,6 +15,8 @@ typedef struct {
     int socket_placa;
     uint32_t pagina_fault;
     uint32_t tam_pagina;
+    bool paginas_lockeadas;
+    bool interrupcion_quantum_pendiente;
 } t_contexto_core;
 
 // El contexto del Job actual (agregado para tener el JID a mano sin modificar el struct del Planificador)

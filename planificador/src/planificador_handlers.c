@@ -379,7 +379,9 @@ void manejar_init_job(t_contexto_planificador* ctx, int socket_cliente) {
 
     log_debug(ctx->logger, "## Solicitud de INIT_JOB recibida. Archivo: %s", path);
     
+    pthread_mutex_lock(&ctx->m_cores);
     enviar_codigo(socket_cliente, OPERACION_SYSCALL_INIT_JOB_EXITOSO);
+    pthread_mutex_unlock(&ctx->m_cores);
 
     ingresar_proceso_al_sistema(ctx, path);
     
@@ -418,7 +420,9 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
             buffer_destroy(buf_resp_placa);
             pthread_mutex_unlock(&ctx->m_placa_sync);
             establecer_motivo_fin(ctx, pid, "ERROR_PROTOCOLO_PLACA");
+            pthread_mutex_lock(&ctx->m_cores);
             enviar_codigo(socket_cliente, OPERACION_SYSCALL_ALLOC_ERROR_PROTOCOLO);
+            pthread_mutex_unlock(&ctx->m_cores);
             return;
         }
 
@@ -430,14 +434,18 @@ void manejar_alloc(t_contexto_planificador* ctx, int socket_cliente) {
         registrar_alloc(ctx, pid, dir_logica, tamanio);
         t_buffer* buf_resp_core = buffer_create();
         buffer_add_int(buf_resp_core, dir_logica);
+        pthread_mutex_lock(&ctx->m_cores);
         enviar_paquete(socket_cliente, OPERACION_SYSCALL_ALLOC_EXITOSO, buf_resp_core);
+        pthread_mutex_unlock(&ctx->m_cores);
         buffer_destroy(buf_resp_core);
         log_info(ctx->logger, "## (%d) - Syscall ALLOC exitosa - Tamaño: %d - Dirección lógica: %d",
                  pid, tamanio, dir_logica);
     } else {
         pthread_mutex_unlock(&ctx->m_placa_sync);
         establecer_motivo_fin(ctx, pid, "OUT_OF_MEMORY");
+        pthread_mutex_lock(&ctx->m_cores);
         enviar_codigo(socket_cliente, OPERACION_SYSCALL_ALLOC_FALLIDO);
+        pthread_mutex_unlock(&ctx->m_cores);
     }
 }
 
@@ -467,7 +475,9 @@ void manejar_free(t_contexto_planificador* ctx, int socket_cliente) {
     registrar_free(ctx, pid, dir_logica);
     
     t_buffer* buf_resp_core = buffer_create();
+    pthread_mutex_lock(&ctx->m_cores);
     enviar_paquete(socket_cliente, OPERACION_SYSCALL_FREE_EXITOSO, buf_resp_core);
+    pthread_mutex_unlock(&ctx->m_cores);
     buffer_destroy(buf_resp_core);
 }
 

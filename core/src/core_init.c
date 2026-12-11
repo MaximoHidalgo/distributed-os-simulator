@@ -1,6 +1,7 @@
 #include "core_init.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static void validar_y_cargar_configuracion(t_contexto_core* ctx, char* config_path) {
     ctx->config = config_create(config_path);
@@ -24,13 +25,38 @@ static void validar_y_cargar_configuracion(t_contexto_core* ctx, char* config_pa
         !config_has_property(ctx->config, "IP_PLACA") || 
         !config_has_property(ctx->config, "PUERTO_PLACA")) {
         log_error(ctx->logger, "Error: Faltan claves criticas en el archivo de configuracion.");
+        finalizar_entorno_core(ctx);
         exit(EXIT_FAILURE);
     }
 }
 
 void inicializar_entorno_core(t_contexto_core* ctx, char* config_path, int id_core) {
+    memset(ctx, 0, sizeof(t_contexto_core));
+    ctx->socket_planificador = -1;
+    ctx->socket_placa = -1;
     ctx->id_core = id_core;
     validar_y_cargar_configuracion(ctx, config_path);
+}
+
+void finalizar_entorno_core(t_contexto_core* ctx) {
+    if (ctx == NULL) return;
+
+    if (ctx->socket_planificador != -1) {
+        liberarSocket(ctx->socket_planificador);
+        ctx->socket_planificador = -1;
+    }
+    if (ctx->socket_placa != -1) {
+        liberarSocket(ctx->socket_placa);
+        ctx->socket_placa = -1;
+    }
+    if (ctx->logger != NULL) {
+        log_destroy(ctx->logger);
+        ctx->logger = NULL;
+    }
+    if (ctx->config != NULL) {
+        config_destroy(ctx->config);
+        ctx->config = NULL;
+    }
 }
 
 static void conectar_con_planificador(t_contexto_core* ctx) {
@@ -42,10 +68,12 @@ static void conectar_con_planificador(t_contexto_core* ctx) {
         int resp = realizar_handshake(ctx->socket_planificador, CORE, ctx->id_core);
         atender_respuesta_handshake(resp, ctx->logger, "Planificador");
         if (resp != HANDSHAKE_EXITOSO) {
+            finalizar_entorno_core(ctx);
             exit(EXIT_FAILURE);
         }
     } else {
         log_error(ctx->logger, "Error conectando al Planificador");
+        finalizar_entorno_core(ctx);
         exit(EXIT_FAILURE);
     }
 }
@@ -59,6 +87,7 @@ static void conectar_con_placa(t_contexto_core* ctx) {
         int resp = realizar_handshake(ctx->socket_placa, CORE, ctx->id_core);
         atender_respuesta_handshake(resp, ctx->logger, "Placa");
         if (resp != HANDSHAKE_EXITOSO) {
+            finalizar_entorno_core(ctx);
             exit(EXIT_FAILURE);
         }
         
@@ -77,6 +106,7 @@ static void conectar_con_placa(t_contexto_core* ctx) {
         }
     } else {
         log_error(ctx->logger, "Error conectando a la Placa");
+        finalizar_entorno_core(ctx);
         exit(EXIT_FAILURE);
     }
 }

@@ -1,6 +1,7 @@
 #include "placa_init.h"
 #include "placa_offload.h"
 #include "placa_paginacion.h"
+#include <string.h>
 
 static void validar_y_cargar_configuracion(t_contexto_placa* ctx, char* config_path) {
     ctx->config = config_create(config_path);
@@ -51,11 +52,49 @@ static void validar_y_cargar_configuracion(t_contexto_placa* ctx, char* config_p
     }
 }
 
+static void destruir_lista_instrucciones_placa(void* elem) {
+    t_list* lista = (t_list*)elem;
+    if (lista != NULL) {
+        list_destroy_and_destroy_elements(lista, free);
+    }
+}
+
 void inicializar_entorno_placa(t_contexto_placa* ctx, char* config_path) {
+    memset(ctx, 0, sizeof(t_contexto_placa));
+    ctx->socket_servidor = -1;
     for (int i = 0; i < 10; i++) ctx->socket_cores[i] = -1;
     validar_y_cargar_configuracion(ctx, config_path);
     pthread_mutex_init(&ctx->m_offload_file, NULL);
     ctx->instrucciones_por_pid = dictionary_create();
     inicializar_archivo_offload(ctx);
     inicializar_paginacion(ctx);
+}
+
+void finalizar_entorno_placa(t_contexto_placa* ctx) {
+    if (ctx == NULL) return;
+
+    if (ctx->socket_servidor != -1) {
+        liberarSocket(ctx->socket_servidor);
+        ctx->socket_servidor = -1;
+    }
+
+    limpiar_paginacion(ctx);
+    limpiar_archivo_offload(ctx);
+    ctx->archivo_offload = NULL;
+
+    if (ctx->instrucciones_por_pid != NULL) {
+        dictionary_destroy_and_destroy_elements(ctx->instrucciones_por_pid, destruir_lista_instrucciones_placa);
+        ctx->instrucciones_por_pid = NULL;
+    }
+
+    pthread_mutex_destroy(&ctx->m_offload_file);
+
+    if (ctx->logger != NULL) {
+        log_destroy(ctx->logger);
+        ctx->logger = NULL;
+    }
+    if (ctx->config != NULL) {
+        config_destroy(ctx->config);
+        ctx->config = NULL;
+    }
 }
