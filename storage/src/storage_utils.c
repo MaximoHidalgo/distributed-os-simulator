@@ -1,6 +1,65 @@
 #include "storage_utils.h"
 
+#include <signal.h>
+#include <poll.h>
 #include <string.h>
+
+static volatile sig_atomic_t storage_ejecutando = 1;
+
+/* Los hilos cliente deben terminar antes de destruir el filesystem y el logger. */
+static pthread_mutex_t mutex_hilos_cliente = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t condicion_hilos_cliente = PTHREAD_COND_INITIALIZER;
+static size_t hilos_cliente_activos = 0;
+
+static void registrar_fin_hilo_cliente(void) {
+    pthread_mutex_lock(&mutex_hilos_cliente);
+    if (hilos_cliente_activos > 0)
+        hilos_cliente_activos--;
+    if (hilos_cliente_activos == 0)
+        pthread_cond_broadcast(&condicion_hilos_cliente);
+    pthread_mutex_unlock(&mutex_hilos_cliente);
+}
+
+static void esperar_hilos_cliente(void) {
+    pthread_mutex_lock(&mutex_hilos_cliente);
+    while (hilos_cliente_activos > 0)
+        pthread_cond_wait(&condicion_hilos_cliente, &mutex_hilos_cliente);
+    pthread_mutex_unlock(&mutex_hilos_cliente);
+}
+
+void solicitar_cierre_storage(void) {
+    storage_ejecutando = 0;
+}
+
+void finalizar_entorno_storage(t_contexto_storage* ctx) {
+    if (ctx == NULL)
+        return;
+
+    if (ctx->socket_servidor != -1) {
+        liberarSocket(ctx->socket_servidor);
+        ctx->socket_servidor = -1;
+    }
+
+    if (ctx->filesystem != NULL) {
+        filesystem_destruir(ctx->filesystem);
+        ctx->filesystem = NULL;
+    }
+
+    if (ctx->journal != NULL) {
+        journal_destruir(ctx->journal);
+        ctx->journal = NULL;
+    }
+
+    if (ctx->logger != NULL) {
+        log_destroy(ctx->logger);
+        ctx->logger = NULL;
+    }
+
+    if (ctx->config != NULL) {
+        config_destroy(ctx->config);
+        ctx->config = NULL;
+    }
+}
 
 typedef struct {
     t_contexto_storage* ctx;
@@ -52,8 +111,19 @@ static void inicializar_filesystem(t_contexto_storage* ctx) {
     log_info(ctx->logger, "TAM_BLOQUE=%u", tam_bloque);
     log_info(ctx->logger, "BLOQUES_DIRECTORIO=%u", bloques_directorio);
 
-    size_t longitud_storage = strlen(path_storage) + strlen("storage.dat") + 1;
-    size_t longitud_journal = strlen(path_storage) + strlen("journal.log") + 1;
+    char comando[512];
+    snprintf(comando, sizeof(comando), "mkdir -p '%s'", path_storage);
+    int ret = system(comando);
+    if (ret != 0) {
+        log_warning(ctx->logger, "No se pudo asegurar la creacion del directorio de Storage: %s", path_storage);
+    }
+
+    size_t len_path = strlen(path_storage);
+    bool tiene_barra = len_path > 0 && path_storage[len_path - 1] == '/';
+    const char* separador = tiene_barra ? "" : "/";
+
+    size_t longitud_storage = len_path + strlen(separador) + strlen("storage.dat") + 1;
+    size_t longitud_journal = len_path + strlen(separador) + strlen("journal.log") + 1;
 
     char* path_filesystem = malloc(longitud_storage);
     char* path_journal = malloc(longitud_journal);
@@ -65,8 +135,8 @@ static void inicializar_filesystem(t_contexto_storage* ctx) {
         exit(EXIT_FAILURE);
     }
 
-    snprintf(path_filesystem, longitud_storage, "%sstorage.dat", path_storage);
-    snprintf(path_journal, longitud_journal, "%sjournal.log", path_storage);
+    snprintf(path_filesystem, longitud_storage, "%s%sstorage.dat", path_storage, separador);
+    snprintf(path_journal, longitud_journal, "%s%sjournal.log", path_storage, separador);
 
     ctx->journal = journal_inicializar(path_journal, retardo_commit, ctx->logger);
     free(path_journal);
@@ -82,7 +152,8 @@ static void inicializar_filesystem(t_contexto_storage* ctx) {
         cant_bloques,
         tam_bloque,
         bloques_directorio,
-        retardo_acceso
+        retardo_acceso,
+        ctx->logger
     );
 
     free(path_filesystem);
@@ -121,6 +192,7 @@ static void procesar_mensaje(t_contexto_storage* ctx, int socket_cliente) {
     t_buffer* respuesta = buffer_create();
     buffer_add_string(respuesta, "MENSAJE RECIBIDO");
     enviar_paquete(socket_cliente, MENSAJE, respuesta);
+    buffer_destroy(respuesta);
 
     free(mensaje);
     buffer_reader_destroy(reader);
@@ -143,16 +215,30 @@ static void procesar_guardar_checkpoint(t_contexto_storage* ctx, int socket_clie
         tamanio
     );
 
-    if (resultado)
-        log_info(ctx->logger, "## Guardado Checkpoint: %s - Tamaño: %d completada", nombre, tamanio);
-
     t_buffer* respuesta = buffer_create();
+
+    if (resultado) {
+        log_info(ctx->logger, "## Guardado Checkpoint: %s - Tamaño: %d completada", nombre, tamanio);
+    } else {
+        t_filesystem_error err = filesystem_obtener_ultimo_error(ctx->filesystem);
+        if (err == FILESYSTEM_ERROR_FAT) {
+            log_info(ctx->logger, "## ERROR - Falta de espacio en FAT al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Falta de espacio en FAT");
+        } else if (err == FILESYSTEM_ERROR_DIRECTORIO) {
+            log_info(ctx->logger, "## ERROR - Directorio lleno al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Directorio lleno");
+        } else {
+            log_error(ctx->logger, "## ERROR - Error desconocido al intentar guardar: %s", nombre);
+            buffer_add_string(respuesta, "Error interno en Storage");
+        }
+    }
 
     enviar_paquete(
         socket_cliente,
         resultado ? CHECKPOINT_OK : CHECKPOINT_ERROR,
         respuesta
     );
+    buffer_destroy(respuesta);
 
     free(nombre);
     buffer_reader_destroy(reader);
@@ -187,8 +273,10 @@ static void procesar_cargar_checkpoint(t_contexto_storage* ctx, int socket_clien
         enviar_paquete(socket_cliente, CHECKPOINT_OK, respuesta);
         log_info(ctx->logger, "## Carga Checkpoint: %s - Tamaño: %u completada", nombre, tamanio);
     } else {
+        buffer_add_string(respuesta, "Checkpoint inexistente");
         enviar_paquete(socket_cliente, CHECKPOINT_ERROR, respuesta);
     }
+    buffer_destroy(respuesta);
 
     free(contenido);
     free(nombre);
@@ -203,6 +291,9 @@ static void procesar_eliminar_checkpoint(t_contexto_storage* ctx, int socket_cli
 
     log_info(ctx->logger, "## Solicitud Eliminacion Checkpoint: %s", nombre);
 
+    uint32_t tamanio_previo = 0;
+    (void)filesystem_obtener_tamanio_checkpoint(ctx->filesystem, nombre, &tamanio_previo);
+
     bool resultado = filesystem_eliminar_checkpoint(
         ctx->filesystem,
         nombre
@@ -210,11 +301,18 @@ static void procesar_eliminar_checkpoint(t_contexto_storage* ctx, int socket_cli
 
     t_buffer* respuesta = buffer_create();
 
+    if (resultado) {
+        log_info(ctx->logger, "## Eliminacion Checkpoint: %s - Tamaño: %u completada", nombre, tamanio_previo);
+    } else {
+        buffer_add_string(respuesta, "Checkpoint inexistente");
+    }
+
     enviar_paquete(
         socket_cliente,
         resultado ? CHECKPOINT_OK : CHECKPOINT_ERROR,
         respuesta
     );
+    buffer_destroy(respuesta);
 
     free(nombre);
     buffer_reader_destroy(reader);
@@ -278,7 +376,7 @@ static void* consola_storage(void* arg) {
     printf("Comandos: INFO | LS | CAT <Checkpoint> <cantBytes> | WRITE <Checkpoint> <hex> | RM <Checkpoint>\n");
 
     while (fgets(linea, sizeof(linea), stdin) != NULL) {
-        char* comando = strtok(linea, " \t\n");
+        char* comando = strtok(linea, " \t\r\n");
 
         if (comando == NULL)
             continue;
@@ -288,21 +386,23 @@ static void* consola_storage(void* arg) {
         } else if (strcmp(comando, "LS") == 0) {
             filesystem_ls(ctx->filesystem);
         } else if (strcmp(comando, "CAT") == 0) {
-            char* nombre = strtok(NULL, " \t\n");
-            char* cantidad = strtok(NULL, " \t\n");
+            char* nombre = strtok(NULL, " \t\r\n");
+            char* cantidad = strtok(NULL, " \t\r\n");
 
             if (nombre == NULL || cantidad == NULL) {
                 printf("Uso: CAT <CheckpointName> <cantBytes>\n");
+                fflush(stdout);
                 continue;
             }
 
             ejecutar_cat(ctx, nombre, strtoul(cantidad, NULL, 10));
         } else if (strcmp(comando, "WRITE") == 0) {
-            char* nombre = strtok(NULL, " \t\n");
-            char* hex = strtok(NULL, " \t\n");
+            char* nombre = strtok(NULL, " \t\r\n");
+            char* hex = strtok(NULL, " \t\r\n");
 
             if (nombre == NULL || hex == NULL) {
                 printf("Uso: WRITE <CheckpointName> <hexaContent>\n");
+                fflush(stdout);
                 continue;
             }
 
@@ -311,6 +411,7 @@ static void* consola_storage(void* arg) {
 
             if (!convertir_hex(hex, &contenido, &tamanio)) {
                 printf("Contenido hexadecimal invalido. Maximo: 20 bytes.\n");
+                fflush(stdout);
                 continue;
             }
 
@@ -321,10 +422,11 @@ static void* consola_storage(void* arg) {
 
             free(contenido);
         } else if (strcmp(comando, "RM") == 0) {
-            char* nombre = strtok(NULL, " \t\n");
+            char* nombre = strtok(NULL, " \t\r\n");
 
             if (nombre == NULL) {
                 printf("Uso: RM <CheckpointName>\n");
+                fflush(stdout);
                 continue;
             }
 
@@ -335,6 +437,7 @@ static void* consola_storage(void* arg) {
         } else {
             printf("Comando desconocido.\n");
         }
+        fflush(stdout);
     }
 
     return NULL;
@@ -352,26 +455,23 @@ static void* atender_cliente(void* arg) {
 
     if (!recibir_handshake(socket_cliente, &modulo_id, &modulo_numero)) {
         log_error(ctx->logger, "Error al recibir handshake.");
-        liberarSocket(socket_cliente);
-        return NULL;
+        goto finalizar;
     }
 
     if (modulo_id != PLANIFICADOR) {
         enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
         log_error(ctx->logger, "Handshake rechazado: modulo inesperado.");
-        liberarSocket(socket_cliente);
-        return NULL;
+        goto finalizar;
     }
 
     enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
-    log_info(ctx->logger, "## Módulo: PLANIFICADOR conectado");
+    log_info(ctx->logger, "## Módulo: PLANIFICADOR");
 
     while (1) {
         int op_code = recibir_operacion(socket_cliente);
 
         if (op_code <= 0) {
             log_info(ctx->logger, "## Desconexion de PLANIFICADOR");
-            liberarSocket(socket_cliente);
             break;
         }
 
@@ -398,31 +498,63 @@ static void* atender_cliente(void* arg) {
         }
     }
 
+finalizar:
+    liberarSocket(socket_cliente);
+    registrar_fin_hilo_cliente();
     return NULL;
 }
 
 void iniciar_servidor_storage(t_contexto_storage* ctx) {
+    /* No iniciar el servidor si ya se solicito el cierre. */
+    if (!storage_ejecutando)
+        return;
+
     char* puerto_escucha = config_get_string_value(ctx->config, "PUERTO_ESCUCHA");
 
     ctx->socket_servidor = abrir_conexion(puerto_escucha);
 
     if (ctx->socket_servidor == -1) {
         log_error(ctx->logger, "Fallo al iniciar servidor de Storage.");
-        exit(EXIT_FAILURE);
+        return;
     }
 
     pthread_t hilo_consola;
-
-    if (pthread_create(&hilo_consola, NULL, consola_storage, ctx) == 0)
-        pthread_detach(hilo_consola);
+    bool consola_creada = (pthread_create(&hilo_consola, NULL, consola_storage, ctx) == 0);
 
     log_info(ctx->logger, "Servidor de Storage escuchando en puerto %s", puerto_escucha);
 
-    while (1) {
+    /*
+     * No reiniciar storage_ejecutando aqui: una señal podria haber solicitado
+     * el cierre antes de entrar a esta funcion.
+     */
+    while (storage_ejecutando) {
+        /*
+         * poll evita quedar bloqueado indefinidamente en accept si la señal
+         * llega justo antes de que el servidor entre a esperar una conexión.
+         */
+        struct pollfd descriptor = {
+            .fd = ctx->socket_servidor,
+            .events = POLLIN
+        };
+
+        int listo = poll(&descriptor, 1, 500);
+
+        if (listo == 0)
+            continue;
+
+        if (listo < 0) {
+            if (!storage_ejecutando)
+                break;
+            continue;
+        }
+
         int socket_cliente = aceptar_pedidos(ctx->socket_servidor);
 
-        if (socket_cliente == -1)
+        if (socket_cliente == -1) {
+            if (!storage_ejecutando)
+                break;
             continue;
+        }
 
         t_hilo_cliente* hilo_info = malloc(sizeof(t_hilo_cliente));
 
@@ -436,7 +568,17 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
 
         pthread_t hilo;
 
+        pthread_mutex_lock(&mutex_hilos_cliente);
+        hilos_cliente_activos++;
+        pthread_mutex_unlock(&mutex_hilos_cliente);
+
         if (pthread_create(&hilo, NULL, atender_cliente, hilo_info) != 0) {
+            pthread_mutex_lock(&mutex_hilos_cliente);
+            hilos_cliente_activos--;
+            if (hilos_cliente_activos == 0)
+                pthread_cond_broadcast(&condicion_hilos_cliente);
+            pthread_mutex_unlock(&mutex_hilos_cliente);
+
             free(hilo_info);
             liberarSocket(socket_cliente);
             continue;
@@ -444,4 +586,12 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
 
         pthread_detach(hilo);
     }
+
+    if (consola_creada) {
+        pthread_cancel(hilo_consola);
+        pthread_join(hilo_consola, NULL);
+    }
+
+    /* Evita destruir recursos que todavia usan los hilos de clientes. */
+    esperar_hilos_cliente();
 }
