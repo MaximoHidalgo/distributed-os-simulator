@@ -455,11 +455,17 @@ void deslockear_paginas(t_contexto_placa* ctx, int pid) {
     sprintf(key_pid, "%d", pid);
     t_tabla_pagina* tabla = dictionary_get(ctx->tablas_paginas, key_pid);
     if (tabla) {
+        bool hubo_deslockeo = false;
         for (int i = 0; i < list_size(tabla->paginas); i++) {
             t_pagina* pag = list_get(tabla->paginas, i);
-            pag->lockeado = false;
+            if (pag->lockeado) {
+                pag->lockeado = false;
+                hubo_deslockeo = true;
+            }
         }
-        log_info(ctx->logger, "## JID: %d - Deslockeo de páginas", pid);
+        if (hubo_deslockeo) {
+            log_info(ctx->logger, "## JID: %d - Deslockeo de páginas", pid);
+        }
     }
     pthread_mutex_unlock(&ctx->m_paginacion);
 }
