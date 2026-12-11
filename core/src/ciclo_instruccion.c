@@ -80,6 +80,7 @@ static void devolver_contexto_a_planificador(t_job_actual* job, t_contexto_core*
 
 void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
     int desalojar = CONTINUAR_CICLO;
+    ctx->interrupcion_quantum_pendiente = false;
 
     while (desalojar == CONTINUAR_CICLO) {
 
@@ -211,6 +212,12 @@ int execute(t_instruccion* instruccion, t_job_actual* job, t_contexto_core* ctx)
 }
 
 int chequear_interrupciones(t_contexto_core* ctx, uint32_t jid_actual) {
+    (void)jid_actual;
+    if (ctx->interrupcion_quantum_pendiente) {
+        ctx->interrupcion_quantum_pendiente = false;
+        return FIN_QUANTUM;
+    }
+
     int op_code_espiado;
     
     // Hacemos PEEK en el socket del planificador para ver si mandó una interrupción (sin bloquear)

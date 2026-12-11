@@ -216,6 +216,28 @@ context(test_core_syscalls) {
             t_buffer* b = recibir_buffer(sv_placa[1]);
             buffer_destroy(b);
         } end
+
+        it("syscall_alloc y syscall_init_job preservan FIN_QUANTUM concurrente sin desincronizar el protocolo") {
+            // Simula FIN_QUANTUM llegando justo antes de la respuesta de ALLOC
+            enviar_codigo(sv_plani[1], FIN_QUANTUM);
+            t_buffer* resp_alloc = buffer_create();
+            buffer_add_int(resp_alloc, 512);
+            enviar_paquete(sv_plani[1], OPERACION_SYSCALL_ALLOC_EXITOSO, resp_alloc);
+            buffer_destroy(resp_alloc);
+
+            t_instruccion instr = { "ALLOC", "P0", "128", NULL, NULL };
+            int desalojo = syscall_alloc(&instr, &job, &ctx);
+
+            should_int(desalojo) be equal to(0);
+            should_long((long)ctx_ejec.P0) be equal to(512L);
+            should_bool(ctx.interrupcion_quantum_pendiente) be truthy;
+            should_int(chequear_interrupciones(&ctx, job.jid)) be equal to(FIN_QUANTUM);
+            should_bool(ctx.interrupcion_quantum_pendiente) be falsey;
+
+            // Consumir pedido de ALLOC enviado al Planificador
+            should_int(recibir_operacion(sv_plani[1])) be equal to(SYSCALL_ALLOC);
+            buffer_destroy(recibir_buffer(sv_plani[1]));
+        } end
     } end
 }
 
