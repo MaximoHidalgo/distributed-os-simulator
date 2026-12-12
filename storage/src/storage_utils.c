@@ -152,8 +152,7 @@ static void inicializar_filesystem(t_contexto_storage* ctx) {
         cant_bloques,
         tam_bloque,
         bloques_directorio,
-        retardo_acceso,
-        ctx->logger
+        retardo_acceso
     );
 
     free(path_filesystem);
