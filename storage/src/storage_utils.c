@@ -1,9 +1,31 @@
 #include "storage_utils.h"
 
 #include <signal.h>
+#include <poll.h>
 #include <string.h>
 
 static volatile sig_atomic_t storage_ejecutando = 1;
+
+/* Los hilos cliente deben terminar antes de destruir el filesystem y el logger. */
+static pthread_mutex_t mutex_hilos_cliente = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t condicion_hilos_cliente = PTHREAD_COND_INITIALIZER;
+static size_t hilos_cliente_activos = 0;
+
+static void registrar_fin_hilo_cliente(void) {
+    pthread_mutex_lock(&mutex_hilos_cliente);
+    if (hilos_cliente_activos > 0)
+        hilos_cliente_activos--;
+    if (hilos_cliente_activos == 0)
+        pthread_cond_broadcast(&condicion_hilos_cliente);
+    pthread_mutex_unlock(&mutex_hilos_cliente);
+}
+
+static void esperar_hilos_cliente(void) {
+    pthread_mutex_lock(&mutex_hilos_cliente);
+    while (hilos_cliente_activos > 0)
+        pthread_cond_wait(&condicion_hilos_cliente, &mutex_hilos_cliente);
+    pthread_mutex_unlock(&mutex_hilos_cliente);
+}
 
 void solicitar_cierre_storage(void) {
     storage_ejecutando = 0;
@@ -432,15 +454,13 @@ static void* atender_cliente(void* arg) {
 
     if (!recibir_handshake(socket_cliente, &modulo_id, &modulo_numero)) {
         log_error(ctx->logger, "Error al recibir handshake.");
-        liberarSocket(socket_cliente);
-        return NULL;
+        goto finalizar;
     }
 
     if (modulo_id != PLANIFICADOR) {
         enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
         log_error(ctx->logger, "Handshake rechazado: modulo inesperado.");
-        liberarSocket(socket_cliente);
-        return NULL;
+        goto finalizar;
     }
 
     enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
@@ -451,7 +471,6 @@ static void* atender_cliente(void* arg) {
 
         if (op_code <= 0) {
             log_info(ctx->logger, "## Desconexion de PLANIFICADOR");
-            liberarSocket(socket_cliente);
             break;
         }
 
@@ -478,17 +497,24 @@ static void* atender_cliente(void* arg) {
         }
     }
 
+finalizar:
+    liberarSocket(socket_cliente);
+    registrar_fin_hilo_cliente();
     return NULL;
 }
 
 void iniciar_servidor_storage(t_contexto_storage* ctx) {
+    /* No iniciar el servidor si ya se solicito el cierre. */
+    if (!storage_ejecutando)
+        return;
+
     char* puerto_escucha = config_get_string_value(ctx->config, "PUERTO_ESCUCHA");
 
     ctx->socket_servidor = abrir_conexion(puerto_escucha);
 
     if (ctx->socket_servidor == -1) {
         log_error(ctx->logger, "Fallo al iniciar servidor de Storage.");
-        exit(EXIT_FAILURE);
+        return;
     }
 
     pthread_t hilo_consola;
@@ -496,8 +522,31 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
 
     log_info(ctx->logger, "Servidor de Storage escuchando en puerto %s", puerto_escucha);
 
-    storage_ejecutando = 1;
+    /*
+     * No reiniciar storage_ejecutando aqui: una señal podria haber solicitado
+     * el cierre antes de entrar a esta funcion.
+     */
     while (storage_ejecutando) {
+        /*
+         * poll evita quedar bloqueado indefinidamente en accept si la señal
+         * llega justo antes de que el servidor entre a esperar una conexión.
+         */
+        struct pollfd descriptor = {
+            .fd = ctx->socket_servidor,
+            .events = POLLIN
+        };
+
+        int listo = poll(&descriptor, 1, 500);
+
+        if (listo == 0)
+            continue;
+
+        if (listo < 0) {
+            if (!storage_ejecutando)
+                break;
+            continue;
+        }
+
         int socket_cliente = aceptar_pedidos(ctx->socket_servidor);
 
         if (socket_cliente == -1) {
@@ -518,7 +567,17 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
 
         pthread_t hilo;
 
+        pthread_mutex_lock(&mutex_hilos_cliente);
+        hilos_cliente_activos++;
+        pthread_mutex_unlock(&mutex_hilos_cliente);
+
         if (pthread_create(&hilo, NULL, atender_cliente, hilo_info) != 0) {
+            pthread_mutex_lock(&mutex_hilos_cliente);
+            hilos_cliente_activos--;
+            if (hilos_cliente_activos == 0)
+                pthread_cond_broadcast(&condicion_hilos_cliente);
+            pthread_mutex_unlock(&mutex_hilos_cliente);
+
             free(hilo_info);
             liberarSocket(socket_cliente);
             continue;
@@ -531,4 +590,7 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
         pthread_cancel(hilo_consola);
         pthread_join(hilo_consola, NULL);
     }
+
+    /* Evita destruir recursos que todavia usan los hilos de clientes. */
+    esperar_hilos_cliente();
 }
