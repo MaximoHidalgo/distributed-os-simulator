@@ -1,0 +1,218 @@
+
+
+config_create - WARNING: the file /tp/pruebasARealizar/entrenados-pruebas-main/entregas_finales/escenarios/03_servicios/configs/placa.config contains a \r\n sequence - the Windows new line sequence. The \r characters will remain as part of the value, as Unix newlines consist of a single \n. You can install and use `dos2unix` program to convert your files to Unix style.
+
+[INFO] 19:41:34:425 PLACA/(46:46): Archivo de Offload inicializado con exito. Path: ./runtime/03_servicios/offload.dat | Tamanio: 8192
+[INFO] 19:41:34:428 PLACA/(46:46): Paginacion inicializada. Marcos RAM: 16 | Bloques Offload: 256
+[INFO] 19:41:34:431 PLACA/(46:46): Servidor Placa escuchando en el puerto 8081
+> [INFO] 19:41:34:730 PLACA/(46:63): ## Módulo: PLANIFICADOR
+[INFO] 19:41:34:775 PLACA/(46:63): Instrucciones cargadas para PID 0 desde ./scripts/SERVICIOS.asm
+[INFO] 19:41:34:778 PLACA/(46:63): ## JID: 0 - Job Creado
+[INFO] 19:41:35:099 PLACA/(46:77): ## Módulo: CORE 1
+[INFO] 19:41:35:124 PLACA/(46:77): ## JID: 0 - Obtener instrucción: 0 - Instrucción: INIT_JOB SERV_1.asm
+[INFO] 19:41:35:189 PLACA/(46:77): ## JID: 0 - Obtener instrucción: 1 - Instrucción: INIT_JOB SERV_2.asm
+[INFO] 19:41:35:215 PLACA/(46:63): Instrucciones cargadas para PID 1 desde ./scripts/SERV_1.asm
+[INFO] 19:41:35:216 PLACA/(46:63): ## JID: 1 - Job Creado
+[INFO] 19:41:35:357 PLACA/(46:77): ## JID: 0 - Obtener instrucción: 2 - Instrucción: INIT_JOB SERV_3.asm
+[INFO] 19:41:35:507 PLACA/(46:63): Instrucciones cargadas para PID 2 desde ./scripts/SERV_2.asm
+[INFO] 19:41:35:578 PLACA/(46:63): ## JID: 2 - Job Creado
+[INFO] 19:41:35:848 PLACA/(46:77): ## JID: 0 - Obtener instrucción: 3 - Instrucción: EXIT
+[INFO] 19:41:35:897 PLACA/(46:84): ## Módulo: CORE 2
+[INFO] 19:41:35:899 PLACA/(46:63): Instrucciones cargadas para PID 3 desde ./scripts/SERV_3.asm
+[INFO] 19:41:35:909 PLACA/(46:63): ## JID: 3 - Job Creado
+[INFO] 19:41:35:941 PLACA/(46:84): ## JID: 1 - Obtener instrucción: 0 - Instrucción: ALLOC P0 128
+[INFO] 19:41:36:041 PLACA/(46:63): ## JID: 1 - Asignación - Dirección Lógica: 0 - Tamaño: 128
+[INFO] 19:41:36:050 PLACA/(46:84): ## JID: 1 - Obtener instrucción: 1 - Instrucción: SET P1 P0
+[INFO] 19:41:36:084 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 0 - Instrucción: ALLOC P0 128
+[INFO] 19:41:36:144 PLACA/(46:84): ## JID: 1 - Obtener instrucción: 2 - Instrucción: SUM P1 20
+[INFO] 19:41:36:158 PLACA/(46:63): ## JID: 2 - Asignación - Dirección Lógica: 0 - Tamaño: 128
+[INFO] 19:41:36:226 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 1 - Instrucción: SET P1 P0
+[INFO] 19:41:36:232 PLACA/(46:84): ## JID: 1 - Obtener instrucción: 3 - Instrucción: SET CX 96
+[INFO] 19:41:36:304 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 2 - Instrucción: SUM P1 20
+[INFO] 19:41:36:311 PLACA/(46:84): ## JID: 1 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_1.bin P1 CX
+[INFO] 19:41:36:564 PLACA/(46:84): CORE 2 pide marco para PID 1 Pagina 0
+[INFO] 19:41:36:588 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 3 - Instrucción: SET CX 96
+[INFO] 19:41:36:663 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 1 Pagina 0
+[INFO] 19:41:36:924 PLACA/(46:63): ## JID: 1 - Subida a Memoria - Página: 0 - Marco: 0
+[INFO] 19:41:36:927 PLACA/(46:63): PAGE FAULT resuelto para PID 1
+[INFO] 19:41:36:927 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_2.bin P1 CX
+[INFO] 19:41:36:932 PLACA/(46:84): ## JID: 3 - Obtener instrucción: 0 - Instrucción: ALLOC P0 128
+[INFO] 19:41:36:989 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:41:37:011 PLACA/(46:63): ## JID: 3 - Asignación - Dirección Lógica: 0 - Tamaño: 128
+[INFO] 19:41:37:022 PLACA/(46:84): ## JID: 3 - Obtener instrucción: 1 - Instrucción: SET P1 P0
+[INFO] 19:41:37:056 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 2 Pagina 0
+[INFO] 19:41:37:312 PLACA/(46:63): ## JID: 2 - Subida a Memoria - Página: 0 - Marco: 1
+[INFO] 19:41:37:315 PLACA/(46:63): PAGE FAULT resuelto para PID 2
+[INFO] 19:41:37:315 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_1.bin P1 CX
+[INFO] 19:41:37:320 PLACA/(46:84): ## JID: 3 - Obtener instrucción: 2 - Instrucción: SUM P1 20
+[INFO] 19:41:37:375 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:41:37:379 PLACA/(46:84): ## JID: 3 - Obtener instrucción: 3 - Instrucción: SET CX 96
+[INFO] 19:41:37:431 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 1
+[INFO] 19:41:37:439 PLACA/(46:84): ## JID: 3 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_3.bin P1 CX
+[INFO] 19:41:37:492 PLACA/(46:77): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:41:37:497 PLACA/(46:84): CORE 2 pide marco para PID 3 Pagina 0
+[INFO] 19:41:37:500 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 1 Pagina 1
+[INFO] 19:41:37:760 PLACA/(46:63): ## JID: 1 - Subida a Memoria - Página: 1 - Marco: 2
+[INFO] 19:41:37:763 PLACA/(46:63): PAGE FAULT resuelto para PID 1
+[INFO] 19:41:37:763 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_2.bin P1 CX
+[INFO] 19:41:37:781 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 3 Pagina 0
+[INFO] 19:41:37:823 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:41:38:033 PLACA/(46:63): ## JID: 3 - Subida a Memoria - Página: 0 - Marco: 3
+[INFO] 19:41:38:041 PLACA/(46:63): PAGE FAULT resuelto para PID 3
+[INFO] 19:41:38:042 PLACA/(46:84): ## JID: 1 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_1.bin P1 CX
+[INFO] 19:41:38:050 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 1
+[INFO] 19:41:38:101 PLACA/(46:84): CORE 2 pide marco para PID 1 Pagina 0
+[INFO] 19:41:38:108 PLACA/(46:77): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:41:38:116 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 2 Pagina 1
+[INFO] 19:41:38:372 PLACA/(46:63): ## JID: 2 - Subida a Memoria - Página: 1 - Marco: 4
+[INFO] 19:41:38:385 PLACA/(46:63): PAGE FAULT resuelto para PID 2
+[INFO] 19:41:38:385 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_3.bin P1 CX
+[INFO] 19:41:38:395 PLACA/(46:84): CORE 2 pide marco para PID 1 Pagina 1
+[INFO] 19:41:38:447 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:41:38:458 PLACA/(46:84): CORE 2 pide marco para PID 1 Pagina 2
+[INFO] 19:41:38:508 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 1
+[INFO] 19:41:38:521 PLACA/(46:84): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:41:38:531 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 1 Pagina 2
+[INFO] 19:41:38:794 PLACA/(46:63): ## JID: 1 - Subida a Memoria - Página: 2 - Marco: 5
+[INFO] 19:41:38:798 PLACA/(46:63): PAGE FAULT resuelto para PID 1
+[INFO] 19:41:38:798 PLACA/(46:84): ## JID: 2 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_2.bin P1 CX
+[INFO] 19:41:38:813 PLACA/(46:77): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:41:38:823 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 3 Pagina 1
+[INFO] 19:41:38:876 PLACA/(46:84): CORE 2 pide marco para PID 2 Pagina 0
+[INFO] 19:41:39:078 PLACA/(46:63): ## JID: 3 - Subida a Memoria - Página: 1 - Marco: 6
+[INFO] 19:41:39:093 PLACA/(46:63): PAGE FAULT resuelto para PID 3
+[INFO] 19:41:39:093 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_1.bin P1 CX
+[INFO] 19:41:39:144 PLACA/(46:84): CORE 2 pide marco para PID 2 Pagina 1
+[INFO] 19:41:39:195 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:41:39:236 PLACA/(46:84): CORE 2 pide marco para PID 2 Pagina 2
+[INFO] 19:41:39:287 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 1
+[INFO] 19:41:39:328 PLACA/(46:84): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:41:39:362 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 2
+[INFO] 19:41:39:362 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 2 Pagina 2
+[INFO] 19:41:39:622 PLACA/(46:63): ## JID: 2 - Subida a Memoria - Página: 2 - Marco: 7
+[INFO] 19:41:39:624 PLACA/(46:63): PAGE FAULT resuelto para PID 2
+[INFO] 19:41:39:624 PLACA/(46:84): ## JID: 3 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_3.bin P1 CX
+[INFO] 19:41:39:634 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 3
+[INFO] 19:41:39:687 PLACA/(46:84): CORE 2 pide marco para PID 3 Pagina 0
+[INFO] 19:41:39:701 PLACA/(46:77): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:41:39:710 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 1 Pagina 3
+[INFO] 19:41:39:973 PLACA/(46:63): ## JID: 1 - Subida a Memoria - Página: 3 - Marco: 8
+[INFO] 19:41:39:975 PLACA/(46:63): PAGE FAULT resuelto para PID 1
+[INFO] 19:41:39:975 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_2.bin P1 CX
+[INFO] 19:41:39:980 PLACA/(46:84): CORE 2 pide marco para PID 3 Pagina 1
+[INFO] 19:41:40:032 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:41:40:055 PLACA/(46:84): CORE 2 pide marco para PID 3 Pagina 2
+[INFO] 19:41:40:116 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 1
+[INFO] 19:41:40:154 PLACA/(46:84): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:41:40:161 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 3 Pagina 2
+[INFO] 19:41:40:414 PLACA/(46:63): ## JID: 3 - Subida a Memoria - Página: 2 - Marco: 9
+[INFO] 19:41:40:428 PLACA/(46:63): PAGE FAULT resuelto para PID 3
+[INFO] 19:41:40:428 PLACA/(46:84): ## JID: 1 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_1.bin P1 CX
+[INFO] 19:41:40:439 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 2
+[INFO] 19:41:40:538 PLACA/(46:84): CORE 2 pide marco para PID 1 Pagina 0
+[INFO] 19:41:40:549 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 3
+[INFO] 19:41:40:642 PLACA/(46:84): CORE 2 pide marco para PID 1 Pagina 1
+[INFO] 19:41:40:649 PLACA/(46:77): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:41:40:684 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 2 Pagina 3
+[INFO] 19:41:40:723 PLACA/(46:84): CORE 2 pide marco para PID 1 Pagina 2
+[INFO] 19:41:40:957 PLACA/(46:63): ## JID: 2 - Subida a Memoria - Página: 3 - Marco: 10
+[INFO] 19:41:40:961 PLACA/(46:63): PAGE FAULT resuelto para PID 2
+[INFO] 19:41:40:961 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_3.bin P1 CX
+[INFO] 19:41:40:971 PLACA/(46:84): CORE 2 pide marco para PID 1 Pagina 3
+[INFO] 19:41:41:020 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:41:41:094 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 1
+[INFO] 19:41:41:102 PLACA/(46:84): ## JID: 2 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_2.bin P1 CX
+[INFO] 19:41:41:166 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 2
+[INFO] 19:41:41:175 PLACA/(46:84): CORE 2 pide marco para PID 2 Pagina 0
+[INFO] 19:41:41:233 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 3
+[INFO] 19:41:41:247 PLACA/(46:84): CORE 2 pide marco para PID 2 Pagina 1
+[INFO] 19:41:41:300 PLACA/(46:77): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:41:41:307 PLACA/(46:84): CORE 2 pide marco para PID 2 Pagina 2
+[INFO] 19:41:41:314 PLACA/(46:63): PAGE FAULT peticion del Planificador para PID 3 Pagina 3
+[INFO] 19:41:41:571 PLACA/(46:63): ## JID: 3 - Subida a Memoria - Página: 3 - Marco: 11
+[INFO] 19:41:41:575 PLACA/(46:63): PAGE FAULT resuelto para PID 3
+[INFO] 19:41:41:578 PLACA/(46:84): CORE 2 pide marco para PID 2 Pagina 3
+[INFO] 19:41:41:595 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 4 - Instrucción: LOAD_BATCH SERV_3.bin P1 CX
+[INFO] 19:41:41:660 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:41:41:726 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 1
+[INFO] 19:41:41:798 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 2
+[INFO] 19:41:41:865 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 3
+[INFO] 19:41:45:271 PLACA/(46:63): ## JID: 1 - Escritura - Dir. Física: 20 - Tamaño: 12
+[INFO] 19:41:45:275 PLACA/(46:63): ## JID: 1 - Escritura - Dir. Física: 64 - Tamaño: 32
+[INFO] 19:41:45:277 PLACA/(46:63): ## JID: 1 - Escritura - Dir. Física: 160 - Tamaño: 32
+[INFO] 19:41:45:280 PLACA/(46:63): ## JID: 1 - Escritura - Dir. Física: 256 - Tamaño: 20
+[INFO] 19:41:45:283 PLACA/(46:63): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:41:45:299 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 5 - Instrucción: SET P2 P1
+[INFO] 19:41:45:361 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 6 - Instrucción: SUM P2 96
+[INFO] 19:41:45:421 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 7 - Instrucción: SET BX 8
+[INFO] 19:41:45:481 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 8 - Instrucción: LABEL P2 BX
+[INFO] 19:41:45:539 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 3
+[INFO] 19:41:45:660 PLACA/(46:63): ## JID: 1 - Escritura - Dir. Física: 276 - Tamaño: 8
+[INFO] 19:41:45:662 PLACA/(46:63): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:41:45:679 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 9 - Instrucción: SET CX 104
+[INFO] 19:41:45:745 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 10 - Instrucción: REPORT P1 CX
+[INFO] 19:41:45:806 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:41:45:862 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 1
+[INFO] 19:41:45:920 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 2
+[INFO] 19:41:45:978 PLACA/(46:77): CORE 1 pide marco para PID 1 Pagina 3
+[INFO] 19:41:46:106 PLACA/(46:63): ## JID: 1 - Lectura - Dir. Física: 20 - Tamaño: 12
+[INFO] 19:41:46:108 PLACA/(46:63): ## JID: 1 - Lectura - Dir. Física: 64 - Tamaño: 32
+[INFO] 19:41:46:110 PLACA/(46:63): ## JID: 1 - Lectura - Dir. Física: 160 - Tamaño: 32
+[INFO] 19:41:46:112 PLACA/(46:63): ## JID: 1 - Lectura - Dir. Física: 256 - Tamaño: 28
+[INFO] 19:41:46:129 PLACA/(46:63): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:41:46:146 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 11 - Instrucción: FREE P0
+[INFO] 19:41:46:203 PLACA/(46:63): ## JID: 1 - Liberación - Dirección Lógica: 0 - Tamaño: 128
+[INFO] 19:41:46:206 PLACA/(46:77): ## JID: 1 - Obtener instrucción: 12 - Instrucción: EXIT
+[INFO] 19:41:49:479 PLACA/(46:63): ## JID: 2 - Escritura - Dir. Física: 52 - Tamaño: 12
+[INFO] 19:41:49:488 PLACA/(46:63): ## JID: 2 - Escritura - Dir. Física: 128 - Tamaño: 32
+[INFO] 19:41:49:491 PLACA/(46:63): ## JID: 2 - Escritura - Dir. Física: 224 - Tamaño: 32
+[INFO] 19:41:49:493 PLACA/(46:63): ## JID: 2 - Escritura - Dir. Física: 320 - Tamaño: 20
+[INFO] 19:41:49:497 PLACA/(46:63): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:41:49:548 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 5 - Instrucción: SET P2 P1
+[INFO] 19:41:49:668 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 6 - Instrucción: SUM P2 96
+[INFO] 19:41:49:744 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 7 - Instrucción: SET BX 8
+[INFO] 19:41:49:803 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 8 - Instrucción: LABEL P2 BX
+[INFO] 19:41:49:857 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 3
+[INFO] 19:41:50:204 PLACA/(46:63): ## JID: 2 - Escritura - Dir. Física: 340 - Tamaño: 8
+[INFO] 19:41:50:249 PLACA/(46:63): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:41:50:283 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 9 - Instrucción: SET CX 104
+[INFO] 19:41:50:378 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 10 - Instrucción: REPORT P1 CX
+[INFO] 19:41:50:445 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:41:50:522 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 1
+[INFO] 19:41:50:594 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 2
+[INFO] 19:41:50:655 PLACA/(46:77): CORE 1 pide marco para PID 2 Pagina 3
+[INFO] 19:41:50:789 PLACA/(46:63): ## JID: 2 - Lectura - Dir. Física: 52 - Tamaño: 12
+[INFO] 19:41:50:791 PLACA/(46:63): ## JID: 2 - Lectura - Dir. Física: 128 - Tamaño: 32
+[INFO] 19:41:50:796 PLACA/(46:63): ## JID: 2 - Lectura - Dir. Física: 224 - Tamaño: 32
+[INFO] 19:41:50:800 PLACA/(46:63): ## JID: 2 - Lectura - Dir. Física: 320 - Tamaño: 28
+[INFO] 19:41:50:811 PLACA/(46:63): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:41:50:829 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 11 - Instrucción: FREE P0
+[INFO] 19:41:50:894 PLACA/(46:63): ## JID: 2 - Liberación - Dirección Lógica: 0 - Tamaño: 128
+[INFO] 19:41:50:902 PLACA/(46:77): ## JID: 2 - Obtener instrucción: 12 - Instrucción: EXIT
+[INFO] 19:41:53:616 PLACA/(46:63): ## JID: 3 - Escritura - Dir. Física: 116 - Tamaño: 12
+[INFO] 19:41:53:621 PLACA/(46:63): ## JID: 3 - Escritura - Dir. Física: 192 - Tamaño: 32
+[INFO] 19:41:53:622 PLACA/(46:63): ## JID: 3 - Escritura - Dir. Física: 288 - Tamaño: 32
+[INFO] 19:41:53:626 PLACA/(46:63): ## JID: 3 - Escritura - Dir. Física: 352 - Tamaño: 20
+[INFO] 19:41:53:629 PLACA/(46:63): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:41:53:649 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 5 - Instrucción: SET P2 P1
+[INFO] 19:41:53:707 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 6 - Instrucción: SUM P2 96
+[INFO] 19:41:53:768 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 7 - Instrucción: SET BX 8
+[INFO] 19:41:53:830 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 8 - Instrucción: LABEL P2 BX
+[INFO] 19:41:53:886 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 3
+[INFO] 19:41:54:015 PLACA/(46:63): ## JID: 3 - Escritura - Dir. Física: 372 - Tamaño: 8
+[INFO] 19:41:54:024 PLACA/(46:63): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:41:54:312 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 9 - Instrucción: SET CX 104
+[INFO] 19:41:54:415 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 10 - Instrucción: REPORT P1 CX
+[INFO] 19:41:54:521 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:41:54:581 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 1
+[INFO] 19:41:54:639 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 2
+[INFO] 19:41:54:703 PLACA/(46:77): CORE 1 pide marco para PID 3 Pagina 3
+[INFO] 19:41:54:991 PLACA/(46:63): ## JID: 3 - Lectura - Dir. Física: 116 - Tamaño: 12
+[INFO] 19:41:54:994 PLACA/(46:63): ## JID: 3 - Lectura - Dir. Física: 192 - Tamaño: 32
+[INFO] 19:41:54:996 PLACA/(46:63): ## JID: 3 - Lectura - Dir. Física: 288 - Tamaño: 32
+[INFO] 19:41:54:998 PLACA/(46:63): ## JID: 3 - Lectura - Dir. Física: 352 - Tamaño: 28
+[INFO] 19:41:55:008 PLACA/(46:63): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:41:55:041 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 11 - Instrucción: FREE P0
+[INFO] 19:41:55:098 PLACA/(46:63): ## JID: 3 - Liberación - Dirección Lógica: 0 - Tamaño: 128
+[INFO] 19:41:55:103 PLACA/(46:77): ## JID: 3 - Obtener instrucción: 12 - Instrucción: EXIT
+[INFO] 19:41:56:704 PLACA/(46:77): Cliente CORE 1 desconectado (socket 7)

@@ -1,0 +1,597 @@
+
+
+config_create - WARNING: the file /tp/pruebasARealizar/entrenados-pruebas-main/entregas_finales/escenarios/01_planificacion/configs/FIFO/placa.config contains a \r\n sequence - the Windows new line sequence. The \r characters will remain as part of the value, as Unix newlines consist of a single \n. You can install and use `dos2unix` program to convert your files to Unix style.
+
+[INFO] 19:30:37:515 PLACA/(48:48): Archivo de Offload inicializado con exito. Path: ./runtime/01_planificacion_fifo/offload.dat | Tamanio: 8192
+[INFO] 19:30:37:521 PLACA/(48:48): Paginacion inicializada. Marcos RAM: 16 | Bloques Offload: 128
+[INFO] 19:30:37:527 PLACA/(48:48): Servidor Placa escuchando en el puerto 8081
+> [INFO] 19:30:37:865 PLACA/(48:64): ## Módulo: PLANIFICADOR
+[INFO] 19:30:37:898 PLACA/(48:64): Instrucciones cargadas para PID 0 desde ./scripts/PLANIFICACION.asm
+[INFO] 19:30:37:901 PLACA/(48:64): ## JID: 0 - Job Creado
+[INFO] 19:30:38:052 PLACA/(48:78): ## Módulo: CORE 1
+[INFO] 19:30:38:073 PLACA/(48:78): ## JID: 0 - Obtener instrucción: 0 - Instrucción: INIT_JOB PLANI_LARGO.asm
+[INFO] 19:30:38:247 PLACA/(48:78): ## JID: 0 - Obtener instrucción: 1 - Instrucción: INIT_JOB PLANI_CORTO_1.asm
+[INFO] 19:30:38:300 PLACA/(48:64): Instrucciones cargadas para PID 1 desde ./scripts/PLANI_LARGO.asm
+[INFO] 19:30:38:304 PLACA/(48:64): ## JID: 1 - Job Creado
+[INFO] 19:30:38:409 PLACA/(48:78): ## JID: 0 - Obtener instrucción: 2 - Instrucción: INIT_JOB PLANI_CORTO_2.asm
+[INFO] 19:30:38:432 PLACA/(48:64): Instrucciones cargadas para PID 2 desde ./scripts/PLANI_CORTO_1.asm
+[INFO] 19:30:38:436 PLACA/(48:64): ## JID: 2 - Job Creado
+[INFO] 19:30:38:538 PLACA/(48:78): ## JID: 0 - Obtener instrucción: 3 - Instrucción: EXIT
+[INFO] 19:30:38:567 PLACA/(48:64): Instrucciones cargadas para PID 3 desde ./scripts/PLANI_CORTO_2.asm
+[INFO] 19:30:38:571 PLACA/(48:64): ## JID: 3 - Job Creado
+[INFO] 19:30:38:879 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 0 - Instrucción: ALLOC P0 12
+[INFO] 19:30:39:032 PLACA/(48:64): ## JID: 1 - Asignación - Dirección Lógica: 0 - Tamaño: 12
+[INFO] 19:30:39:120 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 1 - Instrucción: SET P1 P0
+[INFO] 19:30:39:480 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 2 - Instrucción: SET P2 P0
+[INFO] 19:30:39:685 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 3 - Instrucción: SUM P2 4
+[INFO] 19:30:39:815 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 4 - Instrucción: SET P3 P0
+[INFO] 19:30:39:943 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 5 - Instrucción: SUM P3 8
+[INFO] 19:30:40:070 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 6 - Instrucción: SET CX 8
+[INFO] 19:30:40:179 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 7 - Instrucción: LOAD_BATCH PLANI_LARGO.bin P1 CX
+[INFO] 19:30:40:293 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:40:404 PLACA/(48:64): PAGE FAULT peticion del Planificador para PID 1 Pagina 0
+[INFO] 19:30:40:908 PLACA/(48:64): ## JID: 1 - Subida a Memoria - Página: 0 - Marco: 0
+[INFO] 19:30:40:911 PLACA/(48:64): PAGE FAULT resuelto para PID 1
+[INFO] 19:30:40:911 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 0 - Instrucción: ALLOC P0 12
+[INFO] 19:30:41:019 PLACA/(48:64): ## JID: 2 - Asignación - Dirección Lógica: 0 - Tamaño: 12
+[INFO] 19:30:41:025 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 1 - Instrucción: SET P1 P0
+[INFO] 19:30:41:131 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 2 - Instrucción: SET P2 P0
+[INFO] 19:30:41:240 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 3 - Instrucción: SUM P2 4
+[INFO] 19:30:41:350 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 4 - Instrucción: SET P3 P0
+[INFO] 19:30:41:459 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 5 - Instrucción: SUM P3 8
+[INFO] 19:30:41:675 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 6 - Instrucción: SET CX 8
+[INFO] 19:30:41:810 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 7 - Instrucción: LOAD_BATCH PLANI_CORTO_1.bin P1 CX
+[INFO] 19:30:41:916 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:30:42:163 PLACA/(48:64): PAGE FAULT peticion del Planificador para PID 2 Pagina 0
+[INFO] 19:30:42:799 PLACA/(48:64): ## JID: 2 - Subida a Memoria - Página: 0 - Marco: 1
+[INFO] 19:30:42:817 PLACA/(48:64): PAGE FAULT resuelto para PID 2
+[INFO] 19:30:42:817 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 0 - Instrucción: ALLOC P0 12
+[INFO] 19:30:43:261 PLACA/(48:64): ## JID: 3 - Asignación - Dirección Lógica: 0 - Tamaño: 12
+[INFO] 19:30:43:360 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 1 - Instrucción: SET P1 P0
+[INFO] 19:30:43:638 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 2 - Instrucción: SET P2 P0
+[INFO] 19:30:43:844 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 3 - Instrucción: SUM P2 4
+[INFO] 19:30:43:992 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 4 - Instrucción: SET P3 P0
+[INFO] 19:30:44:133 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 5 - Instrucción: SUM P3 8
+[INFO] 19:30:44:547 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 6 - Instrucción: SET CX 8
+[INFO] 19:30:44:653 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 7 - Instrucción: LOAD_BATCH PLANI_CORTO_2.bin P1 CX
+[INFO] 19:30:44:759 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:30:44:868 PLACA/(48:64): PAGE FAULT peticion del Planificador para PID 3 Pagina 0
+[INFO] 19:30:45:371 PLACA/(48:64): ## JID: 3 - Subida a Memoria - Página: 0 - Marco: 2
+[INFO] 19:30:45:374 PLACA/(48:64): PAGE FAULT resuelto para PID 3
+[INFO] 19:30:45:374 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 7 - Instrucción: LOAD_BATCH PLANI_LARGO.bin P1 CX
+[INFO] 19:30:45:480 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:45:599 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 7 - Instrucción: LOAD_BATCH PLANI_CORTO_1.bin P1 CX
+[INFO] 19:30:45:703 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:30:45:819 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 7 - Instrucción: LOAD_BATCH PLANI_CORTO_2.bin P1 CX
+[INFO] 19:30:45:924 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:30:47:747 PLACA/(48:64): ## JID: 1 - Escritura - Dir. Física: 0 - Tamaño: 8
+[INFO] 19:30:47:751 PLACA/(48:64): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:47:766 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 8 - Instrucción: SET AX 0
+[INFO] 19:30:47:874 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 9 - Instrucción: SET DX 20
+[INFO] 19:30:47:980 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:48:084 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:48:292 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:48:295 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:48:501 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:48:506 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:48:717 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:48:734 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:48:746 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:48:861 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:48:986 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:49:255 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:49:729 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:49:734 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:49:883 PLACA/(48:64): ## JID: 2 - Escritura - Dir. Física: 64 - Tamaño: 8
+[INFO] 19:30:49:893 PLACA/(48:64): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:30:49:969 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:49:974 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:50:200 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:50:204 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:50:208 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:50:320 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:50:431 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:50:538 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:50:746 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:50:749 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:50:959 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:50:962 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:51:168 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:51:173 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:51:175 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:51:282 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:51:389 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:51:496 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:51:702 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:51:707 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:51:914 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:51:916 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:52:027 PLACA/(48:64): ## JID: 3 - Escritura - Dir. Física: 128 - Tamaño: 8
+[INFO] 19:30:52:041 PLACA/(48:64): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:30:52:125 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:52:131 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:52:134 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:52:243 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:52:350 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:52:457 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:52:663 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:52:789 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:53:053 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:53:075 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:53:321 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:53:325 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:53:328 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:53:437 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:53:547 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:53:657 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:53:868 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:53:875 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:54:084 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:54:090 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:54:297 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:54:299 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:54:301 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:54:412 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:54:525 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:54:630 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:54:837 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:54:848 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:55:060 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:55:066 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:55:276 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:55:280 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:55:284 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:55:395 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:55:510 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:55:625 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:55:835 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:55:842 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:56:054 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:56:058 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:56:267 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:56:274 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:56:278 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:56:392 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:56:503 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:56:612 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:56:824 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:56:832 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:57:043 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:57:046 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:57:260 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:57:262 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:57:266 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:57:376 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:57:489 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:57:597 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:57:808 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:57:813 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:58:027 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:58:031 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:58:244 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:58:248 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:58:250 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:58:359 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:58:469 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:58:578 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:58:786 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:58:793 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:59:051 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:30:59:056 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:59:277 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:30:59:285 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:30:59:313 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:30:59:450 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:30:59:636 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:30:59:743 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:30:59:962 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:30:59:966 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:00:176 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:00:179 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:00:387 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:00:393 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:00:395 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:00:505 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:00:616 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:00:722 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:00:932 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:00:935 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:01:149 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:01:156 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:01:367 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:01:370 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:01:375 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:01:490 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:01:600 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:01:707 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:01:913 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:01:944 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:02:173 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:02:176 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:02:382 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:02:389 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:02:395 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:02:506 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:02:612 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:02:716 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:02:923 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:02:925 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:03:133 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:03:140 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:03:351 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:03:355 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:03:360 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:03:470 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:03:580 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:03:690 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:03:901 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:03:907 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:04:117 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:04:120 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:04:328 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:04:336 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:04:341 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:04:452 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:04:561 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:04:668 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:04:880 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:04:883 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:05:097 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:05:102 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:05:314 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:05:319 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:05:324 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:05:433 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:05:545 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:05:652 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:05:863 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:05:867 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:06:078 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:06:081 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:06:299 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:06:303 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:06:307 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:06:417 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:06:586 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:06:694 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:06:905 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:06:910 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:07:119 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:07:123 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:07:332 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:07:335 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:07:342 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:07:452 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:07:563 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:07:671 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:07:880 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:07:885 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:08:099 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:08:103 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:08:317 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:08:322 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:08:328 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:08:443 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:08:553 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 13 - Instrucción: SET BX 4
+[INFO] 19:31:08:661 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 14 - Instrucción: REPORT P3 BX
+[INFO] 19:31:08:772 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:08:983 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 8 - Instrucción: SET AX 0
+[INFO] 19:31:09:067 PLACA/(48:64): ## JID: 1 - Lectura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:09:082 PLACA/(48:64): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:09:105 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 9 - Instrucción: SET DX 2
+[INFO] 19:31:09:363 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:09:520 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:09:732 PLACA/(48:78): ## JID: 2 - Lectura - Dir. Física: 64 - Tamaño: 4
+[INFO] 19:31:09:746 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:09:981 PLACA/(48:78): ## JID: 2 - Lectura - Dir. Física: 68 - Tamaño: 4
+[INFO] 19:31:09:983 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:10:188 PLACA/(48:78): ## JID: 2 - Escritura - Dir. Física: 72 - Tamaño: 4
+[INFO] 19:31:10:190 PLACA/(48:78): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:31:10:192 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:10:300 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:10:409 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:10:514 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:10:729 PLACA/(48:78): ## JID: 2 - Lectura - Dir. Física: 64 - Tamaño: 4
+[INFO] 19:31:10:734 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:10:946 PLACA/(48:78): ## JID: 2 - Lectura - Dir. Física: 68 - Tamaño: 4
+[INFO] 19:31:10:957 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:11:167 PLACA/(48:78): ## JID: 2 - Escritura - Dir. Física: 72 - Tamaño: 4
+[INFO] 19:31:11:175 PLACA/(48:78): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:31:11:177 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:11:287 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:11:396 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 13 - Instrucción: SET BX 4
+[INFO] 19:31:11:508 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 14 - Instrucción: REPORT P3 BX
+[INFO] 19:31:11:617 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:11:745 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 8 - Instrucción: SET AX 0
+[INFO] 19:31:11:842 PLACA/(48:64): ## JID: 2 - Lectura - Dir. Física: 72 - Tamaño: 4
+[INFO] 19:31:11:850 PLACA/(48:64): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:31:11:854 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 9 - Instrucción: SET DX 2
+[INFO] 19:31:11:962 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:12:066 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:12:272 PLACA/(48:78): ## JID: 3 - Lectura - Dir. Física: 128 - Tamaño: 4
+[INFO] 19:31:12:274 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:12:482 PLACA/(48:78): ## JID: 3 - Lectura - Dir. Física: 132 - Tamaño: 4
+[INFO] 19:31:12:486 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:12:709 PLACA/(48:78): ## JID: 3 - Escritura - Dir. Física: 136 - Tamaño: 4
+[INFO] 19:31:12:712 PLACA/(48:78): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:31:12:714 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:12:826 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:12:934 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 10 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:13:043 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:13:253 PLACA/(48:78): ## JID: 3 - Lectura - Dir. Física: 128 - Tamaño: 4
+[INFO] 19:31:13:259 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:13:468 PLACA/(48:78): ## JID: 3 - Lectura - Dir. Física: 132 - Tamaño: 4
+[INFO] 19:31:13:472 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:13:684 PLACA/(48:78): ## JID: 3 - Escritura - Dir. Física: 136 - Tamaño: 4
+[INFO] 19:31:13:690 PLACA/(48:78): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:31:13:694 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 11 - Instrucción: SUB DX 1
+[INFO] 19:31:13:803 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 12 - Instrucción: JNZ DX 10
+[INFO] 19:31:13:912 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 13 - Instrucción: SET BX 4
+[INFO] 19:31:14:031 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 14 - Instrucción: REPORT P3 BX
+[INFO] 19:31:14:142 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:14:268 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 15 - Instrucción: SET DX 20
+[INFO] 19:31:14:365 PLACA/(48:64): ## JID: 3 - Lectura - Dir. Física: 136 - Tamaño: 4
+[INFO] 19:31:14:381 PLACA/(48:64): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:31:14:390 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:14:496 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:14:703 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:14:707 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:14:914 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:14:960 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:15:258 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:15:261 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:15:263 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:15:377 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:15:487 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:15:595 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:15:804 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:15:808 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:16:015 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:16:023 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:16:292 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:16:295 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:16:297 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:16:404 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:16:512 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:16:616 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:16:823 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:16:826 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:17:032 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:17:035 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:17:244 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:17:247 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:17:250 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:17:363 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:17:472 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:17:577 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:17:784 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:17:786 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:17:993 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:17:995 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:18:202 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:18:206 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:18:208 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:18:315 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:18:422 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:18:526 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:18:738 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:18:743 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:18:993 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:18:997 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:19:232 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:19:251 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:19:329 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:19:517 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:19:640 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:19:754 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:20:012 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:20:042 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:20:263 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:20:266 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:20:475 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:20:479 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:20:481 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:20:588 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:20:693 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:20:797 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:21:008 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:21:011 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:21:239 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:21:242 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:21:450 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:21:464 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:21:476 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:21:581 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:21:688 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:21:792 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:21:997 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:22:142 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:22:370 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:22:391 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:22:609 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:22:610 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:22:612 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:22:716 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:22:821 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:22:924 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:23:128 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:23:130 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:23:334 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:23:336 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:23:542 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:23:543 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:23:546 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:23:651 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:23:755 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:23:858 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:24:070 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:24:072 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:24:277 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:24:278 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:24:482 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:24:487 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:24:492 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:24:600 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:24:708 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:24:812 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:25:027 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:25:032 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:25:244 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:25:247 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:25:461 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:25:464 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:25:469 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:25:579 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:25:688 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:25:796 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:26:010 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:26:015 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:26:228 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:26:231 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:26:447 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:26:460 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:26:464 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:26:574 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:26:685 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:26:794 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:27:005 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:27:008 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:27:221 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:27:225 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:27:438 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:27:445 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:27:448 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:27:562 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:27:676 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:27:787 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:28:004 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:28:010 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:28:250 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:28:257 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:28:474 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:28:478 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:28:481 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:28:593 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:28:699 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:28:811 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:29:057 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:29:059 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:29:267 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:29:297 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:29:591 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:29:599 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:29:604 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:29:746 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:29:935 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:30:048 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:30:259 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:30:263 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:30:476 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:30:480 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:30:694 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:30:700 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:30:709 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:30:824 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:30:952 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:31:061 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:31:275 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:31:279 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:31:505 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:31:509 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:31:719 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:31:725 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:31:730 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:31:841 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:31:955 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:32:073 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:32:283 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:32:289 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:32:498 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:32:501 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:32:715 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:32:718 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:32:723 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:32:834 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:32:945 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:33:054 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:33:264 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:33:281 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:33:491 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:33:496 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:33:708 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:33:714 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:33:718 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:33:841 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:33:973 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:34:091 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:34:301 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 0 - Tamaño: 4
+[INFO] 19:31:34:305 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:34:515 PLACA/(48:78): ## JID: 1 - Lectura - Dir. Física: 4 - Tamaño: 4
+[INFO] 19:31:34:518 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:34:725 PLACA/(48:78): ## JID: 1 - Escritura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:34:731 PLACA/(48:78): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:34:737 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:34:844 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:34:954 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 19 - Instrucción: REPORT P3 BX
+[INFO] 19:31:35:059 PLACA/(48:78): CORE 1 pide marco para PID 1 Pagina 0
+[INFO] 19:31:35:183 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 15 - Instrucción: SET DX 2
+[INFO] 19:31:35:282 PLACA/(48:64): ## JID: 1 - Lectura - Dir. Física: 8 - Tamaño: 4
+[INFO] 19:31:35:290 PLACA/(48:64): ## JID: 1 - Deslockeo de páginas
+[INFO] 19:31:35:293 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:35:397 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:35:605 PLACA/(48:78): ## JID: 2 - Lectura - Dir. Física: 64 - Tamaño: 4
+[INFO] 19:31:35:606 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:35:815 PLACA/(48:78): ## JID: 2 - Lectura - Dir. Física: 68 - Tamaño: 4
+[INFO] 19:31:35:822 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:36:034 PLACA/(48:78): ## JID: 2 - Escritura - Dir. Física: 72 - Tamaño: 4
+[INFO] 19:31:36:039 PLACA/(48:78): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:31:36:043 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:36:156 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:36:265 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:36:381 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:36:599 PLACA/(48:78): ## JID: 2 - Lectura - Dir. Física: 64 - Tamaño: 4
+[INFO] 19:31:36:612 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:36:830 PLACA/(48:78): ## JID: 2 - Lectura - Dir. Física: 68 - Tamaño: 4
+[INFO] 19:31:36:835 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:37:046 PLACA/(48:78): ## JID: 2 - Escritura - Dir. Física: 72 - Tamaño: 4
+[INFO] 19:31:37:052 PLACA/(48:78): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:31:37:056 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:37:165 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:37:315 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 19 - Instrucción: REPORT P3 BX
+[INFO] 19:31:37:426 PLACA/(48:78): CORE 1 pide marco para PID 2 Pagina 0
+[INFO] 19:31:37:575 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 15 - Instrucción: SET DX 2
+[INFO] 19:31:37:672 PLACA/(48:64): ## JID: 2 - Lectura - Dir. Física: 72 - Tamaño: 4
+[INFO] 19:31:37:693 PLACA/(48:64): ## JID: 2 - Deslockeo de páginas
+[INFO] 19:31:37:695 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:37:800 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:38:007 PLACA/(48:78): ## JID: 3 - Lectura - Dir. Física: 128 - Tamaño: 4
+[INFO] 19:31:38:011 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:38:221 PLACA/(48:78): ## JID: 3 - Lectura - Dir. Física: 132 - Tamaño: 4
+[INFO] 19:31:38:226 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:38:438 PLACA/(48:78): ## JID: 3 - Escritura - Dir. Física: 136 - Tamaño: 4
+[INFO] 19:31:38:445 PLACA/(48:78): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:31:38:450 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:38:563 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:38:678 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 16 - Instrucción: FORWARD P1 P2 P3 AX
+[INFO] 19:31:38:785 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:38:995 PLACA/(48:78): ## JID: 3 - Lectura - Dir. Física: 128 - Tamaño: 4
+[INFO] 19:31:39:026 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:39:241 PLACA/(48:78): ## JID: 3 - Lectura - Dir. Física: 132 - Tamaño: 4
+[INFO] 19:31:39:245 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:39:513 PLACA/(48:78): ## JID: 3 - Escritura - Dir. Física: 136 - Tamaño: 4
+[INFO] 19:31:39:529 PLACA/(48:78): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:31:39:591 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 17 - Instrucción: SUB DX 1
+[INFO] 19:31:39:810 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 18 - Instrucción: JNZ DX 16
+[INFO] 19:31:40:000 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 19 - Instrucción: REPORT P3 BX
+[INFO] 19:31:40:163 PLACA/(48:78): CORE 1 pide marco para PID 3 Pagina 0
+[INFO] 19:31:40:393 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 20 - Instrucción: FREE P0
+[INFO] 19:31:40:485 PLACA/(48:64): ## JID: 3 - Lectura - Dir. Física: 136 - Tamaño: 4
+[INFO] 19:31:40:502 PLACA/(48:64): ## JID: 3 - Deslockeo de páginas
+[INFO] 19:31:40:515 PLACA/(48:64): ## JID: 1 - Liberación - Dirección Lógica: 0 - Tamaño: 12
+[INFO] 19:31:40:522 PLACA/(48:78): ## JID: 1 - Obtener instrucción: 21 - Instrucción: EXIT
+[INFO] 19:31:40:701 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 20 - Instrucción: FREE P0
+[INFO] 19:31:40:827 PLACA/(48:64): ## JID: 2 - Liberación - Dirección Lógica: 0 - Tamaño: 12
+[INFO] 19:31:40:845 PLACA/(48:78): ## JID: 2 - Obtener instrucción: 21 - Instrucción: EXIT
+[INFO] 19:31:41:021 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 20 - Instrucción: FREE P0
+[INFO] 19:31:41:133 PLACA/(48:64): ## JID: 3 - Liberación - Dirección Lógica: 0 - Tamaño: 12
+[INFO] 19:31:41:137 PLACA/(48:78): ## JID: 3 - Obtener instrucción: 21 - Instrucción: EXIT

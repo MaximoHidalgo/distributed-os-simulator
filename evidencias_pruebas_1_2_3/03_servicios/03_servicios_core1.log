@@ -1,0 +1,170 @@
+
+
+config_create - WARNING: the file /tp/pruebasARealizar/entrenados-pruebas-main/entregas_finales/escenarios/03_servicios/configs/core-1.config contains a \r\n sequence - the Windows new line sequence. The \r characters will remain as part of the value, as Unix newlines consist of a single \n. You can install and use `dos2unix` program to convert your files to Unix style.
+
+[INFO] 19:41:35:096 CORE_1/(74:74): ## Conectado a Planificador exitosamente
+[INFO] 19:41:35:105 CORE_1/(74:74): ## Conectado a Placa exitosamente
+[INFO] 19:41:35:110 CORE_1/(74:74): Tamaño de Pagina configurado: 32
+[INFO] 19:41:35:113 CORE_1/(74:74): Core listo y esperando dispatch del Planificador...
+[INFO] 19:41:35:119 CORE_1/(74:74): Iniciando ejecucion JID: 0 con PC: 0
+[INFO] 19:41:35:122 CORE_1/(74:74): ## JID: 0 - FETCH - Program Counter: 0
+[INFO] 19:41:35:177 CORE_1/(74:74): ## JID: 0 - Ejecutando: INIT_JOB - SERV_1.asm   
+[INFO] 19:41:35:183 CORE_1/(74:74): ## JID: 0 - FETCH - Program Counter: 1
+[INFO] 19:41:35:242 CORE_1/(74:74): ## JID: 0 - Ejecutando: INIT_JOB - SERV_2.asm   
+[INFO] 19:41:35:315 CORE_1/(74:74): ## JID: 0 - FETCH - Program Counter: 2
+[INFO] 19:41:35:449 CORE_1/(74:74): ## JID: 0 - Ejecutando: INIT_JOB - SERV_3.asm   
+[INFO] 19:41:35:817 CORE_1/(74:74): ## JID: 0 - FETCH - Program Counter: 3
+[INFO] 19:41:35:944 CORE_1/(74:74): ## JID: 0 - Ejecutando: EXIT -    
+[INFO] 19:41:35:956 CORE_1/(74:74): Devolviendo contexto del JID 0 al Planificador (Motivo: FIN_PROCESO)
+[INFO] 19:41:36:062 CORE_1/(74:74): Iniciando ejecucion JID: 2 con PC: 0
+[INFO] 19:41:36:071 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 0
+[INFO] 19:41:36:139 CORE_1/(74:74): ## JID: 2 - Ejecutando: ALLOC - P0 128  
+[INFO] 19:41:36:200 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 1
+[INFO] 19:41:36:282 CORE_1/(74:74): ## JID: 2 - Ejecutando: SET - P1 P0  
+[INFO] 19:41:36:293 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 2
+[INFO] 19:41:36:361 CORE_1/(74:74): ## JID: 2 - Ejecutando: SUM - P1 20  
+[INFO] 19:41:36:529 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 3
+[INFO] 19:41:36:663 CORE_1/(74:74): ## JID: 2 - Ejecutando: SET - CX 96  
+[INFO] 19:41:36:672 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 4
+[INFO] 19:41:36:982 CORE_1/(74:74): ## JID: 2 - Ejecutando: LOAD_BATCH - SERV_2.bin P1 CX 
+[INFO] 19:41:37:044 CORE_1/(74:74): ## JID: 2 - Page Fault - Página: 0
+[INFO] 19:41:37:047 CORE_1/(74:74): Devolviendo contexto del JID 2 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:41:37:059 CORE_1/(74:74): Iniciando ejecucion JID: 1 con PC: 4
+[INFO] 19:41:37:063 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 4
+[INFO] 19:41:37:371 CORE_1/(74:74): ## JID: 1 - Ejecutando: LOAD_BATCH - SERV_1.bin P1 CX 
+[INFO] 19:41:37:428 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 20
+[INFO] 19:41:37:487 CORE_1/(74:74): ## JID: 1 - Page Fault - Página: 1
+[INFO] 19:41:37:492 CORE_1/(74:74): Devolviendo contexto del JID 1 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:41:37:507 CORE_1/(74:74): Iniciando ejecucion JID: 2 con PC: 4
+[INFO] 19:41:37:511 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 4
+[INFO] 19:41:37:816 CORE_1/(74:74): ## JID: 2 - Ejecutando: LOAD_BATCH - SERV_2.bin P1 CX 
+[INFO] 19:41:38:047 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 52
+[INFO] 19:41:38:104 CORE_1/(74:74): ## JID: 2 - Page Fault - Página: 1
+[INFO] 19:41:38:108 CORE_1/(74:74): Devolviendo contexto del JID 2 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:41:38:121 CORE_1/(74:74): Iniciando ejecucion JID: 3 con PC: 4
+[INFO] 19:41:38:124 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 4
+[INFO] 19:41:38:441 CORE_1/(74:74): ## JID: 3 - Ejecutando: LOAD_BATCH - SERV_3.bin P1 CX 
+[INFO] 19:41:38:504 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 116
+[INFO] 19:41:38:811 CORE_1/(74:74): ## JID: 3 - Page Fault - Página: 1
+[INFO] 19:41:38:813 CORE_1/(74:74): Devolviendo contexto del JID 3 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:41:38:826 CORE_1/(74:74): Iniciando ejecucion JID: 1 con PC: 4
+[INFO] 19:41:38:833 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 4
+[INFO] 19:41:39:178 CORE_1/(74:74): ## JID: 1 - Ejecutando: LOAD_BATCH - SERV_1.bin P1 CX 
+[INFO] 19:41:39:264 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 20
+[INFO] 19:41:39:356 CORE_1/(74:74): MMU Traducida - Logica: 32 -> Fisica: 64
+[INFO] 19:41:39:629 CORE_1/(74:74): MMU Traducida - Logica: 64 -> Fisica: 160
+[INFO] 19:41:39:696 CORE_1/(74:74): ## JID: 1 - Page Fault - Página: 3
+[INFO] 19:41:39:701 CORE_1/(74:74): Devolviendo contexto del JID 1 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:41:39:723 CORE_1/(74:74): Iniciando ejecucion JID: 2 con PC: 4
+[INFO] 19:41:39:726 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 4
+[INFO] 19:41:40:029 CORE_1/(74:74): ## JID: 2 - Ejecutando: LOAD_BATCH - SERV_2.bin P1 CX 
+[INFO] 19:41:40:108 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 52
+[INFO] 19:41:40:428 CORE_1/(74:74): MMU Traducida - Logica: 32 -> Fisica: 128
+[INFO] 19:41:40:507 CORE_1/(74:74): MMU Traducida - Logica: 64 -> Fisica: 224
+[INFO] 19:41:40:629 CORE_1/(74:74): ## JID: 2 - Page Fault - Página: 3
+[INFO] 19:41:40:649 CORE_1/(74:74): Devolviendo contexto del JID 2 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:41:40:707 CORE_1/(74:74): Iniciando ejecucion JID: 3 con PC: 4
+[INFO] 19:41:40:723 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 4
+[INFO] 19:41:41:016 CORE_1/(74:74): ## JID: 3 - Ejecutando: LOAD_BATCH - SERV_3.bin P1 CX 
+[INFO] 19:41:41:073 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 116
+[INFO] 19:41:41:152 CORE_1/(74:74): MMU Traducida - Logica: 32 -> Fisica: 192
+[INFO] 19:41:41:228 CORE_1/(74:74): MMU Traducida - Logica: 64 -> Fisica: 288
+[INFO] 19:41:41:295 CORE_1/(74:74): ## JID: 3 - Page Fault - Página: 3
+[INFO] 19:41:41:300 CORE_1/(74:74): Devolviendo contexto del JID 3 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:41:41:588 CORE_1/(74:74): Iniciando ejecucion JID: 3 con PC: 4
+[INFO] 19:41:41:592 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 4
+[INFO] 19:41:41:656 CORE_1/(74:74): ## JID: 3 - Ejecutando: LOAD_BATCH - SERV_3.bin P1 CX 
+[INFO] 19:41:41:720 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 116
+[INFO] 19:41:41:786 CORE_1/(74:74): MMU Traducida - Logica: 32 -> Fisica: 192
+[INFO] 19:41:41:860 CORE_1/(74:74): MMU Traducida - Logica: 64 -> Fisica: 288
+[INFO] 19:41:41:922 CORE_1/(74:74): MMU Traducida - Logica: 96 -> Fisica: 352
+[INFO] 19:41:41:926 CORE_1/(74:74): ## JID: 3 - Syscall Bloqueante: LOAD_BATCH
+[INFO] 19:41:41:929 CORE_1/(74:74): Devolviendo contexto del JID 3 al Planificador (Motivo: SYSCALL_LOAD_BATCH)
+[INFO] 19:41:45:295 CORE_1/(74:74): Iniciando ejecucion JID: 1 con PC: 5
+[INFO] 19:41:45:298 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 5
+[INFO] 19:41:45:356 CORE_1/(74:74): ## JID: 1 - Ejecutando: SET - P2 P1  
+[INFO] 19:41:45:358 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 6
+[INFO] 19:41:45:413 CORE_1/(74:74): ## JID: 1 - Ejecutando: SUM - P2 96  
+[INFO] 19:41:45:418 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 7
+[INFO] 19:41:45:474 CORE_1/(74:74): ## JID: 1 - Ejecutando: SET - BX 8  
+[INFO] 19:41:45:477 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 8
+[INFO] 19:41:45:537 CORE_1/(74:74): ## JID: 1 - Ejecutando: LABEL - P2 BX  
+[INFO] 19:41:45:592 CORE_1/(74:74): MMU Traducida - Logica: 116 -> Fisica: 276
+[INFO] 19:41:45:595 CORE_1/(74:74): ## JID: 1 - Syscall Bloqueante: LABEL
+[INFO] 19:41:45:598 CORE_1/(74:74): Devolviendo contexto del JID 1 al Planificador (Motivo: SYSCALL_LABEL)
+[INFO] 19:41:45:673 CORE_1/(74:74): Iniciando ejecucion JID: 1 con PC: 9
+[INFO] 19:41:45:676 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 9
+[INFO] 19:41:45:732 CORE_1/(74:74): ## JID: 1 - Ejecutando: SET - CX 104  
+[INFO] 19:41:45:739 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:41:45:799 CORE_1/(74:74): ## JID: 1 - Ejecutando: REPORT - P1 CX  
+[INFO] 19:41:45:859 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 20
+[INFO] 19:41:45:915 CORE_1/(74:74): MMU Traducida - Logica: 32 -> Fisica: 64
+[INFO] 19:41:45:973 CORE_1/(74:74): MMU Traducida - Logica: 64 -> Fisica: 160
+[INFO] 19:41:46:031 CORE_1/(74:74): MMU Traducida - Logica: 96 -> Fisica: 256
+[INFO] 19:41:46:037 CORE_1/(74:74): ## JID: 1 - Syscall Bloqueante: REPORT
+[INFO] 19:41:46:040 CORE_1/(74:74): Devolviendo contexto del JID 1 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:41:46:142 CORE_1/(74:74): Iniciando ejecucion JID: 1 con PC: 11
+[INFO] 19:41:46:144 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:41:46:198 CORE_1/(74:74): ## JID: 1 - Ejecutando: FREE - P0   
+[INFO] 19:41:46:205 CORE_1/(74:74): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:41:46:259 CORE_1/(74:74): ## JID: 1 - Ejecutando: EXIT -    
+[INFO] 19:41:46:261 CORE_1/(74:74): Devolviendo contexto del JID 1 al Planificador (Motivo: FIN_PROCESO)
+[INFO] 19:41:49:511 CORE_1/(74:74): Iniciando ejecucion JID: 2 con PC: 5
+[INFO] 19:41:49:528 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 5
+[INFO] 19:41:49:627 CORE_1/(74:74): ## JID: 2 - Ejecutando: SET - P2 P1  
+[INFO] 19:41:49:647 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 6
+[INFO] 19:41:49:740 CORE_1/(74:74): ## JID: 2 - Ejecutando: SUM - P2 96  
+[INFO] 19:41:49:742 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 7
+[INFO] 19:41:49:796 CORE_1/(74:74): ## JID: 2 - Ejecutando: SET - BX 8  
+[INFO] 19:41:49:798 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 8
+[INFO] 19:41:49:854 CORE_1/(74:74): ## JID: 2 - Ejecutando: LABEL - P2 BX  
+[INFO] 19:41:49:909 CORE_1/(74:74): MMU Traducida - Logica: 116 -> Fisica: 340
+[INFO] 19:41:49:934 CORE_1/(74:74): ## JID: 2 - Syscall Bloqueante: LABEL
+[INFO] 19:41:49:950 CORE_1/(74:74): Devolviendo contexto del JID 2 al Planificador (Motivo: SYSCALL_LABEL)
+[INFO] 19:41:50:269 CORE_1/(74:74): Iniciando ejecucion JID: 2 con PC: 9
+[INFO] 19:41:50:273 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 9
+[INFO] 19:41:50:344 CORE_1/(74:74): ## JID: 2 - Ejecutando: SET - CX 104  
+[INFO] 19:41:50:362 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 10
+[INFO] 19:41:50:441 CORE_1/(74:74): ## JID: 2 - Ejecutando: REPORT - P1 CX  
+[INFO] 19:41:50:500 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 52
+[INFO] 19:41:50:590 CORE_1/(74:74): MMU Traducida - Logica: 32 -> Fisica: 128
+[INFO] 19:41:50:649 CORE_1/(74:74): MMU Traducida - Logica: 64 -> Fisica: 224
+[INFO] 19:41:50:710 CORE_1/(74:74): MMU Traducida - Logica: 96 -> Fisica: 320
+[INFO] 19:41:50:714 CORE_1/(74:74): ## JID: 2 - Syscall Bloqueante: REPORT
+[INFO] 19:41:50:716 CORE_1/(74:74): Devolviendo contexto del JID 2 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:41:50:823 CORE_1/(74:74): Iniciando ejecucion JID: 2 con PC: 11
+[INFO] 19:41:50:825 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 11
+[INFO] 19:41:50:881 CORE_1/(74:74): ## JID: 2 - Ejecutando: FREE - P0   
+[INFO] 19:41:50:898 CORE_1/(74:74): ## JID: 2 - FETCH - Program Counter: 12
+[INFO] 19:41:50:954 CORE_1/(74:74): ## JID: 2 - Ejecutando: EXIT -    
+[INFO] 19:41:50:961 CORE_1/(74:74): Devolviendo contexto del JID 2 al Planificador (Motivo: FIN_PROCESO)
+[INFO] 19:41:53:643 CORE_1/(74:74): Iniciando ejecucion JID: 3 con PC: 5
+[INFO] 19:41:53:647 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 5
+[INFO] 19:41:53:702 CORE_1/(74:74): ## JID: 3 - Ejecutando: SET - P2 P1  
+[INFO] 19:41:53:705 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 6
+[INFO] 19:41:53:761 CORE_1/(74:74): ## JID: 3 - Ejecutando: SUM - P2 96  
+[INFO] 19:41:53:765 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 7
+[INFO] 19:41:53:820 CORE_1/(74:74): ## JID: 3 - Ejecutando: SET - BX 8  
+[INFO] 19:41:53:823 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 8
+[INFO] 19:41:53:883 CORE_1/(74:74): ## JID: 3 - Ejecutando: LABEL - P2 BX  
+[INFO] 19:41:53:939 CORE_1/(74:74): MMU Traducida - Logica: 116 -> Fisica: 372
+[INFO] 19:41:53:942 CORE_1/(74:74): ## JID: 3 - Syscall Bloqueante: LABEL
+[INFO] 19:41:53:944 CORE_1/(74:74): Devolviendo contexto del JID 3 al Planificador (Motivo: SYSCALL_LABEL)
+[INFO] 19:41:54:089 CORE_1/(74:74): Iniciando ejecucion JID: 3 con PC: 9
+[INFO] 19:41:54:249 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 9
+[INFO] 19:41:54:398 CORE_1/(74:74): ## JID: 3 - Ejecutando: SET - CX 104  
+[INFO] 19:41:54:409 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 10
+[INFO] 19:41:54:472 CORE_1/(74:74): ## JID: 3 - Ejecutando: REPORT - P1 CX  
+[INFO] 19:41:54:578 CORE_1/(74:74): MMU Traducida - Logica: 20 -> Fisica: 116
+[INFO] 19:41:54:637 CORE_1/(74:74): MMU Traducida - Logica: 32 -> Fisica: 192
+[INFO] 19:41:54:692 CORE_1/(74:74): MMU Traducida - Logica: 64 -> Fisica: 288
+[INFO] 19:41:54:774 CORE_1/(74:74): MMU Traducida - Logica: 96 -> Fisica: 352
+[INFO] 19:41:54:803 CORE_1/(74:74): ## JID: 3 - Syscall Bloqueante: REPORT
+[INFO] 19:41:54:824 CORE_1/(74:74): Devolviendo contexto del JID 3 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:41:55:022 CORE_1/(74:74): Iniciando ejecucion JID: 3 con PC: 11
+[INFO] 19:41:55:031 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 11
+[INFO] 19:41:55:093 CORE_1/(74:74): ## JID: 3 - Ejecutando: FREE - P0   
+[INFO] 19:41:55:099 CORE_1/(74:74): ## JID: 3 - FETCH - Program Counter: 12
+[INFO] 19:41:55:155 CORE_1/(74:74): ## JID: 3 - Ejecutando: EXIT -    
+[INFO] 19:41:55:157 CORE_1/(74:74): Devolviendo contexto del JID 3 al Planificador (Motivo: FIN_PROCESO)
+[ERROR] 19:41:56:697 CORE_1/(74:74): Planificador desconectado

@@ -1,0 +1,979 @@
+Ingreso la cantidad de argumentos correcta.
+
+
+config_create - WARNING: the file /tp/pruebasARealizar/entrenados-pruebas-main/entregas_finales/escenarios/02_memoria/configs/LRU/planificador.config contains a \r\n sequence - the Windows new line sequence. The \r characters will remain as part of the value, as Unix newlines consist of a single \n. You can install and use `dos2unix` program to convert your files to Unix style.
+
+[INFO] 19:37:26:815 PLANIFICADOR/(59:59): ## Conectado a PLACA exitosamente
+[INFO] 19:37:26:819 PLANIFICADOR/(59:59): ## Conectado a STORAGE exitosamente
+[INFO] 19:37:26:852 PLANIFICADOR/(59:59): ## (0) Se crea el Job - Estado: NEW
+[INFO] 19:37:26:854 PLANIFICADOR/(59:67): ## (0) Pasa del estado NEW al estado READY
+[INFO] 19:37:26:854 PLANIFICADOR/(59:59): Servidor escuchando en 8080
+[INFO] 19:37:27:207 PLANIFICADOR/(59:77): ## Módulo: CORE 1
+[INFO] 19:37:27:211 PLANIFICADOR/(59:66): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 19:37:27:213 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 19:37:27:258 PLANIFICADOR/(59:77): ## (0) - Solicitó syscall: INIT_JOB
+[INFO] 19:37:27:311 PLANIFICADOR/(59:77): ## (1) Se crea el Job - Estado: NEW
+[INFO] 19:37:27:315 PLANIFICADOR/(59:77): ## (0) - Solicitó syscall: INIT_JOB
+[INFO] 19:37:27:315 PLANIFICADOR/(59:67): ## (1) Pasa del estado NEW al estado READY
+[INFO] 19:37:27:365 PLANIFICADOR/(59:77): ## (2) Se crea el Job - Estado: NEW
+[INFO] 19:37:27:369 PLANIFICADOR/(59:67): ## (2) Pasa del estado NEW al estado READY
+[INFO] 19:37:27:370 PLANIFICADOR/(59:77): ## (0) - Solicitó syscall: EXIT
+[INFO] 19:37:27:378 PLANIFICADOR/(59:77): ## (0) Pasa del estado EXEC al estado EXIT
+[INFO] 19:37:27:381 PLANIFICADOR/(59:77): ## (0) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 19:37:27:384 PLANIFICADOR/(59:77): ======================================================================
+[INFO] 19:37:27:387 PLANIFICADOR/(59:77): ========================= ESTADISTICAS ===============================
+[INFO] 19:37:27:391 PLANIFICADOR/(59:77): Tiempo total de ejecucion: 560 ms
+[INFO] 19:37:27:402 PLANIFICADOR/(59:77): Tiempo acumulado espera en READY: 357 ms
+[INFO] 19:37:27:405 PLANIFICADOR/(59:77): Tiempo acumulado en NEW: 32 ms
+[INFO] 19:37:27:408 PLANIFICADOR/(59:77): Tamaño reservado de memoria dinamica: 0 bytes
+[INFO] 19:37:27:409 PLANIFICADOR/(59:82): ## Módulo: CORE 2
+[INFO] 19:37:27:414 PLANIFICADOR/(59:77): Cant. llamadas al sistema (syscalls): 3
+[INFO] 19:37:27:416 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:27:427 PLANIFICADOR/(59:77): Cant. page faults: 0
+[INFO] 19:37:27:431 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:27:436 PLANIFICADOR/(59:77): Cant. transiciones READY => EXEC: 1
+[INFO] 19:37:27:440 PLANIFICADOR/(59:77): ======================================================================
+[INFO] 19:37:27:447 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:27:450 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:27:494 PLANIFICADOR/(59:82): ## (1) - Solicitó syscall: ALLOC
+[INFO] 19:37:27:496 PLANIFICADOR/(59:77): ## (2) - Solicitó syscall: ALLOC
+[INFO] 19:37:27:529 PLANIFICADOR/(59:82): ## (1) - Syscall ALLOC exitosa - Tamaño: 320 - Dirección lógica: 0
+[INFO] 19:37:27:592 PLANIFICADOR/(59:77): ## (2) - Syscall ALLOC exitosa - Tamaño: 320 - Dirección lógica: 0
+[INFO] 19:37:27:702 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 0
+[INFO] 19:37:27:706 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:27:921 PLANIFICADOR/(59:89): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:27:921 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 0
+[INFO] 19:37:27:924 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:27:927 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:27:929 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:28:144 PLANIFICADOR/(59:90): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:28:147 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:28:149 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:28:225 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 1
+[INFO] 19:37:28:232 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 1
+[INFO] 19:37:28:242 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:28:246 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:28:458 PLANIFICADOR/(59:93): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:28:463 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:28:465 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:37:28:669 PLANIFICADOR/(59:94): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:28:672 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:28:674 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 2
+[INFO] 19:37:28:781 PLANIFICADOR/(59:77): ## Page Fault PID: 1 - Pagina: 2
+[INFO] 19:37:28:783 PLANIFICADOR/(59:77): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:28:787 PLANIFICADOR/(59:82): ## Page Fault PID: 2 - Pagina: 2
+[INFO] 19:37:28:789 PLANIFICADOR/(59:82): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:28:995 PLANIFICADOR/(59:100): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:28:998 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:29:002 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:37:29:206 PLANIFICADOR/(59:101): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:29:214 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:29:266 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 2
+[INFO] 19:37:29:494 PLANIFICADOR/(59:77): ## Page Fault PID: 1 - Pagina: 3
+[INFO] 19:37:29:511 PLANIFICADOR/(59:77): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:29:781 PLANIFICADOR/(59:104): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:29:781 PLANIFICADOR/(59:82): ## Page Fault PID: 2 - Pagina: 3
+[INFO] 19:37:29:786 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:29:789 PLANIFICADOR/(59:82): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:29:795 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:37:30:063 PLANIFICADOR/(59:107): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:30:078 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:30:105 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 2
+[INFO] 19:37:30:349 PLANIFICADOR/(59:77): ## (1) - Solicitó syscall: LOAD_BATCH
+[INFO] 19:37:30:366 PLANIFICADOR/(59:77): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:30:382 PLANIFICADOR/(59:68): ## (1) inicia LOAD_BATCH
+[INFO] 19:37:30:410 PLANIFICADOR/(59:82): ## (2) - Solicitó syscall: LOAD_BATCH
+[INFO] 19:37:30:448 PLANIFICADOR/(59:82): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:30:937 PLANIFICADOR/(59:68): ## (1) - Escritura - Dirección Física: 0 - Tamaño: 32
+[INFO] 19:37:30:939 PLANIFICADOR/(59:68): ## (1) - Escritura - Dirección Física: 64 - Tamaño: 32
+[INFO] 19:37:30:945 PLANIFICADOR/(59:68): ## (1) - Escritura - Dirección Física: 128 - Tamaño: 32
+[INFO] 19:37:30:947 PLANIFICADOR/(59:68): ## (1) - Escritura - Dirección Física: 192 - Tamaño: 32
+[INFO] 19:37:30:984 PLANIFICADOR/(59:68): ## (1) - Deslockeo de páginas
+[INFO] 19:37:30:987 PLANIFICADOR/(59:68): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:30:989 PLANIFICADOR/(59:68): ## (1) finalizó LOAD_BATCH y pasa a READY
+[INFO] 19:37:30:989 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:30:993 PLANIFICADOR/(59:68): ## (2) inicia LOAD_BATCH
+[INFO] 19:37:30:995 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:37:31:119 PLANIFICADOR/(59:77): ## Page Fault PID: 1 - Pagina: 4
+[INFO] 19:37:31:122 PLANIFICADOR/(59:77): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:31:344 PLANIFICADOR/(59:115): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:31:347 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:31:349 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:37:31:433 PLANIFICADOR/(59:77): ## Page Fault PID: 1 - Pagina: 5
+[INFO] 19:37:31:438 PLANIFICADOR/(59:77): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:31:656 PLANIFICADOR/(59:117): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:31:656 PLANIFICADOR/(59:68): ## (2) - Escritura - Dirección Física: 32 - Tamaño: 32
+[INFO] 19:37:31:658 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:31:662 PLANIFICADOR/(59:68): ## (2) - Escritura - Dirección Física: 96 - Tamaño: 32
+[INFO] 19:37:31:664 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:37:31:665 PLANIFICADOR/(59:68): ## (2) - Escritura - Dirección Física: 160 - Tamaño: 32
+[INFO] 19:37:31:668 PLANIFICADOR/(59:68): ## (2) - Escritura - Dirección Física: 224 - Tamaño: 32
+[INFO] 19:37:31:703 PLANIFICADOR/(59:68): ## (2) - Deslockeo de páginas
+[INFO] 19:37:31:705 PLANIFICADOR/(59:68): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:31:707 PLANIFICADOR/(59:68): ## (2) finalizó LOAD_BATCH y pasa a READY
+[INFO] 19:37:31:708 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:31:714 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 2
+[INFO] 19:37:31:749 PLANIFICADOR/(59:77): ## (1) - Solicitó syscall: LOAD_BATCH
+[INFO] 19:37:31:751 PLANIFICADOR/(59:77): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:31:753 PLANIFICADOR/(59:68): ## (1) inicia LOAD_BATCH
+[INFO] 19:37:31:830 PLANIFICADOR/(59:82): ## Page Fault PID: 2 - Pagina: 4
+[INFO] 19:37:31:833 PLANIFICADOR/(59:82): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:32:045 PLANIFICADOR/(59:120): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:32:047 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:32:049 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:32:138 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 5
+[INFO] 19:37:32:141 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:32:355 PLANIFICADOR/(59:125): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:32:355 PLANIFICADOR/(59:68): ## (1) - Escritura - Dirección Física: 256 - Tamaño: 32
+[INFO] 19:37:32:360 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:32:362 PLANIFICADOR/(59:68): ## (1) - Escritura - Dirección Física: 288 - Tamaño: 32
+[INFO] 19:37:32:364 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:32:389 PLANIFICADOR/(59:68): ## (1) - Deslockeo de páginas
+[INFO] 19:37:32:391 PLANIFICADOR/(59:68): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:32:395 PLANIFICADOR/(59:68): ## (1) finalizó LOAD_BATCH y pasa a READY
+[INFO] 19:37:32:395 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:32:397 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:32:446 PLANIFICADOR/(59:77): ## (2) - Solicitó syscall: LOAD_BATCH
+[INFO] 19:37:32:449 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:32:450 PLANIFICADOR/(59:68): ## (2) inicia LOAD_BATCH
+[INFO] 19:37:33:119 PLANIFICADOR/(59:68): ## (2) - Escritura - Dirección Física: 320 - Tamaño: 32
+[INFO] 19:37:33:155 PLANIFICADOR/(59:68): ## (2) - Escritura - Dirección Física: 352 - Tamaño: 32
+[INFO] 19:37:33:280 PLANIFICADOR/(59:68): ## (2) - Deslockeo de páginas
+[INFO] 19:37:33:326 PLANIFICADOR/(59:68): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:33:380 PLANIFICADOR/(59:68): ## (2) finalizó LOAD_BATCH y pasa a READY
+[INFO] 19:37:33:380 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:33:390 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:33:399 PLANIFICADOR/(59:127): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 18)
+[INFO] 19:37:33:688 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 6
+[INFO] 19:37:33:694 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:33:918 PLANIFICADOR/(59:132): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:33:921 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:33:927 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:34:153 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 6
+[INFO] 19:37:34:155 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:34:369 PLANIFICADOR/(59:137): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:34:372 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:34:377 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:34:931 PLANIFICADOR/(59:133): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 20)
+[INFO] 19:37:35:036 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:35:039 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:35:045 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:35:048 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:35:380 PLANIFICADOR/(59:138): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 21)
+[INFO] 19:37:35:472 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:35:479 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:35:501 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:35:505 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:36:051 PLANIFICADOR/(59:139): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 22)
+[INFO] 19:37:36:062 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:36:066 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:36:068 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:36:070 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:36:512 PLANIFICADOR/(59:143): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 23)
+[INFO] 19:37:36:650 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:36:652 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:36:653 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:36:655 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:37:079 PLANIFICADOR/(59:144): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 24)
+[INFO] 19:37:37:124 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:37:133 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:37:135 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:37:137 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:37:480 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 7
+[INFO] 19:37:37:482 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:37:658 PLANIFICADOR/(59:148): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 25)
+[INFO] 19:37:37:696 PLANIFICADOR/(59:153): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:37:698 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:37:700 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:37:724 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:37:728 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:37:730 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:37:733 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:37:953 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 7
+[INFO] 19:37:37:956 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:38:170 PLANIFICADOR/(59:156): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:38:172 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:38:179 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:38:702 PLANIFICADOR/(59:154): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 27)
+[INFO] 19:37:38:832 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:38:835 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:38:836 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:38:838 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:39:182 PLANIFICADOR/(59:159): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 29)
+[INFO] 19:37:39:290 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:39:309 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:39:334 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:39:357 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:39:841 PLANIFICADOR/(59:161): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 30)
+[INFO] 19:37:40:184 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:40:188 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:40:194 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:40:199 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:40:370 PLANIFICADOR/(59:165): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 31)
+[INFO] 19:37:40:553 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:40:561 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:40:574 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:40:582 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:41:214 PLANIFICADOR/(59:166): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 32)
+[INFO] 19:37:41:244 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:41:247 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:41:249 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:41:250 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:41:587 PLANIFICADOR/(59:170): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 33)
+[INFO] 19:37:41:631 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:41:633 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:41:636 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:41:638 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:42:156 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 9
+[INFO] 19:37:42:163 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:42:584 PLANIFICADOR/(59:176): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:42:586 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:42:588 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:42:641 PLANIFICADOR/(59:175): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 35)
+[INFO] 19:37:42:683 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:42:697 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:42:701 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:42:708 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:43:213 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 9
+[INFO] 19:37:43:219 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:43:590 PLANIFICADOR/(59:180): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 36)
+[INFO] 19:37:43:640 PLANIFICADOR/(59:182): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:43:643 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:43:646 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:43:667 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:43:670 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:43:671 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:43:673 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:44:649 PLANIFICADOR/(59:186): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 38)
+[INFO] 19:37:44:656 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:44:662 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:44:664 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:44:666 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:44:677 PLANIFICADOR/(59:187): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 39)
+[INFO] 19:37:44:686 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:44:687 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:44:689 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:44:690 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:45:669 PLANIFICADOR/(59:191): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 40)
+[INFO] 19:37:45:698 PLANIFICADOR/(59:192): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 41)
+[INFO] 19:37:45:764 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:45:767 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:45:768 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:45:770 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:45:789 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:45:794 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:45:797 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:45:798 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:46:538 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 8
+[INFO] 19:37:46:543 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:46:773 PLANIFICADOR/(59:196): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 42)
+[INFO] 19:37:46:967 PLANIFICADOR/(59:201): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:46:969 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:46:971 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:46:997 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:46:999 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:47:001 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:47:003 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:47:296 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 8
+[INFO] 19:37:47:300 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:47:731 PLANIFICADOR/(59:204): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:47:735 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:47:739 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:47:978 PLANIFICADOR/(59:202): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 44)
+[INFO] 19:37:48:039 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:48:050 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:48:056 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:48:066 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:48:748 PLANIFICADOR/(59:208): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 46)
+[INFO] 19:37:48:763 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:48:767 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:48:769 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:48:770 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:49:070 PLANIFICADOR/(59:209): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 47)
+[INFO] 19:37:49:269 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:49:289 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:49:314 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:49:324 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:49:773 PLANIFICADOR/(59:213): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 48)
+[INFO] 19:37:49:800 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:49:802 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:49:806 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:49:862 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:50:328 PLANIFICADOR/(59:214): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 49)
+[INFO] 19:37:50:341 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:50:343 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:50:346 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:50:348 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:50:866 PLANIFICADOR/(59:218): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 50)
+[INFO] 19:37:50:986 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:50:989 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:50:992 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:50:994 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:51:093 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 2
+[INFO] 19:37:51:095 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:51:522 PLANIFICADOR/(59:224): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:51:528 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:51:530 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:51:871 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 2
+[INFO] 19:37:51:875 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:52:301 PLANIFICADOR/(59:229): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:52:303 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:52:306 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:52:533 PLANIFICADOR/(59:225): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 53)
+[INFO] 19:37:52:717 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:52:723 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:52:727 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:52:733 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:53:312 PLANIFICADOR/(59:230): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 54)
+[INFO] 19:37:53:523 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:53:528 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:53:530 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:53:533 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:53:738 PLANIFICADOR/(59:234): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 55)
+[INFO] 19:37:53:762 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:53:764 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:53:766 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:53:767 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:54:538 PLANIFICADOR/(59:235): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 56)
+[INFO] 19:37:54:549 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:54:552 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:54:554 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:54:557 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:54:769 PLANIFICADOR/(59:239): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 57)
+[INFO] 19:37:54:792 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:54:795 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:54:797 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:54:800 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:55:563 PLANIFICADOR/(59:240): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 58)
+[INFO] 19:37:55:580 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:55:582 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:55:584 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:55:586 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:55:803 PLANIFICADOR/(59:244): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 59)
+[INFO] 19:37:55:856 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 3
+[INFO] 19:37:55:859 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:56:281 PLANIFICADOR/(59:249): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:56:283 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:56:285 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:56:588 PLANIFICADOR/(59:245): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 60)
+[INFO] 19:37:56:805 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 3
+[INFO] 19:37:56:809 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:57:232 PLANIFICADOR/(59:251): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:57:235 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:57:237 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:57:288 PLANIFICADOR/(59:250): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 61)
+[INFO] 19:37:57:304 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:57:306 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:57:311 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:57:315 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:58:239 PLANIFICADOR/(59:255): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 62)
+[INFO] 19:37:58:317 PLANIFICADOR/(59:256): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 63)
+[INFO] 19:37:58:501 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:58:504 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:58:506 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:58:512 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:58:577 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:58:578 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:58:580 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:58:581 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:37:59:517 PLANIFICADOR/(59:260): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 64)
+[INFO] 19:37:59:583 PLANIFICADOR/(59:261): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 65)
+[INFO] 19:37:59:595 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:37:59:598 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:37:59:599 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:59:601 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:59:623 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:37:59:627 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:37:59:631 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:59:633 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:00:603 PLANIFICADOR/(59:265): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 66)
+[INFO] 19:38:00:619 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:00:621 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:00:625 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:00:628 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:00:635 PLANIFICADOR/(59:266): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 67)
+[INFO] 19:38:00:649 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:00:651 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:00:652 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:00:654 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:01:631 PLANIFICADOR/(59:270): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 68)
+[INFO] 19:38:01:645 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 4
+[INFO] 19:38:01:647 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:01:648 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:01:650 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:01:651 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:01:654 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:02:070 PLANIFICADOR/(59:275): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:02:072 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:02:077 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:02:487 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 4
+[INFO] 19:38:02:491 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:02:918 PLANIFICADOR/(59:281): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:02:922 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:02:933 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:03:079 PLANIFICADOR/(59:280): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 71)
+[INFO] 19:38:03:133 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:03:136 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:03:137 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:03:140 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:03:941 PLANIFICADOR/(59:282): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 72)
+[INFO] 19:38:03:966 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:03:969 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:03:971 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:03:973 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:04:146 PLANIFICADOR/(59:286): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 73)
+[INFO] 19:38:04:206 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:04:211 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:04:212 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:04:214 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:04:979 PLANIFICADOR/(59:287): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 74)
+[INFO] 19:38:05:077 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:05:097 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:05:150 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:05:176 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:05:217 PLANIFICADOR/(59:291): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 75)
+[INFO] 19:38:05:324 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:05:331 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:05:335 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:05:337 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:05:852 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 5
+[INFO] 19:38:05:855 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:06:217 PLANIFICADOR/(59:294): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 76)
+[INFO] 19:38:06:292 PLANIFICADOR/(59:297): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:06:296 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:06:299 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:06:435 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:06:442 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:06:448 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:06:453 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:06:479 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 7
+[INFO] 19:38:06:485 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:06:921 PLANIFICADOR/(59:303): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:06:929 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:06:932 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:07:167 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 5
+[INFO] 19:38:07:171 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:07:597 PLANIFICADOR/(59:305): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:07:599 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:07:602 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:07:778 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 7
+[INFO] 19:38:07:783 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:07:938 PLANIFICADOR/(59:304): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 80)
+[INFO] 19:38:08:205 PLANIFICADOR/(59:310): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:08:211 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:08:215 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:08:359 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:08:364 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:08:373 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:08:377 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:09:220 PLANIFICADOR/(59:311): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 82)
+[INFO] 19:38:09:288 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:09:303 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:09:322 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:09:372 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:09:381 PLANIFICADOR/(59:315): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 83)
+[INFO] 19:38:09:468 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:09:473 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:09:479 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:09:483 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:10:416 PLANIFICADOR/(59:318): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 84)
+[INFO] 19:38:10:486 PLANIFICADOR/(59:320): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 85)
+[INFO] 19:38:10:548 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:10:548 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:10:551 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:10:554 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:10:555 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:10:557 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:10:560 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:10:562 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:11:561 PLANIFICADOR/(59:324): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 86)
+[INFO] 19:38:11:565 PLANIFICADOR/(59:325): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 87)
+[INFO] 19:38:11:585 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:11:586 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:11:593 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:11:596 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:11:598 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:11:600 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:11:602 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:11:603 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:12:602 PLANIFICADOR/(59:329): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 88)
+[INFO] 19:38:12:611 PLANIFICADOR/(59:330): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 89)
+[INFO] 19:38:12:699 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:12:701 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:12:704 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:12:706 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:12:759 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:12:761 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:12:763 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:12:766 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:13:711 PLANIFICADOR/(59:334): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 90)
+[INFO] 19:38:13:769 PLANIFICADOR/(59:335): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 91)
+[INFO] 19:38:13:835 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:13:840 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:13:843 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:13:845 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:13:886 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:13:888 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:13:890 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:13:893 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:14:847 PLANIFICADOR/(59:339): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 92)
+[INFO] 19:38:14:893 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 8
+[INFO] 19:38:14:896 PLANIFICADOR/(59:340): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 93)
+[INFO] 19:38:14:896 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:15:316 PLANIFICADOR/(59:344): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:15:318 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:15:321 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:15:379 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:15:383 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:15:384 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:15:387 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:15:725 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 8
+[INFO] 19:38:15:728 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:16:154 PLANIFICADOR/(59:350): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:16:162 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:16:167 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:16:325 PLANIFICADOR/(59:345): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 94)
+[INFO] 19:38:16:388 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:16:397 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:16:400 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:16:402 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:17:172 PLANIFICADOR/(59:351): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 96)
+[INFO] 19:38:17:223 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:17:228 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:17:230 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:17:231 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:17:406 PLANIFICADOR/(59:352): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 97)
+[INFO] 19:38:17:577 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:17:581 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:17:583 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:17:585 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:18:233 PLANIFICADOR/(59:356): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 98)
+[INFO] 19:38:18:373 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:18:380 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:18:385 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:18:387 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:18:587 PLANIFICADOR/(59:357): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 99)
+[INFO] 19:38:18:737 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:18:742 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:18:746 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:18:747 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:19:248 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 2
+[INFO] 19:38:19:253 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:19:396 PLANIFICADOR/(59:361): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 100)
+[INFO] 19:38:19:512 PLANIFICADOR/(59:366): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:19:514 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:19:517 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:19:545 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:19:547 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:19:549 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:19:551 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:19:912 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 2
+[INFO] 19:38:19:916 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:20:230 PLANIFICADOR/(59:372): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:20:261 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:20:285 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:20:521 PLANIFICADOR/(59:367): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 102)
+[INFO] 19:38:20:684 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:20:686 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:20:687 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:20:689 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:21:294 PLANIFICADOR/(59:373): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 104)
+[INFO] 19:38:21:310 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:21:316 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:21:347 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:21:367 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:21:695 PLANIFICADOR/(59:374): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 105)
+[INFO] 19:38:21:714 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:21:717 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:21:718 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:21:720 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:22:374 PLANIFICADOR/(59:378): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 106)
+[INFO] 19:38:22:644 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:22:646 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:22:649 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:22:652 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:22:723 PLANIFICADOR/(59:379): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 107)
+[INFO] 19:38:22:766 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:22:769 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:22:770 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:22:772 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:23:654 PLANIFICADOR/(59:383): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 108)
+[INFO] 19:38:23:685 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:23:687 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:23:689 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:23:692 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:23:776 PLANIFICADOR/(59:384): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 109)
+[INFO] 19:38:23:789 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:23:793 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:23:796 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:23:798 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:23:970 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 3
+[INFO] 19:38:23:974 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:24:195 PLANIFICADOR/(59:393): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:24:198 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:24:200 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:24:603 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 3
+[INFO] 19:38:24:610 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:24:867 PLANIFICADOR/(59:395): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:24:877 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:24:880 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:25:202 PLANIFICADOR/(59:394): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 112)
+[INFO] 19:38:25:380 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:25:383 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:25:384 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:25:386 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:25:898 PLANIFICADOR/(59:398): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 113)
+[INFO] 19:38:25:921 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:25:923 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:25:929 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:25:931 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:26:388 PLANIFICADOR/(59:400): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 114)
+[INFO] 19:38:26:461 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:26:463 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:26:465 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:26:467 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:26:935 PLANIFICADOR/(59:403): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 115)
+[INFO] 19:38:26:954 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:26:959 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:26:962 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:26:965 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:27:469 PLANIFICADOR/(59:405): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 116)
+[INFO] 19:38:27:484 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:27:486 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:27:488 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:27:491 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:27:968 PLANIFICADOR/(59:408): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 117)
+[INFO] 19:38:28:265 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:28:269 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:28:271 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:28:272 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:28:493 PLANIFICADOR/(59:410): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 118)
+[INFO] 19:38:28:503 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:28:509 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:28:512 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:28:514 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:28:904 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 4
+[INFO] 19:38:28:907 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:29:277 PLANIFICADOR/(59:414): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 119)
+[INFO] 19:38:29:332 PLANIFICADOR/(59:416): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:29:335 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:29:338 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:29:362 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:29:365 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:29:367 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:29:372 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:29:717 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 4
+[INFO] 19:38:29:720 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:30:155 PLANIFICADOR/(59:422): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:30:160 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:30:162 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:30:342 PLANIFICADOR/(59:420): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 121)
+[INFO] 19:38:30:385 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:30:387 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:30:391 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:30:394 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:31:165 PLANIFICADOR/(59:426): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 123)
+[INFO] 19:38:31:216 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:31:220 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:31:222 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:31:225 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:31:396 PLANIFICADOR/(59:427): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 124)
+[INFO] 19:38:31:591 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:31:595 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:31:599 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:31:610 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:32:243 PLANIFICADOR/(59:431): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 125)
+[INFO] 19:38:32:251 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:32:253 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:32:254 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:32:255 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:32:614 PLANIFICADOR/(59:432): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 126)
+[INFO] 19:38:32:632 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:32:634 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:32:635 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:32:637 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:33:158 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 5
+[INFO] 19:38:33:159 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:33:259 PLANIFICADOR/(59:436): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 127)
+[INFO] 19:38:33:578 PLANIFICADOR/(59:438): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:33:580 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:33:582 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:33:705 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:33:708 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:33:710 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:33:712 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:33:735 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 7
+[INFO] 19:38:33:737 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:34:155 PLANIFICADOR/(59:444): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:34:159 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:34:161 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:34:385 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 5
+[INFO] 19:38:34:387 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:34:804 PLANIFICADOR/(59:449): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:34:806 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:34:808 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:34:958 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 7
+[INFO] 19:38:34:961 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:35:162 PLANIFICADOR/(59:445): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 131)
+[INFO] 19:38:35:378 PLANIFICADOR/(59:451): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:35:380 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:35:382 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:35:478 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:35:480 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:35:482 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:35:483 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:36:384 PLANIFICADOR/(59:455): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 133)
+[INFO] 19:38:36:397 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:36:398 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:36:400 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:36:401 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:36:487 PLANIFICADOR/(59:456): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 134)
+[INFO] 19:38:36:652 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:36:654 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:36:655 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:36:661 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:37:403 PLANIFICADOR/(59:460): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 135)
+[INFO] 19:38:37:470 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:37:472 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:37:476 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:37:477 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:37:664 PLANIFICADOR/(59:461): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 136)
+[INFO] 19:38:37:721 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:37:723 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:37:726 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:37:727 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:38:479 PLANIFICADOR/(59:465): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 137)
+[INFO] 19:38:38:510 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:38:515 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:38:519 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:38:522 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:38:729 PLANIFICADOR/(59:466): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 138)
+[INFO] 19:38:38:748 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:38:750 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:38:752 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:38:753 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:39:526 PLANIFICADOR/(59:470): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 139)
+[INFO] 19:38:39:755 PLANIFICADOR/(59:471): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 140)
+[INFO] 19:38:39:796 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:39:801 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:39:808 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:39:810 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:39:813 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:39:815 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:39:818 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:39:821 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:40:818 PLANIFICADOR/(59:475): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 141)
+[INFO] 19:38:40:831 PLANIFICADOR/(59:476): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 142)
+[INFO] 19:38:40:850 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:40:853 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:40:857 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:40:861 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:40:863 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:40:868 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:40:871 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:40:874 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:41:835 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 8
+[INFO] 19:38:41:838 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:41:879 PLANIFICADOR/(59:481): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 144)
+[INFO] 19:38:42:279 PLANIFICADOR/(59:485): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:42:281 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:42:282 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:42:466 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:42:469 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:42:471 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:42:475 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:42:870 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 8
+[INFO] 19:38:42:888 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:43:294 PLANIFICADOR/(59:486): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 145)
+[INFO] 19:38:43:364 PLANIFICADOR/(59:491): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:43:366 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:43:368 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:43:392 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:43:397 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:43:400 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:43:412 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:44:370 PLANIFICADOR/(59:492): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 147)
+[INFO] 19:38:44:416 PLANIFICADOR/(59:493): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 148)
+[INFO] 19:38:44:428 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:44:429 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:44:430 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:44:432 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:44:507 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:44:510 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:44:512 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:44:514 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:45:434 PLANIFICADOR/(59:497): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 149)
+[INFO] 19:38:45:455 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:45:467 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:45:469 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:45:474 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:45:516 PLANIFICADOR/(59:498): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 150)
+[INFO] 19:38:45:545 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:45:549 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:45:552 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:45:556 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:46:479 PLANIFICADOR/(59:502): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 151)
+[INFO] 19:38:46:509 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:46:515 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:46:525 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:46:529 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:46:559 PLANIFICADOR/(59:503): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 152)
+[INFO] 19:38:46:707 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 2
+[INFO] 19:38:46:719 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:46:936 PLANIFICADOR/(59:511): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:46:939 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:46:949 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:46:949 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:46:954 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:46:958 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:46:961 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:47:433 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 2
+[INFO] 19:38:47:440 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:47:671 PLANIFICADOR/(59:514): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:47:676 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:47:678 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:47:953 PLANIFICADOR/(59:512): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 154)
+[INFO] 19:38:47:978 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:47:983 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:47:985 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:47:987 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:48:682 PLANIFICADOR/(59:517): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 156)
+[INFO] 19:38:48:708 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:48:712 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:48:714 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:48:716 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:48:992 PLANIFICADOR/(59:519): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 157)
+[INFO] 19:38:49:187 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:49:194 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:49:196 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:49:198 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:49:718 PLANIFICADOR/(59:522): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 158)
+[INFO] 19:38:49:746 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:49:752 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:49:835 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:49:850 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:50:201 PLANIFICADOR/(59:524): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 159)
+[INFO] 19:38:50:238 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:50:246 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:50:248 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:50:249 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:50:869 PLANIFICADOR/(59:528): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 160)
+[INFO] 19:38:50:933 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:50:934 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:50:937 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:50:937 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:51:251 PLANIFICADOR/(59:529): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 161)
+[INFO] 19:38:51:265 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:51:266 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:51:268 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:51:269 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:51:939 PLANIFICADOR/(59:533): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 162)
+[INFO] 19:38:51:960 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:51:962 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:51:964 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:51:966 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:52:031 PLANIFICADOR/(59:82): ## Page Fault PID: 1 - Pagina: 3
+[INFO] 19:38:52:032 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:52:251 PLANIFICADOR/(59:539): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:52:265 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:52:270 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:52:969 PLANIFICADOR/(59:538): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 164)
+[INFO] 19:38:53:028 PLANIFICADOR/(59:77): ## Page Fault PID: 2 - Pagina: 3
+[INFO] 19:38:53:033 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:53:282 PLANIFICADOR/(59:540): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 165)
+[INFO] 19:38:53:293 PLANIFICADOR/(59:544): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:53:297 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:53:300 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:53:478 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:53:482 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:53:484 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:53:486 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:54:302 PLANIFICADOR/(59:545): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 166)
+[INFO] 19:38:54:333 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:54:334 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:54:336 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:54:338 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:54:488 PLANIFICADOR/(59:546): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 167)
+[INFO] 19:38:54:608 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:54:610 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:54:612 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:54:614 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:55:341 PLANIFICADOR/(59:550): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 168)
+[INFO] 19:38:55:368 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:55:371 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:55:373 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:55:375 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:55:616 PLANIFICADOR/(59:551): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 169)
+[INFO] 19:38:55:648 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:55:651 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:55:653 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:55:656 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:56:377 PLANIFICADOR/(59:555): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 170)
+[INFO] 19:38:56:394 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:56:400 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:56:401 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:56:403 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:56:659 PLANIFICADOR/(59:556): Enviando FIN_QUANTUM a Core 2 (PID 1, dispatch 171)
+[INFO] 19:38:56:668 PLANIFICADOR/(59:82): ## (1) - Desalojado por fin de quantum
+[INFO] 19:38:56:671 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado READY
+[INFO] 19:38:56:674 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:56:675 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:57:009 PLANIFICADOR/(59:82): ## (1) - Solicitó syscall: REPORT
+[INFO] 19:38:57:012 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:57:016 PLANIFICADOR/(59:70): ## (1) inicia REPORT
+[INFO] 19:38:57:018 PLANIFICADOR/(59:70): ## (1) - Lectura - Dirección Física: 0 - Tamaño: 32
+[INFO] 19:38:57:019 PLANIFICADOR/(59:70): ## (1) - Lectura - Dirección Física: 64 - Tamaño: 32
+[INFO] 19:38:57:021 PLANIFICADOR/(59:70): ## (1) - Lectura - Dirección Física: 256 - Tamaño: 32
+[INFO] 19:38:57:023 PLANIFICADOR/(59:70): ## (1) - Lectura - Dirección Física: 288 - Tamaño: 32
+[INFO] 19:38:57:062 PLANIFICADOR/(59:70): ## (1) - Deslockeo de páginas
+[INFO] 19:38:57:064 PLANIFICADOR/(59:70): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:57:066 PLANIFICADOR/(59:70): ## (1) finalizó REPORT y pasa a READY
+[INFO] 19:38:57:066 PLANIFICADOR/(59:66): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:38:57:070 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 2
+[INFO] 19:38:57:099 PLANIFICADOR/(59:82): ## (1) - Solicitó syscall: FREE
+[INFO] 19:38:57:132 PLANIFICADOR/(59:82): ## (1) - Solicitó syscall: EXIT
+[INFO] 19:38:57:133 PLANIFICADOR/(59:82): ## (1) Pasa del estado EXEC al estado EXIT
+[INFO] 19:38:57:135 PLANIFICADOR/(59:82): ## (1) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 19:38:57:136 PLANIFICADOR/(59:82): ======================================================================
+[INFO] 19:38:57:137 PLANIFICADOR/(59:82): ========================= ESTADISTICAS ===============================
+[INFO] 19:38:57:138 PLANIFICADOR/(59:82): Tiempo total de ejecucion: 89871 ms
+[INFO] 19:38:57:141 PLANIFICADOR/(59:82): Tiempo acumulado espera en READY: 345 ms
+[INFO] 19:38:57:143 PLANIFICADOR/(59:82): Tiempo acumulado en NEW: 51 ms
+[INFO] 19:38:57:147 PLANIFICADOR/(59:82): Tamaño reservado de memoria dinamica: 320 bytes
+[INFO] 19:38:57:148 PLANIFICADOR/(59:82): Cant. llamadas al sistema (syscalls): 6
+[INFO] 19:38:57:150 PLANIFICADOR/(59:82): Cant. page faults: 24
+[INFO] 19:38:57:151 PLANIFICADOR/(59:82): Cant. transiciones READY => EXEC: 88
+[INFO] 19:38:57:154 PLANIFICADOR/(59:82): ======================================================================
+[INFO] 19:38:57:405 PLANIFICADOR/(59:560): Enviando FIN_QUANTUM a Core 1 (PID 2, dispatch 172)
+[INFO] 19:38:57:413 PLANIFICADOR/(59:77): ## (2) - Desalojado por fin de quantum
+[INFO] 19:38:57:415 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado READY
+[INFO] 19:38:57:416 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:57:417 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:57:655 PLANIFICADOR/(59:77): ## (2) - Solicitó syscall: REPORT
+[INFO] 19:38:57:660 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:38:57:663 PLANIFICADOR/(59:70): ## (2) inicia REPORT
+[INFO] 19:38:57:666 PLANIFICADOR/(59:70): ## (2) - Lectura - Dirección Física: 32 - Tamaño: 32
+[INFO] 19:38:57:669 PLANIFICADOR/(59:70): ## (2) - Lectura - Dirección Física: 96 - Tamaño: 32
+[INFO] 19:38:57:671 PLANIFICADOR/(59:70): ## (2) - Lectura - Dirección Física: 320 - Tamaño: 32
+[INFO] 19:38:57:675 PLANIFICADOR/(59:70): ## (2) - Lectura - Dirección Física: 352 - Tamaño: 32
+[INFO] 19:38:57:713 PLANIFICADOR/(59:70): ## (2) - Deslockeo de páginas
+[INFO] 19:38:57:715 PLANIFICADOR/(59:70): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:38:57:717 PLANIFICADOR/(59:70): ## (2) finalizó REPORT y pasa a READY
+[INFO] 19:38:57:717 PLANIFICADOR/(59:66): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:38:57:721 PLANIFICADOR/(59:66): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:38:57:753 PLANIFICADOR/(59:77): ## (2) - Solicitó syscall: FREE
+[INFO] 19:38:57:785 PLANIFICADOR/(59:77): ## (2) - Solicitó syscall: EXIT
+[INFO] 19:38:57:787 PLANIFICADOR/(59:77): ## (2) Pasa del estado EXEC al estado EXIT
+[INFO] 19:38:57:789 PLANIFICADOR/(59:77): ## (2) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 19:38:57:791 PLANIFICADOR/(59:77): ======================================================================
+[INFO] 19:38:57:792 PLANIFICADOR/(59:77): ========================= ESTADISTICAS ===============================
+[INFO] 19:38:57:794 PLANIFICADOR/(59:77): Tiempo total de ejecucion: 90471 ms
+[INFO] 19:38:57:795 PLANIFICADOR/(59:77): Tiempo acumulado espera en READY: 611 ms
+[INFO] 19:38:57:799 PLANIFICADOR/(59:77): Tiempo acumulado en NEW: 51 ms
+[INFO] 19:38:57:800 PLANIFICADOR/(59:77): Tamaño reservado de memoria dinamica: 320 bytes
+[INFO] 19:38:57:802 PLANIFICADOR/(59:77): Cant. llamadas al sistema (syscalls): 6
+[INFO] 19:38:57:803 PLANIFICADOR/(59:77): Cant. page faults: 24
+[INFO] 19:38:57:804 PLANIFICADOR/(59:77): Cant. transiciones READY => EXEC: 87
+[INFO] 19:38:57:806 PLANIFICADOR/(59:77): ======================================================================
+[INFO] 19:38:59:137 PLANIFICADOR/(59:77): Desconexión de CORE 1
+[INFO] 19:38:59:137 PLANIFICADOR/(59:82): Desconexión de CORE 2
