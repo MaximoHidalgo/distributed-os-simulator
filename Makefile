@@ -4,7 +4,7 @@
         test-fifo test-rr test-rr2 test-multi1 test-multi2 test-cp2
 
 # Geometría XTerm en columnas x filas; se puede ajustar al ejecutar make.
-XTERM_GEOMETRY ?= 45x13
+XTERM_GEOMETRY ?= 80x13
 TERMINAL ?= xterm -hold -bg black -fg white -geometry $(XTERM_GEOMETRY) -fa "Noto Sans Mono" -fs 9 -e bash -c
 
 

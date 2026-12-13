@@ -3,6 +3,8 @@
 #include <signal.h>
 #include <poll.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <unistd.h>
 
 static volatile sig_atomic_t storage_ejecutando = 1;
 
@@ -10,6 +12,61 @@ static volatile sig_atomic_t storage_ejecutando = 1;
 static pthread_mutex_t mutex_hilos_cliente = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t condicion_hilos_cliente = PTHREAD_COND_INITIALIZER;
 static size_t hilos_cliente_activos = 0;
+
+typedef struct nodo_socket_cliente {
+    int socket_cliente;
+    struct nodo_socket_cliente* siguiente;
+} t_nodo_socket_cliente;
+
+static pthread_mutex_t mutex_sockets_cliente = PTHREAD_MUTEX_INITIALIZER;
+static t_nodo_socket_cliente* sockets_cliente = NULL;
+
+static bool registrar_socket_cliente(int socket_cliente) {
+    t_nodo_socket_cliente* nodo = malloc(sizeof(t_nodo_socket_cliente));
+
+    if (nodo == NULL)
+        return false;
+
+    nodo->socket_cliente = socket_cliente;
+
+    pthread_mutex_lock(&mutex_sockets_cliente);
+    nodo->siguiente = sockets_cliente;
+    sockets_cliente = nodo;
+    pthread_mutex_unlock(&mutex_sockets_cliente);
+
+    return true;
+}
+
+static void cerrar_y_remover_socket_cliente(int socket_cliente) {
+    pthread_mutex_lock(&mutex_sockets_cliente);
+
+    t_nodo_socket_cliente** actual = &sockets_cliente;
+    while (*actual != NULL && (*actual)->socket_cliente != socket_cliente)
+        actual = &(*actual)->siguiente;
+
+    if (*actual != NULL) {
+        t_nodo_socket_cliente* eliminado = *actual;
+        *actual = eliminado->siguiente;
+        free(eliminado);
+    }
+
+    liberarSocket(socket_cliente);
+    pthread_mutex_unlock(&mutex_sockets_cliente);
+}
+
+static void cerrar_sockets_cliente(void) {
+    pthread_mutex_lock(&mutex_sockets_cliente);
+
+    t_nodo_socket_cliente* actual = sockets_cliente;
+
+    while (actual != NULL) {
+        shutdown(actual->socket_cliente, SHUT_RDWR);
+        actual = actual->siguiente;
+    }
+
+    pthread_mutex_unlock(&mutex_sockets_cliente);
+}
+
 
 static void registrar_fin_hilo_cliente(void) {
     pthread_mutex_lock(&mutex_hilos_cliente);
@@ -367,76 +424,105 @@ static void ejecutar_cat(t_contexto_storage* ctx, char* nombre, uint32_t cantida
     free(contenido);
 }
 
+static void procesar_comando_storage(t_contexto_storage* ctx, char* linea) {
+    char* comando = strtok(linea, " \t\r\n");
+
+    if (comando == NULL)
+        return;
+
+    if (strcmp(comando, "INFO") == 0) {
+        filesystem_info(ctx->filesystem);
+    } else if (strcmp(comando, "LS") == 0) {
+        filesystem_ls(ctx->filesystem);
+    } else if (strcmp(comando, "CAT") == 0) {
+        char* nombre = strtok(NULL, " \t\r\n");
+        char* cantidad = strtok(NULL, " \t\r\n");
+
+        if (nombre == NULL || cantidad == NULL) {
+            printf("Uso: CAT <CheckpointName> <cantBytes>\n");
+            return;
+        }
+
+        ejecutar_cat(ctx, nombre, strtoul(cantidad, NULL, 10));
+    } else if (strcmp(comando, "WRITE") == 0) {
+        char* nombre = strtok(NULL, " \t\r\n");
+        char* hex = strtok(NULL, " \t\r\n");
+
+        if (nombre == NULL || hex == NULL) {
+            printf("Uso: WRITE <CheckpointName> <hexaContent>\n");
+            return;
+        }
+
+        void* contenido = NULL;
+        uint32_t tamanio = 0;
+
+        if (!convertir_hex(hex, &contenido, &tamanio)) {
+            printf("Contenido hexadecimal invalido. Maximo: 20 bytes.\n");
+            return;
+        }
+
+        if (filesystem_guardar_checkpoint(ctx->filesystem, nombre, contenido, tamanio))
+            printf("Checkpoint guardado.\n");
+        else
+            printf("No se pudo guardar el checkpoint.\n");
+
+        free(contenido);
+    } else if (strcmp(comando, "RM") == 0) {
+        char* nombre = strtok(NULL, " \t\r\n");
+
+        if (nombre == NULL) {
+            printf("Uso: RM <CheckpointName>\n");
+            return;
+        }
+
+        if (filesystem_eliminar_checkpoint(ctx->filesystem, nombre))
+            printf("Checkpoint eliminado.\n");
+        else
+            printf("No se pudo eliminar el checkpoint.\n");
+    } else if (strcmp(comando, "EXIT") == 0) {
+        solicitar_cierre_storage();
+    } else {
+        printf("Comando desconocido.\n");
+    }
+}
+
 static void* consola_storage(void* arg) {
     t_contexto_storage* ctx = arg;
     char linea[512];
+    size_t longitud = 0;
 
     printf("Storage Console\n");
-    printf("Comandos: INFO | LS | CAT <Checkpoint> <cantBytes> | WRITE <Checkpoint> <hex> | RM <Checkpoint>\n");
+    printf("Comandos: INFO | LS | CAT <Checkpoint> <cantBytes> | WRITE <Checkpoint> <hex> | RM <Checkpoint> | EXIT\n");
+    fflush(stdout);
 
-    while (fgets(linea, sizeof(linea), stdin) != NULL) {
-        char* comando = strtok(linea, " \t\r\n");
+    while (storage_ejecutando) {
+        struct pollfd descriptor = {
+            .fd = STDIN_FILENO,
+            .events = POLLIN
+        };
 
-        if (comando == NULL)
+        int listo = poll(&descriptor, 1, 500);
+
+        if (listo <= 0)
             continue;
 
-        if (strcmp(comando, "INFO") == 0) {
-            filesystem_info(ctx->filesystem);
-        } else if (strcmp(comando, "LS") == 0) {
-            filesystem_ls(ctx->filesystem);
-        } else if (strcmp(comando, "CAT") == 0) {
-            char* nombre = strtok(NULL, " \t\r\n");
-            char* cantidad = strtok(NULL, " \t\r\n");
+        char caracter;
+        ssize_t recibidos = read(STDIN_FILENO, &caracter, 1);
 
-            if (nombre == NULL || cantidad == NULL) {
-                printf("Uso: CAT <CheckpointName> <cantBytes>\n");
-                fflush(stdout);
-                continue;
-            }
+        if (recibidos <= 0)
+            break;
 
-            ejecutar_cat(ctx, nombre, strtoul(cantidad, NULL, 10));
-        } else if (strcmp(comando, "WRITE") == 0) {
-            char* nombre = strtok(NULL, " \t\r\n");
-            char* hex = strtok(NULL, " \t\r\n");
+        if (caracter == '\n' || caracter == '\r') {
+            linea[longitud] = '\0';
+            procesar_comando_storage(ctx, linea);
+            fflush(stdout);
+            longitud = 0;
 
-            if (nombre == NULL || hex == NULL) {
-                printf("Uso: WRITE <CheckpointName> <hexaContent>\n");
-                fflush(stdout);
-                continue;
-            }
-
-            void* contenido = NULL;
-            uint32_t tamanio = 0;
-
-            if (!convertir_hex(hex, &contenido, &tamanio)) {
-                printf("Contenido hexadecimal invalido. Maximo: 20 bytes.\n");
-                fflush(stdout);
-                continue;
-            }
-
-            if (filesystem_guardar_checkpoint(ctx->filesystem, nombre, contenido, tamanio))
-                printf("Checkpoint guardado.\n");
-            else
-                printf("No se pudo guardar el checkpoint.\n");
-
-            free(contenido);
-        } else if (strcmp(comando, "RM") == 0) {
-            char* nombre = strtok(NULL, " \t\r\n");
-
-            if (nombre == NULL) {
-                printf("Uso: RM <CheckpointName>\n");
-                fflush(stdout);
-                continue;
-            }
-
-            if (filesystem_eliminar_checkpoint(ctx->filesystem, nombre))
-                printf("Checkpoint eliminado.\n");
-            else
-                printf("No se pudo eliminar el checkpoint.\n");
-        } else {
-            printf("Comando desconocido.\n");
+            if (!storage_ejecutando)
+                break;
+        } else if (longitud < sizeof(linea) - 1) {
+            linea[longitud++] = caracter;
         }
-        fflush(stdout);
     }
 
     return NULL;
@@ -449,13 +535,15 @@ static void* atender_cliente(void* arg) {
 
     free(hilo_info);
 
-    int modulo_id;
-    int modulo_numero;
+    int modulo_id = -1;
+    int modulo_numero = -1;
 
     if (!recibir_handshake(socket_cliente, &modulo_id, &modulo_numero)) {
         log_error(ctx->logger, "Error al recibir handshake.");
         goto finalizar;
     }
+
+    log_info(ctx->logger, "Modulo recibido: %d, identificador: %d", modulo_id, modulo_numero);
 
     if (modulo_id != PLANIFICADOR) {
         enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
@@ -498,7 +586,7 @@ static void* atender_cliente(void* arg) {
     }
 
 finalizar:
-    liberarSocket(socket_cliente);
+    cerrar_y_remover_socket_cliente(socket_cliente);
     registrar_fin_hilo_cliente();
     return NULL;
 }
@@ -565,6 +653,12 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
         hilo_info->ctx = ctx;
         hilo_info->socket_cliente = socket_cliente;
 
+        if (!registrar_socket_cliente(socket_cliente)) {
+            liberarSocket(socket_cliente);
+            free(hilo_info);
+            continue;
+        }
+
         pthread_t hilo;
 
         pthread_mutex_lock(&mutex_hilos_cliente);
@@ -579,7 +673,7 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
             pthread_mutex_unlock(&mutex_hilos_cliente);
 
             free(hilo_info);
-            liberarSocket(socket_cliente);
+            cerrar_y_remover_socket_cliente(socket_cliente);
             continue;
         }
 
@@ -587,10 +681,12 @@ void iniciar_servidor_storage(t_contexto_storage* ctx) {
     }
 
     if (consola_creada) {
-        pthread_cancel(hilo_consola);
         pthread_join(hilo_consola, NULL);
     }
 
     /* Evita destruir recursos que todavia usan los hilos de clientes. */
+    liberarSocket(ctx->socket_servidor);
+    ctx->socket_servidor = -1;
+    cerrar_sockets_cliente();
     esperar_hilos_cliente();
 }

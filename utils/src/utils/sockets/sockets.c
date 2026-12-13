@@ -70,7 +70,7 @@ int abrir_conexion(char* puerto){
   struct addrinfo *server_info = traerServerInfoParaCrearSocket(NULL, puerto, SOCKET_SERVIDOR);
   int socket_Servidor = crearSocket(server_info);
   
-  int  resultadoSocket = setsockopt(socket_Servidor, SOL_SOCKET, SO_REUSEPORT, &(int){1}, sizeof(int)); 
+  int resultadoSocket = setsockopt(socket_Servidor, SOL_SOCKET, SO_REUSEADDR, &(int){1}, sizeof(int));
   if (resultadoSocket == -1) {
     freeaddrinfo(server_info);
     liberarSocket(socket_Servidor);
