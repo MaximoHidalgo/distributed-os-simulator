@@ -1,0 +1,748 @@
+
+
+config_create - WARNING: the file /tp/pruebasARealizar/entrenados-pruebas-main/entregas_finales/escenarios/01_planificacion/configs/core-1.config contains a \r\n sequence - the Windows new line sequence. The \r characters will remain as part of the value, as Unix newlines consist of a single \n. You can install and use `dos2unix` program to convert your files to Unix style.
+
+[INFO] 19:36:06:329 CORE_1/(73:73): ## Conectado a Planificador exitosamente
+[INFO] 19:36:06:334 CORE_1/(73:73): ## Conectado a Placa exitosamente
+[INFO] 19:36:06:337 CORE_1/(73:73): Tamaño de Pagina configurado: 64
+[INFO] 19:36:06:342 CORE_1/(73:73): Core listo y esperando dispatch del Planificador...
+[INFO] 19:36:06:343 CORE_1/(73:73): Iniciando ejecucion JID: 0 con PC: 0
+[INFO] 19:36:06:347 CORE_1/(73:73): ## JID: 0 - FETCH - Program Counter: 0
+[INFO] 19:36:06:451 CORE_1/(73:73): ## JID: 0 - Ejecutando: INIT_JOB - PLANI_LARGO.asm   
+[INFO] 19:36:06:457 CORE_1/(73:73): ## JID: 0 - FETCH - Program Counter: 1
+[INFO] 19:36:06:566 CORE_1/(73:73): ## JID: 0 - Ejecutando: INIT_JOB - PLANI_CORTO_1.asm   
+[INFO] 19:36:06:572 CORE_1/(73:73): ## JID: 0 - FETCH - Program Counter: 2
+[INFO] 19:36:06:677 CORE_1/(73:73): ## JID: 0 - Ejecutando: INIT_JOB - PLANI_CORTO_2.asm   
+[INFO] 19:36:06:683 CORE_1/(73:73): ## JID: 0 - FETCH - Program Counter: 3
+[INFO] 19:36:06:789 CORE_1/(73:73): ## JID: 0 - Ejecutando: EXIT -    
+[INFO] 19:36:06:793 CORE_1/(73:73): Devolviendo contexto del JID 0 al Planificador (Motivo: FIN_PROCESO)
+[INFO] 19:36:06:854 CORE_1/(73:73): Iniciando ejecucion JID: 1 con PC: 0
+[INFO] 19:36:06:856 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 0
+[INFO] 19:36:06:960 CORE_1/(73:73): ## JID: 1 - Ejecutando: ALLOC - P0 12  
+[INFO] 19:36:06:971 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 1
+[INFO] 19:36:07:076 CORE_1/(73:73): ## JID: 1 - Ejecutando: SET - P1 P0  
+[INFO] 19:36:07:081 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 2
+[INFO] 19:36:07:186 CORE_1/(73:73): ## JID: 1 - Ejecutando: SET - P2 P0  
+[INFO] 19:36:07:190 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 3
+[INFO] 19:36:07:298 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUM - P2 4  
+[INFO] 19:36:07:301 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 4
+[INFO] 19:36:07:406 CORE_1/(73:73): ## JID: 1 - Ejecutando: SET - P3 P0  
+[INFO] 19:36:07:410 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 5
+[INFO] 19:36:07:517 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUM - P3 8  
+[INFO] 19:36:07:520 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 6
+[INFO] 19:36:07:625 CORE_1/(73:73): ## JID: 1 - Ejecutando: SET - CX 8  
+[INFO] 19:36:07:630 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 7
+[INFO] 19:36:07:737 CORE_1/(73:73): ## JID: 1 - Ejecutando: LOAD_BATCH - PLANI_LARGO.bin P1 CX 
+[INFO] 19:36:07:846 CORE_1/(73:73): ## JID: 1 - Page Fault - Página: 0
+[INFO] 19:36:07:850 CORE_1/(73:73): Devolviendo contexto del JID 1 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:36:07:887 CORE_1/(73:73): Iniciando ejecucion JID: 2 con PC: 0
+[INFO] 19:36:07:889 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 0
+[INFO] 19:36:08:488 CORE_1/(73:73): ## JID: 2 - Ejecutando: ALLOC - P0 12  
+[INFO] 19:36:08:499 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 1
+[INFO] 19:36:08:605 CORE_1/(73:73): ## JID: 2 - Ejecutando: SET - P1 P0  
+[INFO] 19:36:08:627 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 2
+[INFO] 19:36:08:749 CORE_1/(73:73): ## JID: 2 - Ejecutando: SET - P2 P0  
+[INFO] 19:36:08:878 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 3
+[INFO] 19:36:09:163 CORE_1/(73:73): ## JID: 2 - Ejecutando: SUM - P2 4  
+[INFO] 19:36:09:208 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 4
+[INFO] 19:36:09:342 CORE_1/(73:73): ## JID: 2 - Ejecutando: SET - P3 P0  
+[INFO] 19:36:09:360 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 5
+[INFO] 19:36:09:484 CORE_1/(73:73): ## JID: 2 - Ejecutando: SUM - P3 8  
+[INFO] 19:36:09:534 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 6
+[INFO] 19:36:09:658 CORE_1/(73:73): ## JID: 2 - Ejecutando: SET - CX 8  
+[INFO] 19:36:09:665 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 7
+[INFO] 19:36:09:777 CORE_1/(73:73): ## JID: 2 - Ejecutando: LOAD_BATCH - PLANI_CORTO_1.bin P1 CX 
+[INFO] 19:36:09:900 CORE_1/(73:73): ## JID: 2 - Page Fault - Página: 0
+[INFO] 19:36:09:903 CORE_1/(73:73): Devolviendo contexto del JID 2 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:36:09:933 CORE_1/(73:73): Iniciando ejecucion JID: 3 con PC: 0
+[INFO] 19:36:09:940 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 0
+[INFO] 19:36:10:537 CORE_1/(73:73): ## JID: 3 - Ejecutando: ALLOC - P0 12  
+[INFO] 19:36:10:547 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 1
+[INFO] 19:36:10:653 CORE_1/(73:73): ## JID: 3 - Ejecutando: SET - P1 P0  
+[INFO] 19:36:10:656 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 2
+[INFO] 19:36:10:762 CORE_1/(73:73): ## JID: 3 - Ejecutando: SET - P2 P0  
+[INFO] 19:36:10:767 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 3
+[INFO] 19:36:10:871 CORE_1/(73:73): ## JID: 3 - Ejecutando: SUM - P2 4  
+[INFO] 19:36:10:874 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 4
+[INFO] 19:36:10:982 CORE_1/(73:73): ## JID: 3 - Ejecutando: SET - P3 P0  
+[INFO] 19:36:10:985 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 5
+[INFO] 19:36:11:091 CORE_1/(73:73): ## JID: 3 - Ejecutando: SUM - P3 8  
+[INFO] 19:36:11:098 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 6
+[INFO] 19:36:11:203 CORE_1/(73:73): ## JID: 3 - Ejecutando: SET - CX 8  
+[INFO] 19:36:11:207 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 7
+[INFO] 19:36:11:316 CORE_1/(73:73): ## JID: 3 - Ejecutando: LOAD_BATCH - PLANI_CORTO_2.bin P1 CX 
+[INFO] 19:36:11:423 CORE_1/(73:73): ## JID: 3 - Page Fault - Página: 0
+[INFO] 19:36:11:427 CORE_1/(73:73): Devolviendo contexto del JID 3 al Planificador (Motivo: PAGE_FAULT)
+[INFO] 19:36:11:442 CORE_1/(73:73): Iniciando ejecucion JID: 1 con PC: 7
+[INFO] 19:36:11:448 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 7
+[INFO] 19:36:12:049 CORE_1/(73:73): ## JID: 1 - Ejecutando: LOAD_BATCH - PLANI_LARGO.bin P1 CX 
+[INFO] 19:36:12:155 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:12:159 CORE_1/(73:73): ## JID: 1 - Syscall Bloqueante: LOAD_BATCH
+[INFO] 19:36:12:162 CORE_1/(73:73): Devolviendo contexto del JID 1 al Planificador (Motivo: SYSCALL_LOAD_BATCH)
+[INFO] 19:36:12:174 CORE_1/(73:73): Iniciando ejecucion JID: 2 con PC: 7
+[INFO] 19:36:12:178 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 7
+[INFO] 19:36:12:284 CORE_1/(73:73): ## JID: 2 - Ejecutando: LOAD_BATCH - PLANI_CORTO_1.bin P1 CX 
+[INFO] 19:36:12:391 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 64
+[INFO] 19:36:12:396 CORE_1/(73:73): ## JID: 2 - Syscall Bloqueante: LOAD_BATCH
+[INFO] 19:36:12:398 CORE_1/(73:73): Devolviendo contexto del JID 2 al Planificador (Motivo: SYSCALL_LOAD_BATCH)
+[INFO] 19:36:12:407 CORE_1/(73:73): Iniciando ejecucion JID: 3 con PC: 7
+[INFO] 19:36:12:409 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 7
+[INFO] 19:36:12:515 CORE_1/(73:73): ## JID: 3 - Ejecutando: LOAD_BATCH - PLANI_CORTO_2.bin P1 CX 
+[INFO] 19:36:12:623 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 128
+[INFO] 19:36:12:633 CORE_1/(73:73): ## JID: 3 - Syscall Bloqueante: LOAD_BATCH
+[INFO] 19:36:12:636 CORE_1/(73:73): Devolviendo contexto del JID 3 al Planificador (Motivo: SYSCALL_LOAD_BATCH)
+[INFO] 19:36:14:318 CORE_1/(73:73): Iniciando ejecucion JID: 1 con PC: 8
+[INFO] 19:36:14:321 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 8
+[INFO] 19:36:14:430 CORE_1/(73:73): ## JID: 1 - Ejecutando: SET - AX 0  
+[INFO] 19:36:14:434 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 9
+[INFO] 19:36:14:539 CORE_1/(73:73): ## JID: 1 - Ejecutando: SET - DX 20  
+[INFO] 19:36:14:543 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:14:652 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:14:756 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:14:767 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:14:980 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:15:075 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:15:287 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:15:291 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:15:398 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:15:503 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:15:506 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:15:611 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:15:616 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:15:722 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:15:832 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:15:835 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:16:048 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:16:054 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:16:266 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:16:270 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:16:380 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:16:488 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:16:493 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:16:637 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:16:648 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:16:754 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:16:859 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:16:865 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:17:075 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:17:084 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:17:300 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:17:303 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:17:417 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:17:524 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:17:534 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:17:638 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:17:642 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:17:751 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:17:860 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:17:865 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:18:076 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:18:082 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:18:298 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:18:301 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:18:410 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:18:528 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:18:532 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:18:638 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:18:641 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:18:748 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:18:854 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:18:860 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:19:071 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:19:080 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:19:298 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:19:322 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:19:433 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:19:539 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:19:543 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:19:650 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:19:653 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:19:758 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:19:923 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:19:930 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:20:141 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:20:147 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:20:359 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:20:367 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:20:481 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:20:591 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:20:596 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:20:703 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:20:706 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:20:812 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:20:919 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:20:922 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:21:137 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:21:140 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:21:351 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:21:355 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:21:459 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:21:567 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:21:571 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:21:675 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:21:680 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:21:785 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:21:890 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:21:897 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:22:109 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:22:112 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:22:320 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:22:322 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:22:445 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:22:589 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:22:592 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:22:697 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:22:699 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:22:804 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:22:909 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:22:913 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:23:119 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:23:121 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:23:330 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:23:333 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:23:438 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:23:542 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:23:544 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:23:647 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:23:650 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:23:753 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:23:858 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:23:862 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:24:069 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:24:071 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:24:278 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:24:281 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:24:387 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:24:491 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:24:496 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:24:600 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:24:602 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:24:707 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:24:811 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:24:815 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:25:021 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:25:023 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:25:230 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:25:232 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:25:338 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:25:442 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:25:519 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:25:626 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:25:628 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:25:733 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:25:838 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:25:841 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:26:049 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:26:051 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:26:256 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:26:259 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:26:368 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:26:474 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:26:478 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:26:586 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:26:589 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:26:698 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:26:804 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:26:808 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:27:017 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:27:020 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:27:226 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:27:229 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:27:333 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:27:437 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:27:439 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:27:543 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:27:544 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:27:648 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:27:751 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:27:753 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:27:959 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:27:963 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:28:169 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:28:171 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:28:280 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:28:389 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:28:392 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:28:499 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:28:502 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:28:607 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:28:716 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:28:718 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:28:931 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:28:934 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:29:171 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:29:181 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:29:298 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:29:403 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:29:405 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:29:511 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:29:514 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:29:622 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:29:730 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:29:779 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:30:002 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:30:005 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:30:212 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:30:216 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:30:322 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:30:429 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:30:434 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:30:539 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:30:543 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:30:650 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:30:757 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:30:763 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:30:972 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:30:976 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:31:189 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:31:194 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:31:303 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:31:410 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:31:419 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:31:523 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:31:526 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:31:633 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:31:738 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:31:742 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:31:956 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:31:965 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:32:173 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:32:183 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:32:289 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:32:398 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:32:401 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:32:505 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:32:532 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:32:638 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:32:747 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:32:750 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:32:964 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:32:967 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:33:176 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:33:179 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:33:285 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:33:396 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:33:399 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:33:505 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:33:525 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 10
+[INFO] 19:36:33:632 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:33:740 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:33:745 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:33:954 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:33:958 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:34:173 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:34:180 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:34:287 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 11
+[INFO] 19:36:34:394 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:34:401 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 12
+[INFO] 19:36:34:506 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:34:508 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 13
+[INFO] 19:36:34:617 CORE_1/(73:73): ## JID: 1 - Ejecutando: SET - BX 4  
+[INFO] 19:36:34:620 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 14
+[INFO] 19:36:34:727 CORE_1/(73:73): ## JID: 1 - Ejecutando: REPORT - P3 BX  
+[INFO] 19:36:34:835 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:34:839 CORE_1/(73:73): ## JID: 1 - Syscall Bloqueante: REPORT
+[INFO] 19:36:34:841 CORE_1/(73:73): Devolviendo contexto del JID 1 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:36:34:864 CORE_1/(73:73): Iniciando ejecucion JID: 3 con PC: 8
+[INFO] 19:36:34:869 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 8
+[INFO] 19:36:34:976 CORE_1/(73:73): ## JID: 3 - Ejecutando: SET - AX 0  
+[INFO] 19:36:34:979 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 9
+[INFO] 19:36:35:085 CORE_1/(73:73): ## JID: 3 - Ejecutando: SET - DX 2  
+[INFO] 19:36:35:088 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 10
+[INFO] 19:36:35:194 CORE_1/(73:73): ## JID: 3 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:35:299 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 128
+[INFO] 19:36:35:302 CORE_1/(73:73): ## JID: 3 - Acción: Lectura - Dirección Física: 128 - Tamaño: 4
+[INFO] 19:36:35:508 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 132
+[INFO] 19:36:35:510 CORE_1/(73:73): ## JID: 3 - Acción: Lectura - Dirección Física: 132 - Tamaño: 4
+[INFO] 19:36:35:719 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 136
+[INFO] 19:36:35:723 CORE_1/(73:73): ## JID: 3 - Acción: Escritura - Dirección Física: 136 - Tamaño: 4
+[INFO] 19:36:35:835 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 11
+[INFO] 19:36:35:942 CORE_1/(73:73): ## JID: 3 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:35:947 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 12
+[INFO] 19:36:36:053 CORE_1/(73:73): ## JID: 3 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:36:057 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 10
+[INFO] 19:36:36:164 CORE_1/(73:73): ## JID: 3 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:36:274 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 128
+[INFO] 19:36:36:280 CORE_1/(73:73): ## JID: 3 - Acción: Lectura - Dirección Física: 128 - Tamaño: 4
+[INFO] 19:36:36:490 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 132
+[INFO] 19:36:36:495 CORE_1/(73:73): ## JID: 3 - Acción: Lectura - Dirección Física: 132 - Tamaño: 4
+[INFO] 19:36:36:706 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 136
+[INFO] 19:36:36:709 CORE_1/(73:73): ## JID: 3 - Acción: Escritura - Dirección Física: 136 - Tamaño: 4
+[INFO] 19:36:36:817 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 11
+[INFO] 19:36:36:924 CORE_1/(73:73): ## JID: 3 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:36:928 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 12
+[INFO] 19:36:37:033 CORE_1/(73:73): ## JID: 3 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:37:036 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 13
+[INFO] 19:36:37:141 CORE_1/(73:73): ## JID: 3 - Ejecutando: SET - BX 4  
+[INFO] 19:36:37:146 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 14
+[INFO] 19:36:37:251 CORE_1/(73:73): ## JID: 3 - Ejecutando: REPORT - P3 BX  
+[INFO] 19:36:37:357 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 136
+[INFO] 19:36:37:367 CORE_1/(73:73): ## JID: 3 - Syscall Bloqueante: REPORT
+[INFO] 19:36:37:370 CORE_1/(73:73): Devolviendo contexto del JID 3 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:36:37:397 CORE_1/(73:73): Iniciando ejecucion JID: 2 con PC: 8
+[INFO] 19:36:37:400 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 8
+[INFO] 19:36:37:504 CORE_1/(73:73): ## JID: 2 - Ejecutando: SET - AX 0  
+[INFO] 19:36:37:508 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 9
+[INFO] 19:36:37:621 CORE_1/(73:73): ## JID: 2 - Ejecutando: SET - DX 2  
+[INFO] 19:36:37:623 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 10
+[INFO] 19:36:37:726 CORE_1/(73:73): ## JID: 2 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:37:832 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 64
+[INFO] 19:36:37:834 CORE_1/(73:73): ## JID: 2 - Acción: Lectura - Dirección Física: 64 - Tamaño: 4
+[INFO] 19:36:38:042 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 68
+[INFO] 19:36:38:049 CORE_1/(73:73): ## JID: 2 - Acción: Lectura - Dirección Física: 68 - Tamaño: 4
+[INFO] 19:36:38:258 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 72
+[INFO] 19:36:38:262 CORE_1/(73:73): ## JID: 2 - Acción: Escritura - Dirección Física: 72 - Tamaño: 4
+[INFO] 19:36:38:369 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 11
+[INFO] 19:36:38:475 CORE_1/(73:73): ## JID: 2 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:38:481 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 12
+[INFO] 19:36:38:586 CORE_1/(73:73): ## JID: 2 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:38:590 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 10
+[INFO] 19:36:38:699 CORE_1/(73:73): ## JID: 2 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:38:807 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 64
+[INFO] 19:36:38:813 CORE_1/(73:73): ## JID: 2 - Acción: Lectura - Dirección Física: 64 - Tamaño: 4
+[INFO] 19:36:39:024 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 68
+[INFO] 19:36:39:042 CORE_1/(73:73): ## JID: 2 - Acción: Lectura - Dirección Física: 68 - Tamaño: 4
+[INFO] 19:36:39:308 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 72
+[INFO] 19:36:39:313 CORE_1/(73:73): ## JID: 2 - Acción: Escritura - Dirección Física: 72 - Tamaño: 4
+[INFO] 19:36:39:421 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 11
+[INFO] 19:36:39:525 CORE_1/(73:73): ## JID: 2 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:39:531 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 12
+[INFO] 19:36:39:636 CORE_1/(73:73): ## JID: 2 - Ejecutando: JNZ - DX 10  
+[INFO] 19:36:39:638 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 13
+[INFO] 19:36:39:755 CORE_1/(73:73): ## JID: 2 - Ejecutando: SET - BX 4  
+[INFO] 19:36:39:801 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 14
+[INFO] 19:36:39:937 CORE_1/(73:73): ## JID: 2 - Ejecutando: REPORT - P3 BX  
+[INFO] 19:36:40:053 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 72
+[INFO] 19:36:40:106 CORE_1/(73:73): ## JID: 2 - Syscall Bloqueante: REPORT
+[INFO] 19:36:40:170 CORE_1/(73:73): Devolviendo contexto del JID 2 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:36:40:239 CORE_1/(73:73): Iniciando ejecucion JID: 3 con PC: 15
+[INFO] 19:36:40:242 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 15
+[INFO] 19:36:40:349 CORE_1/(73:73): ## JID: 3 - Ejecutando: SET - DX 2  
+[INFO] 19:36:40:353 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 16
+[INFO] 19:36:40:471 CORE_1/(73:73): ## JID: 3 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:40:582 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 128
+[INFO] 19:36:40:583 CORE_1/(73:73): ## JID: 3 - Acción: Lectura - Dirección Física: 128 - Tamaño: 4
+[INFO] 19:36:40:789 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 132
+[INFO] 19:36:40:791 CORE_1/(73:73): ## JID: 3 - Acción: Lectura - Dirección Física: 132 - Tamaño: 4
+[INFO] 19:36:41:000 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 136
+[INFO] 19:36:41:003 CORE_1/(73:73): ## JID: 3 - Acción: Escritura - Dirección Física: 136 - Tamaño: 4
+[INFO] 19:36:41:108 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 17
+[INFO] 19:36:41:216 CORE_1/(73:73): ## JID: 3 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:41:218 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 18
+[INFO] 19:36:41:322 CORE_1/(73:73): ## JID: 3 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:41:325 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 16
+[INFO] 19:36:41:431 CORE_1/(73:73): ## JID: 3 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:41:537 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 128
+[INFO] 19:36:41:541 CORE_1/(73:73): ## JID: 3 - Acción: Lectura - Dirección Física: 128 - Tamaño: 4
+[INFO] 19:36:41:754 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 132
+[INFO] 19:36:41:757 CORE_1/(73:73): ## JID: 3 - Acción: Lectura - Dirección Física: 132 - Tamaño: 4
+[INFO] 19:36:41:967 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 136
+[INFO] 19:36:41:971 CORE_1/(73:73): ## JID: 3 - Acción: Escritura - Dirección Física: 136 - Tamaño: 4
+[INFO] 19:36:42:078 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 17
+[INFO] 19:36:42:186 CORE_1/(73:73): ## JID: 3 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:42:189 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 18
+[INFO] 19:36:42:297 CORE_1/(73:73): ## JID: 3 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:42:299 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 19
+[INFO] 19:36:42:404 CORE_1/(73:73): ## JID: 3 - Ejecutando: REPORT - P3 BX  
+[INFO] 19:36:42:514 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 136
+[INFO] 19:36:42:516 CORE_1/(73:73): ## JID: 3 - Syscall Bloqueante: REPORT
+[INFO] 19:36:42:518 CORE_1/(73:73): Devolviendo contexto del JID 3 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:36:42:541 CORE_1/(73:73): Iniciando ejecucion JID: 2 con PC: 15
+[INFO] 19:36:42:544 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 15
+[INFO] 19:36:42:650 CORE_1/(73:73): ## JID: 2 - Ejecutando: SET - DX 2  
+[INFO] 19:36:42:652 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 16
+[INFO] 19:36:42:758 CORE_1/(73:73): ## JID: 2 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:42:862 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 64
+[INFO] 19:36:42:864 CORE_1/(73:73): ## JID: 2 - Acción: Lectura - Dirección Física: 64 - Tamaño: 4
+[INFO] 19:36:43:069 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 68
+[INFO] 19:36:43:071 CORE_1/(73:73): ## JID: 2 - Acción: Lectura - Dirección Física: 68 - Tamaño: 4
+[INFO] 19:36:43:279 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 72
+[INFO] 19:36:43:282 CORE_1/(73:73): ## JID: 2 - Acción: Escritura - Dirección Física: 72 - Tamaño: 4
+[INFO] 19:36:43:386 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 17
+[INFO] 19:36:43:489 CORE_1/(73:73): ## JID: 2 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:43:491 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 18
+[INFO] 19:36:43:598 CORE_1/(73:73): ## JID: 2 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:43:601 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 16
+[INFO] 19:36:43:704 CORE_1/(73:73): ## JID: 2 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:43:809 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 64
+[INFO] 19:36:43:815 CORE_1/(73:73): ## JID: 2 - Acción: Lectura - Dirección Física: 64 - Tamaño: 4
+[INFO] 19:36:44:024 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 68
+[INFO] 19:36:44:030 CORE_1/(73:73): ## JID: 2 - Acción: Lectura - Dirección Física: 68 - Tamaño: 4
+[INFO] 19:36:44:240 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 72
+[INFO] 19:36:44:243 CORE_1/(73:73): ## JID: 2 - Acción: Escritura - Dirección Física: 72 - Tamaño: 4
+[INFO] 19:36:44:351 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 17
+[INFO] 19:36:44:457 CORE_1/(73:73): ## JID: 2 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:44:462 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 18
+[INFO] 19:36:44:568 CORE_1/(73:73): ## JID: 2 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:44:572 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 19
+[INFO] 19:36:44:678 CORE_1/(73:73): ## JID: 2 - Ejecutando: REPORT - P3 BX  
+[INFO] 19:36:44:785 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 72
+[INFO] 19:36:44:789 CORE_1/(73:73): ## JID: 2 - Syscall Bloqueante: REPORT
+[INFO] 19:36:44:792 CORE_1/(73:73): Devolviendo contexto del JID 2 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:36:44:855 CORE_1/(73:73): Iniciando ejecucion JID: 3 con PC: 20
+[INFO] 19:36:44:857 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 20
+[INFO] 19:36:44:963 CORE_1/(73:73): ## JID: 3 - Ejecutando: FREE - P0   
+[INFO] 19:36:44:984 CORE_1/(73:73): ## JID: 3 - FETCH - Program Counter: 21
+[INFO] 19:36:45:090 CORE_1/(73:73): ## JID: 3 - Ejecutando: EXIT -    
+[INFO] 19:36:45:186 CORE_1/(73:73): Devolviendo contexto del JID 3 al Planificador (Motivo: FIN_PROCESO)
+[INFO] 19:36:45:281 CORE_1/(73:73): Iniciando ejecucion JID: 1 con PC: 15
+[INFO] 19:36:45:292 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 15
+[INFO] 19:36:45:407 CORE_1/(73:73): ## JID: 1 - Ejecutando: SET - DX 20  
+[INFO] 19:36:45:409 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:45:515 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:45:619 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:45:621 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:45:835 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:45:839 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:46:051 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:46:055 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:46:160 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:46:266 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:46:268 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:46:372 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:46:376 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:46:485 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:46:590 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:46:592 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:46:799 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:46:802 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:47:009 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:47:014 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:47:121 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:47:226 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:47:231 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:47:339 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:47:342 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:47:450 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:47:556 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:47:560 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:47:772 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:47:776 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:47:986 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:47:989 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:48:099 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:48:205 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:48:209 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:48:315 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:48:319 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:48:429 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:48:535 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:48:537 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:48:746 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:48:750 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:48:966 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:48:968 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:49:083 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:49:198 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:49:205 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:49:317 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:49:321 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:49:425 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:49:537 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:49:540 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:49:752 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:49:773 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:50:089 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:50:145 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:50:267 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:50:372 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:50:375 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:50:482 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:50:485 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:50:590 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:50:699 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:50:703 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:50:914 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:50:917 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:51:127 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:51:132 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:51:242 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:51:351 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:51:354 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:51:460 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:51:464 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:51:570 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:51:676 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:51:684 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:51:897 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:51:900 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:52:109 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:52:112 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:52:219 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:52:325 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:52:327 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:52:431 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:52:433 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:52:537 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:52:641 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:52:648 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:52:857 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:52:863 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:53:072 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:53:075 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:53:181 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:53:285 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:53:287 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:53:392 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:53:395 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:53:499 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:53:603 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:53:606 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:53:816 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:53:818 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:54:026 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:54:032 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:54:141 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:54:256 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:54:261 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:54:367 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:54:372 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:54:479 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:54:587 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:54:591 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:54:803 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:54:807 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:55:017 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:55:019 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:55:124 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:55:230 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:55:233 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:55:339 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:55:345 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:55:452 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:55:560 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:55:563 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:55:771 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:55:775 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:55:987 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:55:989 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:56:156 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:56:262 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:56:265 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:56:371 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:56:376 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:56:482 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:56:589 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:56:593 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:56:805 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:56:808 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:57:020 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:57:023 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:57:133 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:57:238 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:57:243 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:57:350 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:57:353 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:57:459 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:57:569 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:57:573 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:57:783 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:57:787 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:57:999 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:58:002 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:58:107 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:58:218 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:58:221 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:58:329 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:58:333 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:58:436 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:58:541 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:58:548 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:58:756 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:58:761 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:58:970 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:58:972 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:59:086 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:36:59:189 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:36:59:198 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:36:59:318 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:36:59:321 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:36:59:426 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:36:59:537 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:36:59:540 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:36:59:752 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:36:59:755 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:36:59:971 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:36:59:981 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:37:00:093 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:37:00:206 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:37:00:208 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:37:00:315 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:37:00:318 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:37:00:422 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:37:00:529 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:37:00:532 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:37:00:745 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:37:00:750 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:37:00:962 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:37:00:967 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:37:01:072 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:37:01:179 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:37:01:183 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:37:01:288 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:37:01:300 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:37:01:405 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:37:01:516 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:37:01:520 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:37:01:730 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:37:01:732 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:37:01:946 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:37:01:948 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:37:02:054 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:37:02:159 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:37:02:169 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:37:02:280 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:37:02:283 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:37:02:387 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:37:02:498 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:37:02:532 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:37:02:741 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:37:02:747 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:37:02:956 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:37:02:959 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:37:03:066 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:37:03:172 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:37:03:181 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:37:03:292 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:37:03:296 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:37:03:400 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:37:03:506 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:37:03:512 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:37:03:723 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:37:03:732 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:37:03:940 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:37:03:949 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:37:04:057 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:37:04:168 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:37:04:172 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:37:04:281 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:37:04:289 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 16
+[INFO] 19:37:04:403 CORE_1/(73:73): ## JID: 1 - Ejecutando: FORWARD - P1 P2 P3 AX
+[INFO] 19:37:04:513 CORE_1/(73:73): MMU Traducida - Logica: 0 -> Fisica: 0
+[INFO] 19:37:04:533 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 0 - Tamaño: 4
+[INFO] 19:37:04:741 CORE_1/(73:73): MMU Traducida - Logica: 4 -> Fisica: 4
+[INFO] 19:37:04:748 CORE_1/(73:73): ## JID: 1 - Acción: Lectura - Dirección Física: 4 - Tamaño: 4
+[INFO] 19:37:04:982 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:37:04:986 CORE_1/(73:73): ## JID: 1 - Acción: Escritura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:37:05:098 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 17
+[INFO] 19:37:05:218 CORE_1/(73:73): ## JID: 1 - Ejecutando: SUB - DX 1  
+[INFO] 19:37:05:221 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 18
+[INFO] 19:37:05:327 CORE_1/(73:73): ## JID: 1 - Ejecutando: JNZ - DX 16  
+[INFO] 19:37:05:334 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 19
+[INFO] 19:37:05:440 CORE_1/(73:73): ## JID: 1 - Ejecutando: REPORT - P3 BX  
+[INFO] 19:37:05:546 CORE_1/(73:73): MMU Traducida - Logica: 8 -> Fisica: 8
+[INFO] 19:37:05:550 CORE_1/(73:73): ## JID: 1 - Syscall Bloqueante: REPORT
+[INFO] 19:37:05:552 CORE_1/(73:73): Devolviendo contexto del JID 1 al Planificador (Motivo: SYSCALL_REPORT)
+[INFO] 19:37:05:578 CORE_1/(73:73): Iniciando ejecucion JID: 2 con PC: 20
+[INFO] 19:37:05:582 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 20
+[INFO] 19:37:05:688 CORE_1/(73:73): ## JID: 2 - Ejecutando: FREE - P0   
+[INFO] 19:37:05:695 CORE_1/(73:73): ## JID: 2 - FETCH - Program Counter: 21
+[INFO] 19:37:05:798 CORE_1/(73:73): ## JID: 2 - Ejecutando: EXIT -    
+[INFO] 19:37:05:800 CORE_1/(73:73): Devolviendo contexto del JID 2 al Planificador (Motivo: FIN_PROCESO)
+[INFO] 19:37:05:823 CORE_1/(73:73): Iniciando ejecucion JID: 1 con PC: 20
+[INFO] 19:37:05:824 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 20
+[INFO] 19:37:05:931 CORE_1/(73:73): ## JID: 1 - Ejecutando: FREE - P0   
+[INFO] 19:37:05:937 CORE_1/(73:73): ## JID: 1 - FETCH - Program Counter: 21
+[INFO] 19:37:06:042 CORE_1/(73:73): ## JID: 1 - Ejecutando: EXIT -    
+[INFO] 19:37:06:044 CORE_1/(73:73): Devolviendo contexto del JID 1 al Planificador (Motivo: FIN_PROCESO)
+[ERROR] 19:37:07:354 CORE_1/(73:73): Planificador desconectado

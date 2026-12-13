@@ -1,0 +1,214 @@
+Ingreso la cantidad de argumentos correcta.
+
+
+config_create - WARNING: the file /tp/pruebasARealizar/entrenados-pruebas-main/entregas_finales/escenarios/01_planificacion/configs/HRRN/planificador.config contains a \r\n sequence - the Windows new line sequence. The \r characters will remain as part of the value, as Unix newlines consist of a single \n. You can install and use `dos2unix` program to convert your files to Unix style.
+
+[INFO] 19:36:06:040 PLANIFICADOR/(57:57): ## Conectado a PLACA exitosamente
+[INFO] 19:36:06:048 PLANIFICADOR/(57:57): ## Conectado a STORAGE exitosamente
+[INFO] 19:36:06:059 PLANIFICADOR/(57:57): ## (0) Se crea el Job - Estado: NEW
+[INFO] 19:36:06:061 PLANIFICADOR/(57:65): ## (0) Pasa del estado NEW al estado READY
+[INFO] 19:36:06:063 PLANIFICADOR/(57:57): Servidor escuchando en 8080
+[INFO] 19:36:06:329 PLANIFICADOR/(57:75): ## Módulo: CORE 1
+[INFO] 19:36:06:332 PLANIFICADOR/(57:64): ## (0) - Prioridad HRRN calculada: 1.27 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:06:334 PLANIFICADOR/(57:64): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 19:36:06:336 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 19:36:06:454 PLANIFICADOR/(57:75): ## (0) - Solicitó syscall: INIT_JOB
+[INFO] 19:36:06:471 PLANIFICADOR/(57:75): ## (1) Se crea el Job - Estado: NEW
+[INFO] 19:36:06:473 PLANIFICADOR/(57:65): ## (1) Pasa del estado NEW al estado READY
+[INFO] 19:36:06:570 PLANIFICADOR/(57:75): ## (0) - Solicitó syscall: INIT_JOB
+[INFO] 19:36:06:582 PLANIFICADOR/(57:75): ## (2) Se crea el Job - Estado: NEW
+[INFO] 19:36:06:584 PLANIFICADOR/(57:65): ## (2) Pasa del estado NEW al estado READY
+[INFO] 19:36:06:681 PLANIFICADOR/(57:75): ## (0) - Solicitó syscall: INIT_JOB
+[INFO] 19:36:06:693 PLANIFICADOR/(57:75): ## (3) Se crea el Job - Estado: NEW
+[INFO] 19:36:06:697 PLANIFICADOR/(57:65): ## (3) Pasa del estado NEW al estado READY
+[INFO] 19:36:06:793 PLANIFICADOR/(57:75): ## (0) - Solicitó syscall: EXIT
+[INFO] 19:36:06:799 PLANIFICADOR/(57:75): ## (0) Pasa del estado EXEC al estado EXIT
+[INFO] 19:36:06:802 PLANIFICADOR/(57:75): ## (0) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 19:36:06:805 PLANIFICADOR/(57:75): ======================================================================
+[INFO] 19:36:06:807 PLANIFICADOR/(57:75): ========================= ESTADISTICAS ===============================
+[INFO] 19:36:06:813 PLANIFICADOR/(57:75): Tiempo total de ejecucion: 752 ms
+[INFO] 19:36:06:816 PLANIFICADOR/(57:75): Tiempo acumulado espera en READY: 273 ms
+[INFO] 19:36:06:820 PLANIFICADOR/(57:75): Tiempo acumulado en NEW: 10 ms
+[INFO] 19:36:06:823 PLANIFICADOR/(57:75): Tamaño reservado de memoria dinamica: 0 bytes
+[INFO] 19:36:06:827 PLANIFICADOR/(57:75): Cant. llamadas al sistema (syscalls): 4
+[INFO] 19:36:06:831 PLANIFICADOR/(57:75): Cant. page faults: 0
+[INFO] 19:36:06:835 PLANIFICADOR/(57:75): Cant. transiciones READY => EXEC: 1
+[INFO] 19:36:06:838 PLANIFICADOR/(57:75): ======================================================================
+[INFO] 19:36:06:842 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 1.37 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:06:846 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 1.26 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:06:848 PLANIFICADOR/(57:64): ## (3) - Prioridad HRRN calculada: 1.15 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:06:851 PLANIFICADOR/(57:64): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:36:06:854 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:36:06:965 PLANIFICADOR/(57:75): ## (1) - Solicitó syscall: ALLOC
+[INFO] 19:36:06:971 PLANIFICADOR/(57:75): ## (1) - Syscall ALLOC exitosa - Tamaño: 12 - Dirección lógica: 0
+[INFO] 19:36:07:850 PLANIFICADOR/(57:75): ## Page Fault PID: 1 - Pagina: 0
+[INFO] 19:36:07:854 PLANIFICADOR/(57:75): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:07:858 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 2.27 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:07:881 PLANIFICADOR/(57:64): ## (3) - Prioridad HRRN calculada: 2.18 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:07:885 PLANIFICADOR/(57:64): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:36:07:887 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:36:08:386 PLANIFICADOR/(57:83): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:08:492 PLANIFICADOR/(57:75): ## (2) - Solicitó syscall: ALLOC
+[INFO] 19:36:08:499 PLANIFICADOR/(57:75): ## (2) - Syscall ALLOC exitosa - Tamaño: 12 - Dirección lógica: 0
+[INFO] 19:36:09:903 PLANIFICADOR/(57:75): ## Page Fault PID: 2 - Pagina: 0
+[INFO] 19:36:09:909 PLANIFICADOR/(57:75): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:09:918 PLANIFICADOR/(57:64): ## (3) - Prioridad HRRN calculada: 4.22 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:09:923 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 2.54 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:09:928 PLANIFICADOR/(57:64): ## (3) Pasa del estado READY al estado EXEC
+[INFO] 19:36:09:933 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 3 en CORE 1
+[INFO] 19:36:10:435 PLANIFICADOR/(57:87): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:10:541 PLANIFICADOR/(57:75): ## (3) - Solicitó syscall: ALLOC
+[INFO] 19:36:10:547 PLANIFICADOR/(57:75): ## (3) - Syscall ALLOC exitosa - Tamaño: 12 - Dirección lógica: 0
+[INFO] 19:36:11:427 PLANIFICADOR/(57:75): ## Page Fault PID: 3 - Pagina: 0
+[INFO] 19:36:11:433 PLANIFICADOR/(57:75): ## (3) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:11:435 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 4.05 - Estimación próxima ráfaga: 1000.00
+[INFO] 19:36:11:438 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 1.66 - Estimación próxima ráfaga: 1511.00
+[INFO] 19:36:11:439 PLANIFICADOR/(57:64): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:36:11:442 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:36:11:947 PLANIFICADOR/(57:94): ## (3) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:12:162 PLANIFICADOR/(57:75): ## (1) - Solicitó syscall: LOAD_BATCH
+[INFO] 19:36:12:165 PLANIFICADOR/(57:75): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:12:167 PLANIFICADOR/(57:66): ## (1) inicia LOAD_BATCH
+[INFO] 19:36:12:167 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 2.15 - Estimación próxima ráfaga: 1511.00
+[INFO] 19:36:12:170 PLANIFICADOR/(57:64): ## (3) - Prioridad HRRN calculada: 1.18 - Estimación próxima ráfaga: 1250.50
+[INFO] 19:36:12:172 PLANIFICADOR/(57:64): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:36:12:174 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:36:12:398 PLANIFICADOR/(57:75): ## (2) - Solicitó syscall: LOAD_BATCH
+[INFO] 19:36:12:400 PLANIFICADOR/(57:75): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:12:403 PLANIFICADOR/(57:64): ## (3) - Prioridad HRRN calculada: 1.36 - Estimación próxima ráfaga: 1250.50
+[INFO] 19:36:12:405 PLANIFICADOR/(57:64): ## (3) Pasa del estado READY al estado EXEC
+[INFO] 19:36:12:407 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 3 en CORE 1
+[INFO] 19:36:12:636 PLANIFICADOR/(57:75): ## (3) - Solicitó syscall: LOAD_BATCH
+[INFO] 19:36:12:640 PLANIFICADOR/(57:75): ## (3) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:14:191 PLANIFICADOR/(57:66): ## (1) - Escritura - Dirección Física: 0 - Tamaño: 8
+[INFO] 19:36:14:302 PLANIFICADOR/(57:66): ## (1) - Deslockeo de páginas
+[INFO] 19:36:14:306 PLANIFICADOR/(57:66): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:14:309 PLANIFICADOR/(57:66): ## (1) finalizó LOAD_BATCH y pasa a READY
+[INFO] 19:36:14:309 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 1.00 - Estimación próxima ráfaga: 861.00
+[INFO] 19:36:14:313 PLANIFICADOR/(57:66): ## (2) inicia LOAD_BATCH
+[INFO] 19:36:14:315 PLANIFICADOR/(57:64): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:36:14:318 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:36:16:325 PLANIFICADOR/(57:66): ## (2) - Escritura - Dirección Física: 64 - Tamaño: 8
+[INFO] 19:36:16:436 PLANIFICADOR/(57:66): ## (2) - Deslockeo de páginas
+[INFO] 19:36:16:440 PLANIFICADOR/(57:66): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:16:448 PLANIFICADOR/(57:66): ## (2) finalizó LOAD_BATCH y pasa a READY
+[INFO] 19:36:16:451 PLANIFICADOR/(57:66): ## (3) inicia LOAD_BATCH
+[INFO] 19:36:18:460 PLANIFICADOR/(57:66): ## (3) - Escritura - Dirección Física: 128 - Tamaño: 8
+[INFO] 19:36:18:566 PLANIFICADOR/(57:66): ## (3) - Deslockeo de páginas
+[INFO] 19:36:18:569 PLANIFICADOR/(57:66): ## (3) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:18:570 PLANIFICADOR/(57:66): ## (3) finalizó LOAD_BATCH y pasa a READY
+[INFO] 19:36:34:842 PLANIFICADOR/(57:75): ## (1) - Solicitó syscall: REPORT
+[INFO] 19:36:34:847 PLANIFICADOR/(57:75): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:34:849 PLANIFICADOR/(57:68): ## (1) inicia REPORT
+[INFO] 19:36:34:849 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 22.18 - Estimación próxima ráfaga: 869.00
+[INFO] 19:36:34:852 PLANIFICADOR/(57:68): ## (1) - Lectura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:36:34:855 PLANIFICADOR/(57:64): ## (3) - Prioridad HRRN calculada: 22.97 - Estimación próxima ráfaga: 741.25
+[INFO] 19:36:34:858 PLANIFICADOR/(57:64): ## (3) Pasa del estado READY al estado EXEC
+[INFO] 19:36:34:864 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 3 en CORE 1
+[INFO] 19:36:34:967 PLANIFICADOR/(57:68): ## (1) - Deslockeo de páginas
+[INFO] 19:36:34:971 PLANIFICADOR/(57:68): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:34:973 PLANIFICADOR/(57:68): ## (1) finalizó REPORT y pasa a READY
+[INFO] 19:36:37:370 PLANIFICADOR/(57:75): ## (3) - Solicitó syscall: REPORT
+[INFO] 19:36:37:374 PLANIFICADOR/(57:75): ## (3) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:37:383 PLANIFICADOR/(57:68): ## (3) inicia REPORT
+[INFO] 19:36:37:383 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 25.10 - Estimación próxima ráfaga: 869.00
+[INFO] 19:36:37:386 PLANIFICADOR/(57:68): ## (3) - Lectura - Dirección Física: 136 - Tamaño: 4
+[INFO] 19:36:37:390 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 1.23 - Estimación próxima ráfaga: 10695.00
+[INFO] 19:36:37:393 PLANIFICADOR/(57:64): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:36:37:397 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:36:37:504 PLANIFICADOR/(57:68): ## (3) - Deslockeo de páginas
+[INFO] 19:36:37:508 PLANIFICADOR/(57:68): ## (3) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:37:516 PLANIFICADOR/(57:68): ## (3) finalizó REPORT y pasa a READY
+[INFO] 19:36:40:170 PLANIFICADOR/(57:75): ## (2) - Solicitó syscall: REPORT
+[INFO] 19:36:40:213 PLANIFICADOR/(57:75): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:40:225 PLANIFICADOR/(57:68): ## (2) inicia REPORT
+[INFO] 19:36:40:225 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 1.49 - Estimación próxima ráfaga: 10695.00
+[INFO] 19:36:40:234 PLANIFICADOR/(57:68): ## (2) - Lectura - Dirección Física: 72 - Tamaño: 4
+[INFO] 19:36:40:235 PLANIFICADOR/(57:64): ## (3) - Prioridad HRRN calculada: 2.68 - Estimación próxima ráfaga: 1626.12
+[INFO] 19:36:40:237 PLANIFICADOR/(57:64): ## (3) Pasa del estado READY al estado EXEC
+[INFO] 19:36:40:239 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 3 en CORE 1
+[INFO] 19:36:40:349 PLANIFICADOR/(57:68): ## (2) - Deslockeo de páginas
+[INFO] 19:36:40:353 PLANIFICADOR/(57:68): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:40:366 PLANIFICADOR/(57:68): ## (2) finalizó REPORT y pasa a READY
+[INFO] 19:36:42:518 PLANIFICADOR/(57:75): ## (3) - Solicitó syscall: REPORT
+[INFO] 19:36:42:522 PLANIFICADOR/(57:75): ## (3) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:42:525 PLANIFICADOR/(57:68): ## (3) inicia REPORT
+[INFO] 19:36:42:525 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 1.71 - Estimación próxima ráfaga: 10695.00
+[INFO] 19:36:42:530 PLANIFICADOR/(57:68): ## (3) - Lectura - Dirección Física: 136 - Tamaño: 4
+[INFO] 19:36:42:535 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 2.18 - Estimación próxima ráfaga: 1842.00
+[INFO] 19:36:42:538 PLANIFICADOR/(57:64): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:36:42:541 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:36:42:648 PLANIFICADOR/(57:68): ## (3) - Deslockeo de páginas
+[INFO] 19:36:42:650 PLANIFICADOR/(57:68): ## (3) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:42:654 PLANIFICADOR/(57:68): ## (3) finalizó REPORT y pasa a READY
+[INFO] 19:36:44:792 PLANIFICADOR/(57:75): ## (2) - Solicitó syscall: REPORT
+[INFO] 19:36:44:795 PLANIFICADOR/(57:75): ## (2) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:36:44:798 PLANIFICADOR/(57:68): ## (2) inicia REPORT
+[INFO] 19:36:44:798 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 1.92 - Estimación próxima ráfaga: 10695.00
+[INFO] 19:36:44:804 PLANIFICADOR/(57:68): ## (2) - Lectura - Dirección Física: 72 - Tamaño: 4
+[INFO] 19:36:44:807 PLANIFICADOR/(57:64): ## (3) - Prioridad HRRN calculada: 2.10 - Estimación próxima ráfaga: 1955.06
+[INFO] 19:36:44:835 PLANIFICADOR/(57:64): ## (3) Pasa del estado READY al estado EXEC
+[INFO] 19:36:44:855 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 3 en CORE 1
+[INFO] 19:36:44:966 PLANIFICADOR/(57:68): ## (2) - Deslockeo de páginas
+[INFO] 19:36:44:966 PLANIFICADOR/(57:75): ## (3) - Solicitó syscall: FREE
+[INFO] 19:36:44:977 PLANIFICADOR/(57:68): ## (2) Pasa del estado BLOCKED al estado READY
+[INFO] 19:36:44:982 PLANIFICADOR/(57:68): ## (2) finalizó REPORT y pasa a READY
+[INFO] 19:36:45:186 PLANIFICADOR/(57:75): ## (3) - Solicitó syscall: EXIT
+[INFO] 19:36:45:224 PLANIFICADOR/(57:75): ## (3) Pasa del estado EXEC al estado EXIT
+[INFO] 19:36:45:231 PLANIFICADOR/(57:75): ## (3) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 19:36:45:235 PLANIFICADOR/(57:75): ======================================================================
+[INFO] 19:36:45:238 PLANIFICADOR/(57:75): ========================= ESTADISTICAS ===============================
+[INFO] 19:36:45:240 PLANIFICADOR/(57:75): Tiempo total de ejecucion: 38547 ms
+[INFO] 19:36:45:245 PLANIFICADOR/(57:75): Tiempo acumulado espera en READY: 24891 ms
+[INFO] 19:36:45:248 PLANIFICADOR/(57:75): Tiempo acumulado en NEW: 13 ms
+[INFO] 19:36:45:250 PLANIFICADOR/(57:75): Tamaño reservado de memoria dinamica: 12 bytes
+[INFO] 19:36:45:259 PLANIFICADOR/(57:75): Cant. llamadas al sistema (syscalls): 6
+[INFO] 19:36:45:268 PLANIFICADOR/(57:75): Cant. page faults: 1
+[INFO] 19:36:45:270 PLANIFICADOR/(57:75): Cant. transiciones READY => EXEC: 5
+[INFO] 19:36:45:272 PLANIFICADOR/(57:75): ======================================================================
+[INFO] 19:36:45:274 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 1.96 - Estimación próxima ráfaga: 10695.00
+[INFO] 19:36:45:276 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 1.15 - Estimación próxima ráfaga: 2048.00
+[INFO] 19:36:45:279 PLANIFICADOR/(57:64): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:36:45:281 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:37:05:552 PLANIFICADOR/(57:75): ## (1) - Solicitó syscall: REPORT
+[INFO] 19:37:05:555 PLANIFICADOR/(57:75): ## (1) Pasa del estado EXEC al estado BLOCKED
+[INFO] 19:37:05:562 PLANIFICADOR/(57:68): ## (1) inicia REPORT
+[INFO] 19:37:05:563 PLANIFICADOR/(57:64): ## (2) - Prioridad HRRN calculada: 11.05 - Estimación próxima ráfaga: 2048.00
+[INFO] 19:37:05:568 PLANIFICADOR/(57:68): ## (1) - Lectura - Dirección Física: 8 - Tamaño: 4
+[INFO] 19:37:05:570 PLANIFICADOR/(57:64): ## (2) Pasa del estado READY al estado EXEC
+[INFO] 19:37:05:578 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 2 en CORE 1
+[INFO] 19:37:05:683 PLANIFICADOR/(57:68): ## (1) - Deslockeo de páginas
+[INFO] 19:37:05:687 PLANIFICADOR/(57:68): ## (1) Pasa del estado BLOCKED al estado READY
+[INFO] 19:37:05:690 PLANIFICADOR/(57:68): ## (1) finalizó REPORT y pasa a READY
+[INFO] 19:37:05:690 PLANIFICADOR/(57:75): ## (2) - Solicitó syscall: FREE
+[INFO] 19:37:05:800 PLANIFICADOR/(57:75): ## (2) - Solicitó syscall: EXIT
+[INFO] 19:37:05:802 PLANIFICADOR/(57:75): ## (2) Pasa del estado EXEC al estado EXIT
+[INFO] 19:37:05:803 PLANIFICADOR/(57:75): ## (2) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 19:37:05:804 PLANIFICADOR/(57:75): ======================================================================
+[INFO] 19:37:05:806 PLANIFICADOR/(57:75): ========================= ESTADISTICAS ===============================
+[INFO] 19:37:05:807 PLANIFICADOR/(57:75): Tiempo total de ejecucion: 59231 ms
+[INFO] 19:37:05:808 PLANIFICADOR/(57:75): Tiempo acumulado espera en READY: 46769 ms
+[INFO] 19:37:05:812 PLANIFICADOR/(57:75): Tiempo acumulado en NEW: 12 ms
+[INFO] 19:37:05:814 PLANIFICADOR/(57:75): Tamaño reservado de memoria dinamica: 12 bytes
+[INFO] 19:37:05:815 PLANIFICADOR/(57:75): Cant. llamadas al sistema (syscalls): 6
+[INFO] 19:37:05:817 PLANIFICADOR/(57:75): Cant. page faults: 1
+[INFO] 19:37:05:818 PLANIFICADOR/(57:75): Cant. transiciones READY => EXEC: 5
+[INFO] 19:37:05:819 PLANIFICADOR/(57:75): ======================================================================
+[INFO] 19:37:05:820 PLANIFICADOR/(57:64): ## (1) - Prioridad HRRN calculada: 1.01 - Estimación próxima ráfaga: 15484.00
+[INFO] 19:37:05:821 PLANIFICADOR/(57:64): ## (1) Pasa del estado READY al estado EXEC
+[INFO] 19:37:05:823 PLANIFICADOR/(57:64): ## Cambio de Contexto: Se ejecuta PCB PID: 1 en CORE 1
+[INFO] 19:37:05:933 PLANIFICADOR/(57:75): ## (1) - Solicitó syscall: FREE
+[INFO] 19:37:06:044 PLANIFICADOR/(57:75): ## (1) - Solicitó syscall: EXIT
+[INFO] 19:37:06:046 PLANIFICADOR/(57:75): ## (1) Pasa del estado EXEC al estado EXIT
+[INFO] 19:37:06:047 PLANIFICADOR/(57:75): ## (1) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 19:37:06:048 PLANIFICADOR/(57:75): ======================================================================
+[INFO] 19:37:06:050 PLANIFICADOR/(57:75): ========================= ESTADISTICAS ===============================
+[INFO] 19:37:06:051 PLANIFICADOR/(57:75): Tiempo total de ejecucion: 59590 ms
+[INFO] 19:37:06:053 PLANIFICADOR/(57:75): Tiempo acumulado espera en READY: 13882 ms
+[INFO] 19:37:06:054 PLANIFICADOR/(57:75): Tiempo acumulado en NEW: 15 ms
+[INFO] 19:37:06:055 PLANIFICADOR/(57:75): Tamaño reservado de memoria dinamica: 12 bytes
+[INFO] 19:37:06:056 PLANIFICADOR/(57:75): Cant. llamadas al sistema (syscalls): 6
+[INFO] 19:37:06:058 PLANIFICADOR/(57:75): Cant. page faults: 1
+[INFO] 19:37:06:059 PLANIFICADOR/(57:75): Cant. transiciones READY => EXEC: 5
+[INFO] 19:37:06:061 PLANIFICADOR/(57:75): ======================================================================
+[INFO] 19:37:07:355 PLANIFICADOR/(57:75): Desconexión de CORE 1

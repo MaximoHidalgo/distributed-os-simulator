@@ -1,0 +1,13 @@
+
+
+config_create - WARNING: the file /tp/pruebasARealizar/entrenados-pruebas-main/entregas_finales/escenarios/01_planificacion/configs/HRRN/storage.config contains a \r\n sequence - the Windows new line sequence. The \r characters will remain as part of the value, as Unix newlines consist of a single \n. You can install and use `dos2unix` program to convert your files to Unix style.
+
+[INFO] 19:36:03:425 STORAGE/(12:12): CANT_BLOQUES=256
+[INFO] 19:36:03:429 STORAGE/(12:12): TAM_BLOQUE=64
+[INFO] 19:36:03:439 STORAGE/(12:12): BLOQUES_DIRECTORIO=4
+[INFO] 19:36:05:668 STORAGE/(12:12): Filesystem inicializado correctamente.
+Storage Console
+Comandos: INFO | LS | CAT <Checkpoint> <cantBytes> | WRITE <Checkpoint> <hex> | RM <Checkpoint>
+[INFO] 19:36:05:670 STORAGE/(12:12): Servidor de Storage escuchando en puerto 8082
+[INFO] 19:36:06:048 STORAGE/(12:63): ## Módulo: PLANIFICADOR
+[INFO] 19:37:07:505 STORAGE/(12:63): ## Desconexion de PLANIFICADOR

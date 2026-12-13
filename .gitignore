@@ -72,3 +72,7 @@ bin/
 Dockerfile.dev
 run_docker.ps1
 run_prueba_headless.sh
+
+# Evidencias de pruebas finales (permitir .log unicamente en esta carpeta)
+!evidencias_pruebas_1_2_3/
+!evidencias_pruebas_1_2_3/**/*.log
