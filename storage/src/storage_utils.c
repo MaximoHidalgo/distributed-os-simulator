@@ -193,6 +193,7 @@ static void inicializar_filesystem(t_contexto_storage* ctx) {
     }
 
     snprintf(path_filesystem, longitud_storage, "%s%sstorage.dat", path_storage, separador);
+    log_info(ctx->logger, "PATH FILE SYSTEM: %s", path_filesystem);
     snprintf(path_journal, longitud_journal, "%s%sjournal.log", path_storage, separador);
 
     ctx->journal = journal_inicializar(path_journal, retardo_commit, ctx->logger);
