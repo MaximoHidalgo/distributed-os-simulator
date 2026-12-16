@@ -6,6 +6,14 @@
 # Geometría XTerm en columnas x filas; se puede ajustar al ejecutar make.
 XTERM_GEOMETRY ?= 80x13
 TERMINAL ?= xterm -hold -bg black -fg white -geometry $(XTERM_GEOMETRY) -fa "Noto Sans Mono" -fs 9 -e bash -c
+FINAL_TEST_ROOT := $(CURDIR)/pruebasARealizar/entrenados-pruebas-main/entregas_finales
+
+define PREPARE_FINAL_RUNTIME
+	@echo "Preparando runtime y logs limpios para $(1)..."
+	rm -rf "$(FINAL_TEST_ROOT)/runtime/$(1)"
+	mkdir -p "$(FINAL_TEST_ROOT)/runtime/$(1)/storage"
+	rm -f "$(FINAL_TEST_ROOT)"/*.log
+endef
 
 
 # Regla para compilar todos los módulos a la vez
@@ -74,7 +82,7 @@ release:
 # Regla para limpiar SOLO los archivos de log de todo el proyecto
 fueraLogs:
 	@echo "Limpiando solo los archivos de log..."
-	-rm -f *.log */*.log
+	-rm -f *.log */*.log "$(FINAL_TEST_ROOT)"/*.log
 	@echo "¡Logs eliminados!"
 
 # Regla para reiniciar el entorno: limpia compilados, elimina logs y recompila todo en orden
@@ -93,16 +101,16 @@ full:
 # Regla para levantar las pruebas finales:
 #===========================================================================
 #	PRUEBA 01_PLANIFICACION
-FINAL_TEST_ROOT := $(CURDIR)/pruebasARealizar/entrenados-pruebas-main/entregas_finales
 
-.PHONY: check_01_planificacion_ports prepare_01_planificacion_fifo run_01_plani_fifo run_01_plani_hrrn run_01_plani_rr \
+.PHONY: check_final_ports check_01_planificacion_ports prepare_01_planificacion_fifo \
+        run_01_plani_fifo run_01_plani_hrrn run_01_plani_rr \
         run_02_memoria_lru run_02_memoria_clockm run_03_servicios \
         run_04_storage_checkpoints run_04_storage_fs_lleno \
         run_05_journal_a run_05_journal_b \
         run_05_journal_verificar_a run_05_journal_verificar_b \
         run_06_estabilidad run_06_estabilidad_core3 run_06_estabilidad_core4
 
-check_01_planificacion_ports:
+check_final_ports check_01_planificacion_ports:
 	@for port in 8080 8081 8082; do \
 		if ss -H -ltn "sport = :$$port" 2>/dev/null | grep -q LISTEN; then \
 			echo "Error: el puerto $$port sigue ocupado."; \
@@ -112,11 +120,10 @@ check_01_planificacion_ports:
 	@echo "Puertos 8080, 8081 y 8082 libres."
 
 prepare_01_planificacion_fifo:
-	@echo "Preparando runtime FIFO..."
-	rm -rf "$(FINAL_TEST_ROOT)/runtime/01_planificacion_fifo"
-	mkdir -p "$(FINAL_TEST_ROOT)/runtime/01_planificacion_fifo/storage"
+	$(call PREPARE_FINAL_RUNTIME,01_planificacion_fifo)
 
-run_01_plani_fifo: all stop check_01_planificacion_ports prepare_01_planificacion_fifo
+run_01_plani_fifo: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,01_planificacion_fifo)
 	@echo "1. Levantando Storage..."
 	sleep 2
 #															STORAGE
@@ -140,7 +147,8 @@ run_01_plani_fifo: all stop check_01_planificacion_ports prepare_01_planificacio
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/core/bin/core $(FINAL_TEST_ROOT)/escenarios/01_planificacion/configs/core-1.config 1" & sleep 2
 	@echo "¡Se abrieron las terminales independientes!"
 
-run_01_plani_hrrn:
+run_01_plani_hrrn: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,01_planificacion_hrrn)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/01_planificacion/configs/HRRN/storage.config" & sleep 2
@@ -158,7 +166,8 @@ run_01_plani_hrrn:
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/core/bin/core $(FINAL_TEST_ROOT)/escenarios/01_planificacion/configs/core-1.config 1" & sleep 2
 	@echo "¡Se abrieron las terminales independientes!"
 
-run_01_plani_rr:
+run_01_plani_rr: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,01_planificacion_rr)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/01_planificacion/configs/RR/storage.config" & sleep 2
@@ -177,7 +186,8 @@ run_01_plani_rr:
 	@echo "¡Se abrieron las terminales independientes!"
 
 #	PRUEBA 02_MEMORIA
-run_02_memoria_lru:
+run_02_memoria_lru: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,02_memoria_lru)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/02_memoria/configs/LRU/storage.config" & sleep 2
@@ -197,7 +207,8 @@ run_02_memoria_lru:
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/core/bin/core $(FINAL_TEST_ROOT)/escenarios/02_memoria/configs/core-2.config 2" & sleep 2
 	@echo "¡Se abrieron las terminales independientes!"
 
-run_02_memoria_clockm:
+run_02_memoria_clockm: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,02_memoria_clockm)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/02_memoria/configs/CLOCK-M/storage.config" & sleep 2
@@ -218,7 +229,8 @@ run_02_memoria_clockm:
 	@echo "¡Se abrieron las terminales independientes!"
 
 #	PRUEBA 03_SERVICIOS
-run_03_servicios:
+run_03_servicios: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,03_servicios)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/03_servicios/configs/storage.config" & sleep 2
@@ -239,7 +251,8 @@ run_03_servicios:
 	@echo "¡Se abrieron las terminales independientes!"
 
 #	PRUEBA 04_STORAGE
-run_04_storage_checkpoints:
+run_04_storage_checkpoints: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,04_storage_checkpoints)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/04_storage/configs/checkpoints/storage.config" & sleep 2
@@ -257,7 +270,8 @@ run_04_storage_checkpoints:
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/core/bin/core $(FINAL_TEST_ROOT)/escenarios/04_storage/configs/core-1.config 1" & sleep 2
 	@echo "¡Se abrieron las terminales independientes!"
 
-run_04_storage_fs_lleno:
+run_04_storage_fs_lleno: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,04_storage_fs_lleno)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/04_storage/configs/fs_lleno/storage.config" & sleep 2
@@ -276,7 +290,8 @@ run_04_storage_fs_lleno:
 	@echo "¡Se abrieron las terminales independientes!"
 
 #	PRUEBA 05_JOURNAL
-run_05_journal_a:
+run_05_journal_a: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,05_journal_a)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/05_journal/configs/A/storage.config" & sleep 2
@@ -294,7 +309,8 @@ run_05_journal_a:
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/core/bin/core $(FINAL_TEST_ROOT)/escenarios/05_journal/configs/core-1.config 1" & sleep 2
 	@echo "¡Se abrieron las terminales independientes!"
 
-run_05_journal_b:
+run_05_journal_b: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,05_journal_b)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/05_journal/configs/B/storage.config" & sleep 2
@@ -329,7 +345,8 @@ run_05_journal_verificar_b:
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/core/bin/core $(FINAL_TEST_ROOT)/escenarios/05_journal/configs/core-1.config 1" &
 
 #	PRUEBA 06_ESTABILIDAD GENERAL
-run_06_estabilidad:
+run_06_estabilidad: all stop check_final_ports
+	$(call PREPARE_FINAL_RUNTIME,06_estabilidad)
 	@echo "1. Levantando Storage..."
 	sleep 2
 	$(TERMINAL) "cd $(FINAL_TEST_ROOT) && $(CURDIR)/storage/bin/storage $(FINAL_TEST_ROOT)/escenarios/06_estabilidad/configs/storage.config" & sleep 2
