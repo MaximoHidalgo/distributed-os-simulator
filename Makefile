@@ -82,6 +82,7 @@ reset:
 	$(MAKE) clean
 	$(MAKE) fueraLogs
 	$(MAKE) all
+	@clear
 # Regla para ejecutar todo de una
 full: 
 	$(MAKE) stop
