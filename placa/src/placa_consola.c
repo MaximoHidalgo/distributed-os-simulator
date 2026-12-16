@@ -91,6 +91,7 @@ static pthread_t g_hilo_consola_placa;
 static bool g_consola_placa_activa = false;
 
 void iniciar_consola_placa(t_contexto_placa* ctx) {
+    rl_catch_signals = 0;
     if (pthread_create(&g_hilo_consola_placa, NULL, hilo_consola_placa, ctx) == 0) {
         g_consola_placa_activa = true;
     }
@@ -101,6 +102,7 @@ void detener_consola_placa(void) {
         pthread_cancel(g_hilo_consola_placa);
         pthread_join(g_hilo_consola_placa, NULL);
         g_consola_placa_activa = false;
+        rl_cleanup_after_signal();
     }
     rl_clear_history();
 }
