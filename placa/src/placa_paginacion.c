@@ -245,11 +245,14 @@ static bool reemplazar_pagina_en_ram(t_contexto_placa* ctx, int pid, int nro_pag
         log_info(ctx->logger, "## JID: %d - Bajada al Offload - Página: %d", victima->pid, victima->nro_pagina);
     }
     
+    int frame_victima = victima->frame;
+    ctx->paginas_en_ram[frame_victima] = NULL;
     victima->presente = false;
+    victima->frame = -1;
     victima->uso = false;
     victima->modificado = false;
     
-    *frame_libre = victima->frame;
+    *frame_libre = frame_victima;
     return true;
 }
 
@@ -257,6 +260,14 @@ void resolver_page_fault(t_contexto_placa* ctx, int pid, int nro_pagina) {
     pthread_mutex_lock(&ctx->m_paginacion);
     t_pagina* pag = buscar_o_crear_pagina(ctx, pid, nro_pagina);
     if (pag == NULL) {
+        pthread_mutex_unlock(&ctx->m_paginacion);
+        return;
+    }
+    if (pag->presente) {
+        pag->uso = true;
+        pag->tiempo_carga = obtener_tiempo_actual();
+        log_warning(ctx->logger, "## JID: %d - Page Fault ignorado: Página %d ya presente en Marco %d",
+                    pid, nro_pagina, pag->frame);
         pthread_mutex_unlock(&ctx->m_paginacion);
         return;
     }
