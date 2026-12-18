@@ -1,0 +1,417 @@
+[INFO] 22:49:18:326 PLANIFICADOR/(57056:57056): ## Conectado a PLACA exitosamente
+[INFO] 22:49:18:327 PLANIFICADOR/(57056:57056): ## Conectado a STORAGE exitosamente
+[INFO] 22:49:18:328 PLANIFICADOR/(57056:57056): ## (0) Se crea el Job - Estado: NEW
+[INFO] 22:49:18:328 PLANIFICADOR/(57056:57060): ## (0) Pasa del estado NEW al estado READY
+[INFO] 22:49:18:328 PLANIFICADOR/(57056:57056): Servidor escuchando en 8080
+[INFO] 22:49:20:193 PLANIFICADOR/(57056:57065): ## Módulo: CORE 1
+[INFO] 22:49:20:193 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:20:193 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:20:215 PLANIFICADOR/(57056:57065): ## (0) - Solicitó syscall: ALLOC
+[INFO] 22:49:20:215 PLANIFICADOR/(57056:57065): ## (0) - Syscall ALLOC exitosa - Tamaño: 512 - Dirección lógica: 0
+[INFO] 22:49:20:278 PLANIFICADOR/(57056:57065): ## Page Fault PID: 0 - Pagina: 0
+[INFO] 22:49:20:278 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:20:479 PLANIFICADOR/(57056:57067): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:20:479 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:20:479 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:20:541 PLANIFICADOR/(57056:57065): ## Page Fault PID: 0 - Pagina: 1
+[INFO] 22:49:20:541 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:20:742 PLANIFICADOR/(57056:57068): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:20:742 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:20:742 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:20:825 PLANIFICADOR/(57056:57065): ## Page Fault PID: 0 - Pagina: 2
+[INFO] 22:49:20:825 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:21:027 PLANIFICADOR/(57056:57069): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:21:027 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:21:028 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:21:131 PLANIFICADOR/(57056:57065): ## Page Fault PID: 0 - Pagina: 3
+[INFO] 22:49:21:131 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:21:332 PLANIFICADOR/(57056:57070): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:21:333 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:21:333 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:21:456 PLANIFICADOR/(57056:57065): ## Page Fault PID: 0 - Pagina: 4
+[INFO] 22:49:21:456 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:21:656 PLANIFICADOR/(57056:57071): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:21:657 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:21:657 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:21:801 PLANIFICADOR/(57056:57065): ## Page Fault PID: 0 - Pagina: 5
+[INFO] 22:49:21:802 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:22:002 PLANIFICADOR/(57056:57072): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:22:002 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:22:002 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:22:167 PLANIFICADOR/(57056:57065): ## Page Fault PID: 0 - Pagina: 6
+[INFO] 22:49:22:167 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:22:368 PLANIFICADOR/(57056:57074): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:22:368 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:22:368 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:22:554 PLANIFICADOR/(57056:57065): ## Page Fault PID: 0 - Pagina: 7
+[INFO] 22:49:22:554 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:22:755 PLANIFICADOR/(57056:57075): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:22:755 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:22:755 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:22:942 PLANIFICADOR/(57056:57065): ## (0) - Solicitó syscall: LOAD_BATCH
+[INFO] 22:49:22:942 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:22:942 PLANIFICADOR/(57056:57061): ## (0) inicia LOAD_BATCH
+[INFO] 22:49:23:442 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:49:23:442 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:49:23:442 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:49:23:442 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:49:23:442 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 256 - Tamaño: 64
+[INFO] 22:49:23:442 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 320 - Tamaño: 64
+[INFO] 22:49:23:442 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 384 - Tamaño: 64
+[INFO] 22:49:23:442 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 448 - Tamaño: 64
+[INFO] 22:49:23:463 PLANIFICADOR/(57056:57061): ## (0) - Deslockeo de páginas
+[INFO] 22:49:23:463 PLANIFICADOR/(57056:57061): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:23:463 PLANIFICADOR/(57056:57061): ## (0) finalizó LOAD_BATCH y pasa a READY
+[INFO] 22:49:23:464 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:23:464 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:23:588 PLANIFICADOR/(57056:57065): ## (0) - Solicitó syscall: SAVE_CHECKPOINT
+[INFO] 22:49:23:588 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:23:588 PLANIFICADOR/(57056:57076): ## (0) inicia SAVE_CHECKPOINT
+[INFO] 22:49:23:588 PLANIFICADOR/(57056:57076): ## (0) - Lectura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:49:23:588 PLANIFICADOR/(57056:57076): ## (0) - Lectura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:49:23:589 PLANIFICADOR/(57056:57076): ## (0) - Lectura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:49:23:589 PLANIFICADOR/(57056:57076): ## (0) - Lectura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:49:38:775 PLANIFICADOR/(57056:57076): ## (0) - SAVE_CHECKPOINT 'modelo' guardado exitosamente (256 bytes)
+[INFO] 22:49:38:775 PLANIFICADOR/(57056:57076): ## (0) - Deslockeo de páginas
+[INFO] 22:49:38:775 PLANIFICADOR/(57056:57076): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:38:775 PLANIFICADOR/(57056:57076): ## (0) finalizó SAVE_CHECKPOINT y pasa a READY
+[INFO] 22:49:38:775 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:38:775 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:38:962 PLANIFICADOR/(57056:57065): ## (0) - Solicitó syscall: LOAD_BATCH
+[INFO] 22:49:38:962 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:38:962 PLANIFICADOR/(57056:57061): ## (0) inicia LOAD_BATCH
+[INFO] 22:49:39:462 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:49:39:463 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:49:39:463 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:49:39:463 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:49:39:463 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 256 - Tamaño: 64
+[INFO] 22:49:39:463 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 320 - Tamaño: 64
+[INFO] 22:49:39:463 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 384 - Tamaño: 64
+[INFO] 22:49:39:463 PLANIFICADOR/(57056:57061): ## (0) - Escritura - Dirección Física: 448 - Tamaño: 64
+[INFO] 22:49:39:484 PLANIFICADOR/(57056:57061): ## (0) - Deslockeo de páginas
+[INFO] 22:49:39:484 PLANIFICADOR/(57056:57061): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:49:39:484 PLANIFICADOR/(57056:57061): ## (0) finalizó LOAD_BATCH y pasa a READY
+[INFO] 22:49:39:484 PLANIFICADOR/(57056:57059): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:49:39:484 PLANIFICADOR/(57056:57059): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:49:39:668 PLANIFICADOR/(57056:57065): ## (0) - Solicitó syscall: SAVE_CHECKPOINT
+[INFO] 22:49:39:668 PLANIFICADOR/(57056:57065): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:49:39:668 PLANIFICADOR/(57056:57088): ## (0) inicia SAVE_CHECKPOINT
+[INFO] 22:49:39:668 PLANIFICADOR/(57056:57088): ## (0) - Lectura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:49:39:668 PLANIFICADOR/(57056:57088): ## (0) - Lectura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:49:39:668 PLANIFICADOR/(57056:57088): ## (0) - Lectura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:49:39:668 PLANIFICADOR/(57056:57088): ## (0) - Lectura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:49:39:668 PLANIFICADOR/(57056:57088): ## (0) - Lectura - Dirección Física: 256 - Tamaño: 64
+[INFO] 22:49:39:669 PLANIFICADOR/(57056:57088): ## (0) - Lectura - Dirección Física: 320 - Tamaño: 64
+[INFO] 22:49:39:669 PLANIFICADOR/(57056:57088): ## (0) - Lectura - Dirección Física: 384 - Tamaño: 64
+[INFO] 22:49:39:669 PLANIFICADOR/(57056:57088): ## (0) - Lectura - Dirección Física: 448 - Tamaño: 64
+[ERROR] 22:49:40:900 PLANIFICADOR/(57056:57088): ## (0) - Error en SAVE_CHECKPOINT 'modelo': Desconexión de Storage - Se finaliza el Job
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): ## (0) - Deslockeo de páginas
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): ## (0) Pasa del estado BLOCKED al estado EXIT
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): ## (0) finalizó su ejecución con motivo de ERROR_CONEXION_STORAGE. Estadísticas: 
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): ======================================================================
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): ========================= ESTADISTICAS ===============================
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): Tiempo total de ejecucion: 22573 ms
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): Tiempo acumulado espera en READY: 1866 ms
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): Tiempo acumulado en NEW: 0 ms
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): Tamaño reservado de memoria dinamica: 512 bytes
+[INFO] 22:49:40:900 PLANIFICADOR/(57056:57088): Cant. llamadas al sistema (syscalls): 5
+[INFO] 22:49:40:901 PLANIFICADOR/(57056:57088): Cant. page faults: 8
+[INFO] 22:49:40:901 PLANIFICADOR/(57056:57088): Cant. transiciones READY => EXEC: 12
+[INFO] 22:49:40:901 PLANIFICADOR/(57056:57088): ======================================================================
+[INFO] 22:49:45:628 PLANIFICADOR/(57056:57065): Desconexión de CORE 1
+[INFO] 22:51:47:450 PLANIFICADOR/(57384:57384): ## Conectado a PLACA exitosamente
+[INFO] 22:51:47:451 PLANIFICADOR/(57384:57384): ## Conectado a STORAGE exitosamente
+[INFO] 22:51:47:451 PLANIFICADOR/(57384:57384): ## (0) Se crea el Job - Estado: NEW
+[INFO] 22:51:47:451 PLANIFICADOR/(57384:57388): ## (0) Pasa del estado NEW al estado READY
+[INFO] 22:51:47:451 PLANIFICADOR/(57384:57384): Servidor escuchando en 8080
+[INFO] 22:51:50:094 PLANIFICADOR/(57384:57395): ## Módulo: CORE 1
+[INFO] 22:51:50:095 PLANIFICADOR/(57384:57387): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:51:50:095 PLANIFICADOR/(57384:57387): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:51:50:116 PLANIFICADOR/(57384:57395): ## (0) - Solicitó syscall: ALLOC
+[INFO] 22:51:50:117 PLANIFICADOR/(57384:57395): ## (0) - Syscall ALLOC exitosa - Tamaño: 512 - Dirección lógica: 0
+[INFO] 22:51:50:179 PLANIFICADOR/(57384:57395): ## Page Fault PID: 0 - Pagina: 0
+[INFO] 22:51:50:179 PLANIFICADOR/(57384:57395): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:51:50:380 PLANIFICADOR/(57384:57397): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:51:50:380 PLANIFICADOR/(57384:57387): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:51:50:381 PLANIFICADOR/(57384:57387): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:51:50:444 PLANIFICADOR/(57384:57395): ## Page Fault PID: 0 - Pagina: 1
+[INFO] 22:51:50:444 PLANIFICADOR/(57384:57395): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:51:50:644 PLANIFICADOR/(57384:57398): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:51:50:645 PLANIFICADOR/(57384:57387): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:51:50:645 PLANIFICADOR/(57384:57387): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:51:50:727 PLANIFICADOR/(57384:57395): ## Page Fault PID: 0 - Pagina: 2
+[INFO] 22:51:50:727 PLANIFICADOR/(57384:57395): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:51:50:929 PLANIFICADOR/(57384:57399): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:51:50:929 PLANIFICADOR/(57384:57387): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:51:50:930 PLANIFICADOR/(57384:57387): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:51:51:035 PLANIFICADOR/(57384:57395): ## Page Fault PID: 0 - Pagina: 3
+[INFO] 22:51:51:035 PLANIFICADOR/(57384:57395): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:51:51:236 PLANIFICADOR/(57384:57400): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:51:51:236 PLANIFICADOR/(57384:57387): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:51:51:237 PLANIFICADOR/(57384:57387): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:51:51:340 PLANIFICADOR/(57384:57395): ## (0) - Solicitó syscall: LOAD_CHECKPOINT
+[INFO] 22:51:51:340 PLANIFICADOR/(57384:57395): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:51:51:340 PLANIFICADOR/(57384:57401): ## (0) inicia LOAD_CHECKPOINT
+[INFO] 22:51:53:342 PLANIFICADOR/(57384:57401): ## (0) - Escritura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:51:53:342 PLANIFICADOR/(57384:57401): ## (0) - Escritura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:51:53:342 PLANIFICADOR/(57384:57401): ## (0) - Escritura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:51:53:342 PLANIFICADOR/(57384:57401): ## (0) - Escritura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:51:53:363 PLANIFICADOR/(57384:57401): ## (0) - LOAD_CHECKPOINT 'modelo' cargado exitosamente (256 bytes)
+[INFO] 22:51:53:363 PLANIFICADOR/(57384:57401): ## (0) - Deslockeo de páginas
+[INFO] 22:51:53:363 PLANIFICADOR/(57384:57401): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:51:53:364 PLANIFICADOR/(57384:57401): ## (0) finalizó LOAD_CHECKPOINT y pasa a READY
+[INFO] 22:51:53:364 PLANIFICADOR/(57384:57387): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:51:53:364 PLANIFICADOR/(57384:57387): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:51:53:426 PLANIFICADOR/(57384:57395): ## (0) - Solicitó syscall: REPORT
+[INFO] 22:51:53:426 PLANIFICADOR/(57384:57395): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:51:53:427 PLANIFICADOR/(57384:57391): ## (0) inicia REPORT
+[INFO] 22:51:53:427 PLANIFICADOR/(57384:57391): ## (0) - Lectura - Dirección Física: 0 - Tamaño: 16
+[INFO] 22:51:53:448 PLANIFICADOR/(57384:57391): ## (0) - Deslockeo de páginas
+[INFO] 22:51:53:448 PLANIFICADOR/(57384:57391): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:51:53:448 PLANIFICADOR/(57384:57391): ## (0) finalizó REPORT y pasa a READY
+[INFO] 22:51:53:448 PLANIFICADOR/(57384:57387): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:51:53:448 PLANIFICADOR/(57384:57387): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:51:53:530 PLANIFICADOR/(57384:57395): ## (0) - Solicitó syscall: REPORT
+[INFO] 22:51:53:530 PLANIFICADOR/(57384:57395): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:51:53:530 PLANIFICADOR/(57384:57391): ## (0) inicia REPORT
+[INFO] 22:51:53:530 PLANIFICADOR/(57384:57391): ## (0) - Lectura - Dirección Física: 240 - Tamaño: 16
+[INFO] 22:51:53:550 PLANIFICADOR/(57384:57391): ## (0) - Deslockeo de páginas
+[INFO] 22:51:53:551 PLANIFICADOR/(57384:57391): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:51:53:551 PLANIFICADOR/(57384:57391): ## (0) finalizó REPORT y pasa a READY
+[INFO] 22:51:53:551 PLANIFICADOR/(57384:57387): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:51:53:551 PLANIFICADOR/(57384:57387): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:51:53:572 PLANIFICADOR/(57384:57395): ## (0) - Solicitó syscall: FREE
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): ## (0) - Solicitó syscall: EXIT
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): ## (0) Pasa del estado EXEC al estado EXIT
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): ## (0) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): ======================================================================
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): ========================= ESTADISTICAS ===============================
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): Tiempo total de ejecucion: 6161 ms
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): Tiempo acumulado espera en READY: 2644 ms
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): Tiempo acumulado en NEW: 0 ms
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): Tamaño reservado de memoria dinamica: 512 bytes
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): Cant. llamadas al sistema (syscalls): 6
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): Cant. page faults: 4
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): Cant. transiciones READY => EXEC: 8
+[INFO] 22:51:53:612 PLANIFICADOR/(57384:57395): ======================================================================
+[INFO] 22:53:46:389 PLANIFICADOR/(57384:57395): Desconexión de CORE 1
+[INFO] 22:54:58:604 PLANIFICADOR/(57781:57781): ## Conectado a PLACA exitosamente
+[INFO] 22:54:58:605 PLANIFICADOR/(57781:57781): ## Conectado a STORAGE exitosamente
+[INFO] 22:54:58:605 PLANIFICADOR/(57781:57781): ## (0) Se crea el Job - Estado: NEW
+[INFO] 22:54:58:605 PLANIFICADOR/(57781:57785): ## (0) Pasa del estado NEW al estado READY
+[INFO] 22:54:58:605 PLANIFICADOR/(57781:57781): Servidor escuchando en 8080
+[INFO] 22:55:00:807 PLANIFICADOR/(57781:57791): ## Módulo: CORE 1
+[INFO] 22:55:00:807 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:00:807 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:00:834 PLANIFICADOR/(57781:57791): ## (0) - Solicitó syscall: ALLOC
+[INFO] 22:55:00:836 PLANIFICADOR/(57781:57791): ## (0) - Syscall ALLOC exitosa - Tamaño: 512 - Dirección lógica: 0
+[INFO] 22:55:00:899 PLANIFICADOR/(57781:57791): ## Page Fault PID: 0 - Pagina: 0
+[INFO] 22:55:00:899 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:01:101 PLANIFICADOR/(57781:57793): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:01:101 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:01:102 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:01:163 PLANIFICADOR/(57781:57791): ## Page Fault PID: 0 - Pagina: 1
+[INFO] 22:55:01:163 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:01:363 PLANIFICADOR/(57781:57794): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:01:363 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:01:364 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:01:445 PLANIFICADOR/(57781:57791): ## Page Fault PID: 0 - Pagina: 2
+[INFO] 22:55:01:445 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:01:646 PLANIFICADOR/(57781:57795): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:01:646 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:01:646 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:01:749 PLANIFICADOR/(57781:57791): ## Page Fault PID: 0 - Pagina: 3
+[INFO] 22:55:01:749 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:01:950 PLANIFICADOR/(57781:57796): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:01:950 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:01:950 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:02:074 PLANIFICADOR/(57781:57791): ## Page Fault PID: 0 - Pagina: 4
+[INFO] 22:55:02:074 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:02:275 PLANIFICADOR/(57781:57798): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:02:275 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:02:275 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:02:421 PLANIFICADOR/(57781:57791): ## Page Fault PID: 0 - Pagina: 5
+[INFO] 22:55:02:421 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:02:622 PLANIFICADOR/(57781:57799): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:02:622 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:02:622 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:02:786 PLANIFICADOR/(57781:57791): ## Page Fault PID: 0 - Pagina: 6
+[INFO] 22:55:02:786 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:02:987 PLANIFICADOR/(57781:57800): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:02:987 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:02:987 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:03:173 PLANIFICADOR/(57781:57791): ## Page Fault PID: 0 - Pagina: 7
+[INFO] 22:55:03:173 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:03:374 PLANIFICADOR/(57781:57801): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:03:374 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:03:374 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:03:559 PLANIFICADOR/(57781:57791): ## (0) - Solicitó syscall: LOAD_BATCH
+[INFO] 22:55:03:559 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:03:559 PLANIFICADOR/(57781:57786): ## (0) inicia LOAD_BATCH
+[INFO] 22:55:04:059 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:55:04:059 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:55:04:059 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:55:04:059 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:55:04:059 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 256 - Tamaño: 64
+[INFO] 22:55:04:059 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 320 - Tamaño: 64
+[INFO] 22:55:04:059 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 384 - Tamaño: 64
+[INFO] 22:55:04:059 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 448 - Tamaño: 64
+[INFO] 22:55:04:080 PLANIFICADOR/(57781:57786): ## (0) - Deslockeo de páginas
+[INFO] 22:55:04:080 PLANIFICADOR/(57781:57786): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:04:080 PLANIFICADOR/(57781:57786): ## (0) finalizó LOAD_BATCH y pasa a READY
+[INFO] 22:55:04:080 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:04:080 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:04:203 PLANIFICADOR/(57781:57791): ## (0) - Solicitó syscall: SAVE_CHECKPOINT
+[INFO] 22:55:04:203 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:04:203 PLANIFICADOR/(57781:57802): ## (0) inicia SAVE_CHECKPOINT
+[INFO] 22:55:04:203 PLANIFICADOR/(57781:57802): ## (0) - Lectura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:55:04:203 PLANIFICADOR/(57781:57802): ## (0) - Lectura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:55:04:204 PLANIFICADOR/(57781:57802): ## (0) - Lectura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:55:04:204 PLANIFICADOR/(57781:57802): ## (0) - Lectura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:55:19:365 PLANIFICADOR/(57781:57802): ## (0) - SAVE_CHECKPOINT 'modelo' guardado exitosamente (256 bytes)
+[INFO] 22:55:19:366 PLANIFICADOR/(57781:57802): ## (0) - Deslockeo de páginas
+[INFO] 22:55:19:366 PLANIFICADOR/(57781:57802): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:19:366 PLANIFICADOR/(57781:57802): ## (0) finalizó SAVE_CHECKPOINT y pasa a READY
+[INFO] 22:55:19:366 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:19:366 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:19:551 PLANIFICADOR/(57781:57791): ## (0) - Solicitó syscall: LOAD_BATCH
+[INFO] 22:55:19:551 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:19:551 PLANIFICADOR/(57781:57786): ## (0) inicia LOAD_BATCH
+[INFO] 22:55:20:051 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:55:20:051 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:55:20:051 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:55:20:051 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:55:20:052 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 256 - Tamaño: 64
+[INFO] 22:55:20:052 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 320 - Tamaño: 64
+[INFO] 22:55:20:052 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 384 - Tamaño: 64
+[INFO] 22:55:20:052 PLANIFICADOR/(57781:57786): ## (0) - Escritura - Dirección Física: 448 - Tamaño: 64
+[INFO] 22:55:20:073 PLANIFICADOR/(57781:57786): ## (0) - Deslockeo de páginas
+[INFO] 22:55:20:073 PLANIFICADOR/(57781:57786): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:55:20:073 PLANIFICADOR/(57781:57786): ## (0) finalizó LOAD_BATCH y pasa a READY
+[INFO] 22:55:20:073 PLANIFICADOR/(57781:57784): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:55:20:073 PLANIFICADOR/(57781:57784): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:55:20:258 PLANIFICADOR/(57781:57791): ## (0) - Solicitó syscall: SAVE_CHECKPOINT
+[INFO] 22:55:20:258 PLANIFICADOR/(57781:57791): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:55:20:258 PLANIFICADOR/(57781:57826): ## (0) inicia SAVE_CHECKPOINT
+[INFO] 22:55:20:258 PLANIFICADOR/(57781:57826): ## (0) - Lectura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:55:20:259 PLANIFICADOR/(57781:57826): ## (0) - Lectura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:55:20:259 PLANIFICADOR/(57781:57826): ## (0) - Lectura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:55:20:259 PLANIFICADOR/(57781:57826): ## (0) - Lectura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:55:20:259 PLANIFICADOR/(57781:57826): ## (0) - Lectura - Dirección Física: 256 - Tamaño: 64
+[INFO] 22:55:20:259 PLANIFICADOR/(57781:57826): ## (0) - Lectura - Dirección Física: 320 - Tamaño: 64
+[INFO] 22:55:20:259 PLANIFICADOR/(57781:57826): ## (0) - Lectura - Dirección Física: 384 - Tamaño: 64
+[INFO] 22:55:20:259 PLANIFICADOR/(57781:57826): ## (0) - Lectura - Dirección Física: 448 - Tamaño: 64
+[ERROR] 22:55:36:667 PLANIFICADOR/(57781:57826): ## (0) - Error en SAVE_CHECKPOINT 'modelo': Desconexión de Storage - Se finaliza el Job
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): ## (0) - Deslockeo de páginas
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): ## (0) Pasa del estado BLOCKED al estado EXIT
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): ## (0) finalizó su ejecución con motivo de ERROR_CONEXION_STORAGE. Estadísticas: 
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): ======================================================================
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): ========================= ESTADISTICAS ===============================
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): Tiempo total de ejecucion: 38062 ms
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): Tiempo acumulado espera en READY: 2202 ms
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): Tiempo acumulado en NEW: 0 ms
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): Tamaño reservado de memoria dinamica: 512 bytes
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): Cant. llamadas al sistema (syscalls): 5
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): Cant. page faults: 8
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): Cant. transiciones READY => EXEC: 12
+[INFO] 22:55:36:667 PLANIFICADOR/(57781:57826): ======================================================================
+[INFO] 22:55:50:750 PLANIFICADOR/(57781:57791): Desconexión de CORE 1
+[INFO] 22:57:57:877 PLANIFICADOR/(58033:58033): ## Conectado a PLACA exitosamente
+[INFO] 22:57:57:878 PLANIFICADOR/(58033:58033): ## Conectado a STORAGE exitosamente
+[INFO] 22:57:57:879 PLANIFICADOR/(58033:58033): ## (0) Se crea el Job - Estado: NEW
+[INFO] 22:57:57:880 PLANIFICADOR/(58033:58037): ## (0) Pasa del estado NEW al estado READY
+[INFO] 22:57:57:880 PLANIFICADOR/(58033:58033): Servidor escuchando en 8080
+[INFO] 22:58:00:341 PLANIFICADOR/(58033:58042): ## Módulo: CORE 1
+[INFO] 22:58:00:341 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:00:342 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:00:364 PLANIFICADOR/(58033:58042): ## (0) - Solicitó syscall: ALLOC
+[INFO] 22:58:00:365 PLANIFICADOR/(58033:58042): ## (0) - Syscall ALLOC exitosa - Tamaño: 512 - Dirección lógica: 0
+[INFO] 22:58:00:427 PLANIFICADOR/(58033:58042): ## Page Fault PID: 0 - Pagina: 0
+[INFO] 22:58:00:427 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:00:628 PLANIFICADOR/(58033:58044): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:00:628 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:00:629 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:00:691 PLANIFICADOR/(58033:58042): ## Page Fault PID: 0 - Pagina: 1
+[INFO] 22:58:00:691 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:00:892 PLANIFICADOR/(58033:58045): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:00:892 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:00:892 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:00:975 PLANIFICADOR/(58033:58042): ## Page Fault PID: 0 - Pagina: 2
+[INFO] 22:58:00:975 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:01:176 PLANIFICADOR/(58033:58046): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:01:176 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:01:176 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:01:280 PLANIFICADOR/(58033:58042): ## Page Fault PID: 0 - Pagina: 3
+[INFO] 22:58:01:280 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:01:481 PLANIFICADOR/(58033:58047): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:01:481 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:01:481 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:01:606 PLANIFICADOR/(58033:58042): ## Page Fault PID: 0 - Pagina: 4
+[INFO] 22:58:01:606 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:01:807 PLANIFICADOR/(58033:58048): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:01:807 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:01:807 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:01:952 PLANIFICADOR/(58033:58042): ## Page Fault PID: 0 - Pagina: 5
+[INFO] 22:58:01:953 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:02:153 PLANIFICADOR/(58033:58049): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:02:154 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:02:154 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:02:319 PLANIFICADOR/(58033:58042): ## Page Fault PID: 0 - Pagina: 6
+[INFO] 22:58:02:319 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:02:520 PLANIFICADOR/(58033:58052): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:02:521 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:02:521 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:02:707 PLANIFICADOR/(58033:58042): ## Page Fault PID: 0 - Pagina: 7
+[INFO] 22:58:02:707 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:02:908 PLANIFICADOR/(58033:58053): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:02:908 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:02:908 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:03:094 PLANIFICADOR/(58033:58042): ## (0) - Solicitó syscall: LOAD_CHECKPOINT
+[INFO] 22:58:03:094 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:03:094 PLANIFICADOR/(58033:58054): ## (0) inicia LOAD_CHECKPOINT
+[INFO] 22:58:07:097 PLANIFICADOR/(58033:58054): ## (0) - Escritura - Dirección Física: 0 - Tamaño: 64
+[INFO] 22:58:07:097 PLANIFICADOR/(58033:58054): ## (0) - Escritura - Dirección Física: 64 - Tamaño: 64
+[INFO] 22:58:07:097 PLANIFICADOR/(58033:58054): ## (0) - Escritura - Dirección Física: 128 - Tamaño: 64
+[INFO] 22:58:07:097 PLANIFICADOR/(58033:58054): ## (0) - Escritura - Dirección Física: 192 - Tamaño: 64
+[INFO] 22:58:07:097 PLANIFICADOR/(58033:58054): ## (0) - Escritura - Dirección Física: 256 - Tamaño: 64
+[INFO] 22:58:07:097 PLANIFICADOR/(58033:58054): ## (0) - Escritura - Dirección Física: 320 - Tamaño: 64
+[INFO] 22:58:07:097 PLANIFICADOR/(58033:58054): ## (0) - Escritura - Dirección Física: 384 - Tamaño: 64
+[INFO] 22:58:07:097 PLANIFICADOR/(58033:58054): ## (0) - Escritura - Dirección Física: 448 - Tamaño: 64
+[INFO] 22:58:07:118 PLANIFICADOR/(58033:58054): ## (0) - LOAD_CHECKPOINT 'modelo' cargado exitosamente (512 bytes)
+[INFO] 22:58:07:118 PLANIFICADOR/(58033:58054): ## (0) - Deslockeo de páginas
+[INFO] 22:58:07:118 PLANIFICADOR/(58033:58054): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:07:118 PLANIFICADOR/(58033:58054): ## (0) finalizó LOAD_CHECKPOINT y pasa a READY
+[INFO] 22:58:07:118 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:07:119 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:07:183 PLANIFICADOR/(58033:58042): ## (0) - Solicitó syscall: REPORT
+[INFO] 22:58:07:184 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:07:184 PLANIFICADOR/(58033:58040): ## (0) inicia REPORT
+[INFO] 22:58:07:184 PLANIFICADOR/(58033:58040): ## (0) - Lectura - Dirección Física: 0 - Tamaño: 16
+[INFO] 22:58:07:204 PLANIFICADOR/(58033:58040): ## (0) - Deslockeo de páginas
+[INFO] 22:58:07:204 PLANIFICADOR/(58033:58040): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:07:204 PLANIFICADOR/(58033:58040): ## (0) finalizó REPORT y pasa a READY
+[INFO] 22:58:07:204 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:07:205 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:07:286 PLANIFICADOR/(58033:58042): ## (0) - Solicitó syscall: REPORT
+[INFO] 22:58:07:286 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado BLOCKED
+[INFO] 22:58:07:286 PLANIFICADOR/(58033:58040): ## (0) inicia REPORT
+[INFO] 22:58:07:286 PLANIFICADOR/(58033:58040): ## (0) - Lectura - Dirección Física: 496 - Tamaño: 16
+[INFO] 22:58:07:306 PLANIFICADOR/(58033:58040): ## (0) - Deslockeo de páginas
+[INFO] 22:58:07:306 PLANIFICADOR/(58033:58040): ## (0) Pasa del estado BLOCKED al estado READY
+[INFO] 22:58:07:306 PLANIFICADOR/(58033:58040): ## (0) finalizó REPORT y pasa a READY
+[INFO] 22:58:07:306 PLANIFICADOR/(58033:58036): ## (0) Pasa del estado READY al estado EXEC
+[INFO] 22:58:07:306 PLANIFICADOR/(58033:58036): ## Cambio de Contexto: Se ejecuta PCB PID: 0 en CORE 1
+[INFO] 22:58:07:327 PLANIFICADOR/(58033:58042): ## (0) - Solicitó syscall: FREE
+[INFO] 22:58:07:368 PLANIFICADOR/(58033:58042): ## (0) - Solicitó syscall: EXIT
+[INFO] 22:58:07:368 PLANIFICADOR/(58033:58042): ## (0) Pasa del estado EXEC al estado EXIT
+[INFO] 22:58:07:368 PLANIFICADOR/(58033:58042): ## (0) finalizó su ejecución con motivo de EXIT. Estadísticas: 
+[INFO] 22:58:07:368 PLANIFICADOR/(58033:58042): ======================================================================
+[INFO] 22:58:07:368 PLANIFICADOR/(58033:58042): ========================= ESTADISTICAS ===============================
+[INFO] 22:58:07:368 PLANIFICADOR/(58033:58042): Tiempo total de ejecucion: 9489 ms
+[INFO] 22:58:07:369 PLANIFICADOR/(58033:58042): Tiempo acumulado espera en READY: 2461 ms
+[INFO] 22:58:07:369 PLANIFICADOR/(58033:58042): Tiempo acumulado en NEW: 1 ms
+[INFO] 22:58:07:369 PLANIFICADOR/(58033:58042): Tamaño reservado de memoria dinamica: 512 bytes
+[INFO] 22:58:07:369 PLANIFICADOR/(58033:58042): Cant. llamadas al sistema (syscalls): 6
+[INFO] 22:58:07:369 PLANIFICADOR/(58033:58042): Cant. page faults: 8
+[INFO] 22:58:07:369 PLANIFICADOR/(58033:58042): Cant. transiciones READY => EXEC: 12
+[INFO] 22:58:07:369 PLANIFICADOR/(58033:58042): ======================================================================

@@ -1,0 +1,437 @@
+[INFO] 21:56:48:381 STORAGE/(52416:52416): CANT_BLOQUES=64
+[INFO] 21:56:48:381 STORAGE/(52416:52416): TAM_BLOQUE=64
+[INFO] 21:56:48:381 STORAGE/(52416:52416): BLOQUES_DIRECTORIO=1
+[INFO] 21:56:48:394 STORAGE/(52416:52416): PATH FILE SYSTEM: ./data/prueba_storage_entrenar/storage.dat
+[INFO] 21:56:48:756 STORAGE/(52416:52416): Filesystem inicializado correctamente.
+[INFO] 21:56:48:756 STORAGE/(52416:52416): Servidor de Storage escuchando en puerto 8082
+[INFO] 21:56:52:553 STORAGE/(52416:52451): Modulo recibido: 5, identificador: 0
+[INFO] 21:56:52:553 STORAGE/(52416:52451): ## Módulo: PLANIFICADOR
+[INFO] 21:57:07:360 STORAGE/(52416:52451): ## Solicitud Guardar Checkpoint: modelo_st
+[INFO] 21:57:07:439 STORAGE/(52416:52451): ## Asiento iniciado: 1
+[INFO] 21:57:07:533 STORAGE/(52416:52451): ## Asiento: 1 - Modificacion: OP_FAT
+[INFO] 21:57:07:581 STORAGE/(52416:52451): ## Asiento: 1 - Modificacion: OP_FAT
+[INFO] 21:57:07:639 STORAGE/(52416:52451): ## Asiento: 1 - Modificacion: OP_DIR
+[INFO] 21:57:07:697 STORAGE/(52416:52451): ## Asiento: 1 - Modificacion: OP_WRITE
+[INFO] 21:57:07:756 STORAGE/(52416:52451): ## Asiento: 1 - Modificacion: OP_WRITE
+[INFO] 21:57:08:064 STORAGE/(52416:52451): ## Nueva marca en asiento: 1: - COMMIT
+[INFO] 21:57:08:064 STORAGE/(52416:52451): ## Acceso FAT - Entrada: 6 - Valor: 0x00000007
+[INFO] 21:57:08:064 STORAGE/(52416:52451): ## Acceso FAT - Entrada: 7 - Valor: 0x0FFFFFFF
+[INFO] 21:57:08:064 STORAGE/(52416:52451): ## Acceso Bloque - Checkpoint: modelo_st - Bloque: 6
+[INFO] 21:57:08:115 STORAGE/(52416:52451): ## Acceso Bloque - Checkpoint: modelo_st - Bloque: 7
+[INFO] 21:57:08:523 STORAGE/(52416:52451): ## Nueva marca en asiento: 1: - APPLIED
+[INFO] 21:57:08:523 STORAGE/(52416:52451): ## Guardado Checkpoint: modelo_st - Tamaño: 128 completada
+[INFO] 21:57:08:915 STORAGE/(52416:52451): ## Solicitud Cargar Checkpoint: modelo_st
+[INFO] 21:57:08:915 STORAGE/(52416:52451): ## Acceso Bloque - Checkpoint: modelo_st - Bloque: 6
+[INFO] 21:57:08:965 STORAGE/(52416:52451): ## Acceso FAT - Entrada: 6 - Valor: 0x00000007
+[INFO] 21:57:08:966 STORAGE/(52416:52451): ## Acceso Bloque - Checkpoint: modelo_st - Bloque: 7
+[INFO] 21:57:09:016 STORAGE/(52416:52451): ## Acceso FAT - Entrada: 7 - Valor: 0x0FFFFFFF
+[INFO] 21:57:09:016 STORAGE/(52416:52451): ## Carga Checkpoint: modelo_st - Tamaño: 128 completada
+[INFO] 21:57:21:069 STORAGE/(52416:52451): ## Solicitud Guardar Checkpoint: modelo_st
+[INFO] 21:57:21:100 STORAGE/(52416:52451): ## Asiento iniciado: 2
+[INFO] 21:57:21:150 STORAGE/(52416:52451): ## Asiento: 2 - Modificacion: OP_DIR
+[INFO] 21:57:21:200 STORAGE/(52416:52451): ## Asiento: 2 - Modificacion: OP_WRITE
+[INFO] 21:57:21:250 STORAGE/(52416:52451): ## Asiento: 2 - Modificacion: OP_WRITE
+[INFO] 21:57:21:542 STORAGE/(52416:52451): ## Nueva marca en asiento: 2: - COMMIT
+[INFO] 21:57:21:542 STORAGE/(52416:52451): ## Acceso Bloque - Checkpoint: modelo_st - Bloque: 6
+[INFO] 21:57:21:593 STORAGE/(52416:52451): ## Acceso Bloque - Checkpoint: modelo_st - Bloque: 7
+[INFO] 21:57:21:992 STORAGE/(52416:52451): ## Nueva marca en asiento: 2: - APPLIED
+[INFO] 21:57:21:993 STORAGE/(52416:52451): ## Guardado Checkpoint: modelo_st - Tamaño: 128 completada
+[INFO] 21:57:22:376 STORAGE/(52416:52451): ## Solicitud Cargar Checkpoint: modelo_st
+[INFO] 21:57:22:376 STORAGE/(52416:52451): ## Acceso Bloque - Checkpoint: modelo_st - Bloque: 6
+[INFO] 21:57:22:426 STORAGE/(52416:52451): ## Acceso FAT - Entrada: 6 - Valor: 0x00000007
+[INFO] 21:57:22:427 STORAGE/(52416:52451): ## Acceso Bloque - Checkpoint: modelo_st - Bloque: 7
+[INFO] 21:57:22:477 STORAGE/(52416:52451): ## Acceso FAT - Entrada: 7 - Valor: 0x0FFFFFFF
+[INFO] 21:57:22:477 STORAGE/(52416:52451): ## Carga Checkpoint: modelo_st - Tamaño: 128 completada
+[INFO] 21:57:22:537 STORAGE/(52416:52451): ## Solicitud Eliminacion Checkpoint: modelo_st
+[INFO] 21:57:22:585 STORAGE/(52416:52451): ## Asiento iniciado: 3
+[INFO] 21:57:22:635 STORAGE/(52416:52451): ## Asiento: 3 - Modificacion: OP_FAT
+[INFO] 21:57:22:685 STORAGE/(52416:52451): ## Asiento: 3 - Modificacion: OP_FAT
+[INFO] 21:57:22:735 STORAGE/(52416:52451): ## Asiento: 3 - Modificacion: OP_DIR
+[INFO] 21:57:23:035 STORAGE/(52416:52451): ## Nueva marca en asiento: 3: - COMMIT
+[INFO] 21:57:23:035 STORAGE/(52416:52451): ## Acceso FAT - Entrada: 6 - Valor: 0x00000000
+[INFO] 21:57:23:035 STORAGE/(52416:52451): ## Acceso FAT - Entrada: 7 - Valor: 0x00000000
+[INFO] 21:57:23:385 STORAGE/(52416:52451): ## Nueva marca en asiento: 3: - APPLIED
+[INFO] 21:57:23:385 STORAGE/(52416:52451): ## Eliminacion Checkpoint: modelo_st - Tamaño: 128 completada
+[INFO] 21:57:23:393 STORAGE/(52416:52451): ## Solicitud Eliminacion Checkpoint: modelo_st
+[INFO] 21:57:23:411 STORAGE/(52416:52451): ## Solicitud Cargar Checkpoint: modelo_st
+[INFO] 21:57:49:413 STORAGE/(52416:52451): ## Desconexion de PLANIFICADOR
+[INFO] 21:57:50:994 STORAGE/(52517:52517): CANT_BLOQUES=64
+[INFO] 21:57:50:994 STORAGE/(52517:52517): TAM_BLOQUE=64
+[INFO] 21:57:50:995 STORAGE/(52517:52517): BLOQUES_DIRECTORIO=1
+[INFO] 21:57:51:007 STORAGE/(52517:52517): PATH FILE SYSTEM: ./data/prueba_storage_entrenar/storage.dat
+[INFO] 21:57:51:308 STORAGE/(52517:52517): Filesystem inicializado correctamente.
+[INFO] 21:57:51:309 STORAGE/(52517:52517): Servidor de Storage escuchando en puerto 8082
+[INFO] 21:58:59:918 STORAGE/(52571:52571): CANT_BLOQUES=32
+[INFO] 21:58:59:919 STORAGE/(52571:52571): TAM_BLOQUE=64
+[INFO] 21:58:59:919 STORAGE/(52571:52571): BLOQUES_DIRECTORIO=2
+[INFO] 21:58:59:932 STORAGE/(52571:52571): PATH FILE SYSTEM: ./data/prueba_storage_entrenar/storage.dat
+[INFO] 21:59:00:112 STORAGE/(52571:52571): Filesystem inicializado correctamente.
+[INFO] 21:59:00:113 STORAGE/(52571:52571): Servidor de Storage escuchando en puerto 8082
+[INFO] 21:59:04:050 STORAGE/(52571:52603): Modulo recibido: 5, identificador: 0
+[INFO] 21:59:04:050 STORAGE/(52571:52603): ## Módulo: PLANIFICADOR
+[INFO] 21:59:08:739 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_1
+[INFO] 21:59:08:783 STORAGE/(52571:52603): ## Asiento iniciado: 1
+[INFO] 21:59:08:833 STORAGE/(52571:52603): ## Asiento: 1 - Modificacion: OP_FAT
+[INFO] 21:59:08:883 STORAGE/(52571:52603): ## Asiento: 1 - Modificacion: OP_DIR
+[INFO] 21:59:08:935 STORAGE/(52571:52603): ## Asiento: 1 - Modificacion: OP_WRITE
+[INFO] 21:59:09:084 STORAGE/(52571:52603): ## Nueva marca en asiento: 1: - COMMIT
+[INFO] 21:59:09:084 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 5 - Valor: 0x0FFFFFFF
+[INFO] 21:59:09:084 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_1 - Bloque: 5
+[INFO] 21:59:09:309 STORAGE/(52571:52603): ## Nueva marca en asiento: 1: - APPLIED
+[INFO] 21:59:09:309 STORAGE/(52571:52603): ## Guardado Checkpoint: ck_1 - Tamaño: 64 completada
+[INFO] 21:59:09:361 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_2
+[INFO] 21:59:09:409 STORAGE/(52571:52603): ## Asiento iniciado: 2
+[INFO] 21:59:09:459 STORAGE/(52571:52603): ## Asiento: 2 - Modificacion: OP_FAT
+[INFO] 21:59:09:509 STORAGE/(52571:52603): ## Asiento: 2 - Modificacion: OP_DIR
+[INFO] 21:59:09:626 STORAGE/(52571:52603): ## Asiento: 2 - Modificacion: OP_WRITE
+[INFO] 21:59:09:943 STORAGE/(52571:52603): ## Nueva marca en asiento: 2: - COMMIT
+[INFO] 21:59:09:943 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 6 - Valor: 0x0FFFFFFF
+[INFO] 21:59:09:943 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_2 - Bloque: 6
+[INFO] 21:59:10:176 STORAGE/(52571:52603): ## Nueva marca en asiento: 2: - APPLIED
+[INFO] 21:59:10:176 STORAGE/(52571:52603): ## Guardado Checkpoint: ck_2 - Tamaño: 64 completada
+[INFO] 21:59:10:228 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_3
+[INFO] 21:59:10:276 STORAGE/(52571:52603): ## Asiento iniciado: 3
+[INFO] 21:59:10:326 STORAGE/(52571:52603): ## Asiento: 3 - Modificacion: OP_FAT
+[INFO] 21:59:10:376 STORAGE/(52571:52603): ## Asiento: 3 - Modificacion: OP_DIR
+[INFO] 21:59:10:426 STORAGE/(52571:52603): ## Asiento: 3 - Modificacion: OP_WRITE
+[INFO] 21:59:10:577 STORAGE/(52571:52603): ## Nueva marca en asiento: 3: - COMMIT
+[INFO] 21:59:10:577 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 7 - Valor: 0x0FFFFFFF
+[INFO] 21:59:10:577 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_3 - Bloque: 7
+[INFO] 21:59:10:810 STORAGE/(52571:52603): ## Nueva marca en asiento: 3: - APPLIED
+[INFO] 21:59:10:810 STORAGE/(52571:52603): ## Guardado Checkpoint: ck_3 - Tamaño: 64 completada
+[INFO] 21:59:10:863 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_4
+[INFO] 21:59:10:910 STORAGE/(52571:52603): ## Asiento iniciado: 4
+[INFO] 21:59:10:960 STORAGE/(52571:52603): ## Asiento: 4 - Modificacion: OP_FAT
+[INFO] 21:59:11:010 STORAGE/(52571:52603): ## Asiento: 4 - Modificacion: OP_DIR
+[INFO] 21:59:11:060 STORAGE/(52571:52603): ## Asiento: 4 - Modificacion: OP_WRITE
+[INFO] 21:59:11:210 STORAGE/(52571:52603): ## Nueva marca en asiento: 4: - COMMIT
+[INFO] 21:59:11:211 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 8 - Valor: 0x0FFFFFFF
+[INFO] 21:59:11:211 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_4 - Bloque: 8
+[INFO] 21:59:11:444 STORAGE/(52571:52603): ## Nueva marca en asiento: 4: - APPLIED
+[INFO] 21:59:11:444 STORAGE/(52571:52603): ## Guardado Checkpoint: ck_4 - Tamaño: 64 completada
+[INFO] 21:59:11:456 STORAGE/(52571:52603): ## Solicitud Eliminacion Checkpoint: ck_no_existe
+[INFO] 21:59:11:500 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_5
+[INFO] 21:59:11:500 STORAGE/(52571:52603): ## ERROR - Directorio lleno al intentar guardar: ck_5
+[INFO] 21:59:18:384 STORAGE/(52571:52603): ## Solicitud Eliminacion Checkpoint: ck_2
+[INFO] 21:59:18:428 STORAGE/(52571:52603): ## Asiento iniciado: 5
+[INFO] 21:59:18:478 STORAGE/(52571:52603): ## Asiento: 5 - Modificacion: OP_FAT
+[INFO] 21:59:18:528 STORAGE/(52571:52603): ## Asiento: 5 - Modificacion: OP_DIR
+[INFO] 21:59:18:678 STORAGE/(52571:52603): ## Nueva marca en asiento: 5: - COMMIT
+[INFO] 21:59:18:678 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 6 - Valor: 0x00000000
+[INFO] 21:59:18:886 STORAGE/(52571:52603): ## Nueva marca en asiento: 5: - APPLIED
+[INFO] 21:59:18:886 STORAGE/(52571:52603): ## Eliminacion Checkpoint: ck_2 - Tamaño: 64 completada
+[INFO] 21:59:18:899 STORAGE/(52571:52603): ## Solicitud Eliminacion Checkpoint: ck_3
+[INFO] 21:59:18:945 STORAGE/(52571:52603): ## Asiento iniciado: 6
+[INFO] 21:59:18:995 STORAGE/(52571:52603): ## Asiento: 6 - Modificacion: OP_FAT
+[INFO] 21:59:19:045 STORAGE/(52571:52603): ## Asiento: 6 - Modificacion: OP_DIR
+[INFO] 21:59:19:195 STORAGE/(52571:52603): ## Nueva marca en asiento: 6: - COMMIT
+[INFO] 21:59:19:195 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 7 - Valor: 0x00000000
+[INFO] 21:59:19:403 STORAGE/(52571:52603): ## Nueva marca en asiento: 6: - APPLIED
+[INFO] 21:59:19:403 STORAGE/(52571:52603): ## Eliminacion Checkpoint: ck_3 - Tamaño: 64 completada
+[INFO] 21:59:19:682 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_grande
+[INFO] 21:59:19:728 STORAGE/(52571:52603): ## Asiento iniciado: 7
+[INFO] 21:59:19:778 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:19:829 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:19:879 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:19:929 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:19:979 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:029 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:079 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:129 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:448 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:504 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:554 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:604 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:654 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:704 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:754 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:804 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:854 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:905 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:20:955 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:21:005 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:21:055 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:21:105 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:21:155 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_FAT
+[INFO] 21:59:21:205 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_DIR
+[INFO] 21:59:21:255 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:305 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:355 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:405 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:455 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:505 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:557 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:607 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:657 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:707 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:757 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:807 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:857 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:907 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:21:957 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:007 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:124 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:175 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:225 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:275 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:325 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:375 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:425 STORAGE/(52571:52603): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Nueva marca en asiento: 7: - COMMIT
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 6 - Valor: 0x00000007
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 7 - Valor: 0x00000009
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 9 - Valor: 0x0000000A
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 10 - Valor: 0x0000000B
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 11 - Valor: 0x0000000C
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 12 - Valor: 0x0000000D
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 13 - Valor: 0x0000000E
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 14 - Valor: 0x0000000F
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 15 - Valor: 0x00000010
+[INFO] 21:59:22:575 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 16 - Valor: 0x00000011
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 17 - Valor: 0x00000012
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 18 - Valor: 0x00000013
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 19 - Valor: 0x00000014
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 20 - Valor: 0x00000015
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 21 - Valor: 0x00000016
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 22 - Valor: 0x00000017
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 23 - Valor: 0x00000018
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 24 - Valor: 0x00000019
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 25 - Valor: 0x0000001A
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 26 - Valor: 0x0000001B
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 27 - Valor: 0x0000001C
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 28 - Valor: 0x0000001D
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 29 - Valor: 0x0FFFFFFF
+[INFO] 21:59:22:576 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 6
+[INFO] 21:59:22:601 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 7
+[INFO] 21:59:22:626 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 9
+[INFO] 21:59:22:652 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 10
+[INFO] 21:59:22:677 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 11
+[INFO] 21:59:22:702 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 12
+[INFO] 21:59:22:727 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 13
+[INFO] 21:59:22:753 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 14
+[INFO] 21:59:22:778 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 15
+[INFO] 21:59:22:803 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 16
+[INFO] 21:59:22:828 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 17
+[INFO] 21:59:22:854 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 18
+[INFO] 21:59:22:879 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 19
+[INFO] 21:59:22:904 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 20
+[INFO] 21:59:22:929 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 21
+[INFO] 21:59:22:955 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 22
+[INFO] 21:59:22:980 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 23
+[INFO] 21:59:23:005 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 24
+[INFO] 21:59:23:030 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 25
+[INFO] 21:59:23:056 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 26
+[INFO] 21:59:23:081 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 27
+[INFO] 21:59:23:106 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 28
+[INFO] 21:59:23:131 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 29
+[INFO] 21:59:23:350 STORAGE/(52571:52603): ## Nueva marca en asiento: 7: - APPLIED
+[INFO] 21:59:23:351 STORAGE/(52571:52603): ## Guardado Checkpoint: ck_grande - Tamaño: 1472 completada
+[INFO] 21:59:23:408 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_grande
+[INFO] 21:59:23:459 STORAGE/(52571:52603): ## Asiento iniciado: 8
+[INFO] 21:59:23:509 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:559 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:609 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:667 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:726 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:776 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:826 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:876 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:926 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:23:976 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:051 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:101 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:151 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:202 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:252 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:302 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:352 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:402 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:452 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:502 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:552 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:602 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_FAT
+[INFO] 21:59:24:652 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_DIR
+[INFO] 21:59:24:702 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_WRITE
+[INFO] 21:59:24:752 STORAGE/(52571:52603): ## Asiento: 8 - Modificacion: OP_WRITE
+[INFO] 21:59:24:902 STORAGE/(52571:52603): ## Nueva marca en asiento: 8: - COMMIT
+[INFO] 21:59:24:902 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 7 - Valor: 0x0FFFFFFF
+[INFO] 21:59:24:902 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 9 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 10 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 11 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 12 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 13 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 14 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 15 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 16 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 17 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 18 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 19 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 20 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 21 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 22 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 23 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 24 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 25 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 26 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 27 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 28 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 29 - Valor: 0x00000000
+[INFO] 21:59:24:903 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 6
+[INFO] 21:59:24:928 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_grande - Bloque: 7
+[INFO] 21:59:25:161 STORAGE/(52571:52603): ## Nueva marca en asiento: 8: - APPLIED
+[INFO] 21:59:25:161 STORAGE/(52571:52603): ## Guardado Checkpoint: ck_grande - Tamaño: 128 completada
+[INFO] 21:59:25:461 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_enorme
+[INFO] 21:59:25:461 STORAGE/(52571:52603): ## ERROR - Falta de espacio en FAT al intentar guardar: ck_enorme
+[INFO] 21:59:31:845 STORAGE/(52571:52603): ## Solicitud Guardar Checkpoint: ck_otro
+[INFO] 21:59:31:887 STORAGE/(52571:52603): ## Asiento iniciado: 9
+[INFO] 21:59:31:945 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:31:996 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:046 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:096 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:146 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:196 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:246 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:296 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:346 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:396 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:446 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:496 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:546 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:596 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:646 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:697 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:747 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:797 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:847 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:897 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:32:947 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:33:030 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:33:080 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_FAT
+[INFO] 21:59:33:130 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_DIR
+[INFO] 21:59:33:181 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:231 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:281 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:331 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:381 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:431 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:473 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:514 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:566 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:616 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:666 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:716 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:766 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:816 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:874 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:33:981 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:34:025 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:34:075 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:34:125 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:34:175 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:34:225 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:34:275 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:34:325 STORAGE/(52571:52603): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 21:59:34:475 STORAGE/(52571:52603): ## Nueva marca en asiento: 9: - COMMIT
+[INFO] 21:59:34:475 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 9 - Valor: 0x0000000A
+[INFO] 21:59:34:475 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 10 - Valor: 0x0000000B
+[INFO] 21:59:34:475 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 11 - Valor: 0x0000000C
+[INFO] 21:59:34:475 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 12 - Valor: 0x0000000D
+[INFO] 21:59:34:475 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 13 - Valor: 0x0000000E
+[INFO] 21:59:34:475 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 14 - Valor: 0x0000000F
+[INFO] 21:59:34:475 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 15 - Valor: 0x00000010
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 16 - Valor: 0x00000011
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 17 - Valor: 0x00000012
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 18 - Valor: 0x00000013
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 19 - Valor: 0x00000014
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 20 - Valor: 0x00000015
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 21 - Valor: 0x00000016
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 22 - Valor: 0x00000017
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 23 - Valor: 0x00000018
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 24 - Valor: 0x00000019
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 25 - Valor: 0x0000001A
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 26 - Valor: 0x0000001B
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 27 - Valor: 0x0000001C
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 28 - Valor: 0x0000001D
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 29 - Valor: 0x0000001E
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 30 - Valor: 0x0000001F
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 31 - Valor: 0x0FFFFFFF
+[INFO] 21:59:34:476 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 9
+[INFO] 21:59:34:501 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 10
+[INFO] 21:59:34:526 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 11
+[INFO] 21:59:34:552 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 12
+[INFO] 21:59:34:577 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 13
+[INFO] 21:59:34:602 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 14
+[INFO] 21:59:34:628 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 15
+[INFO] 21:59:34:653 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 16
+[INFO] 21:59:34:678 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 17
+[INFO] 21:59:34:703 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 18
+[INFO] 21:59:34:729 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 19
+[INFO] 21:59:34:754 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 20
+[INFO] 21:59:34:779 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 21
+[INFO] 21:59:34:804 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 22
+[INFO] 21:59:34:830 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 23
+[INFO] 21:59:34:855 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 24
+[INFO] 21:59:34:880 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 25
+[INFO] 21:59:34:905 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 26
+[INFO] 21:59:34:931 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 27
+[INFO] 21:59:34:956 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 28
+[INFO] 21:59:34:981 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 29
+[INFO] 21:59:35:006 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 30
+[INFO] 21:59:35:032 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 31
+[INFO] 21:59:35:250 STORAGE/(52571:52603): ## Nueva marca en asiento: 9: - APPLIED
+[INFO] 21:59:35:251 STORAGE/(52571:52603): ## Guardado Checkpoint: ck_otro - Tamaño: 1472 completada
+[INFO] 21:59:35:505 STORAGE/(52571:52603): ## Solicitud Cargar Checkpoint: ck_otro
+[INFO] 21:59:35:505 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 9
+[INFO] 21:59:35:530 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 9 - Valor: 0x0000000A
+[INFO] 21:59:35:530 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 10
+[INFO] 21:59:35:556 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 10 - Valor: 0x0000000B
+[INFO] 21:59:35:556 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 11
+[INFO] 21:59:35:581 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 11 - Valor: 0x0000000C
+[INFO] 21:59:35:581 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 12
+[INFO] 21:59:35:606 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 12 - Valor: 0x0000000D
+[INFO] 21:59:35:606 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 13
+[INFO] 21:59:35:631 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 13 - Valor: 0x0000000E
+[INFO] 21:59:35:632 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 14
+[INFO] 21:59:35:657 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 14 - Valor: 0x0000000F
+[INFO] 21:59:35:657 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 15
+[INFO] 21:59:35:682 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 15 - Valor: 0x00000010
+[INFO] 21:59:35:682 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 16
+[INFO] 21:59:35:707 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 16 - Valor: 0x00000011
+[INFO] 21:59:35:707 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 17
+[INFO] 21:59:35:733 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 17 - Valor: 0x00000012
+[INFO] 21:59:35:733 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 18
+[INFO] 21:59:35:758 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 18 - Valor: 0x00000013
+[INFO] 21:59:35:758 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 19
+[INFO] 21:59:35:783 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 19 - Valor: 0x00000014
+[INFO] 21:59:35:783 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 20
+[INFO] 21:59:35:808 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 20 - Valor: 0x00000015
+[INFO] 21:59:35:809 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 21
+[INFO] 21:59:35:834 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 21 - Valor: 0x00000016
+[INFO] 21:59:35:834 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 22
+[INFO] 21:59:35:859 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 22 - Valor: 0x00000017
+[INFO] 21:59:35:859 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 23
+[INFO] 21:59:35:884 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 23 - Valor: 0x00000018
+[INFO] 21:59:35:884 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 24
+[INFO] 21:59:35:909 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 24 - Valor: 0x00000019
+[INFO] 21:59:35:909 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 25
+[INFO] 21:59:35:935 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 25 - Valor: 0x0000001A
+[INFO] 21:59:35:935 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 26
+[INFO] 21:59:35:960 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 26 - Valor: 0x0000001B
+[INFO] 21:59:35:960 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 27
+[INFO] 21:59:35:985 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 27 - Valor: 0x0000001C
+[INFO] 21:59:35:985 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 28
+[INFO] 21:59:36:011 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 28 - Valor: 0x0000001D
+[INFO] 21:59:36:011 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 29
+[INFO] 21:59:36:036 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 29 - Valor: 0x0000001E
+[INFO] 21:59:36:036 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 30
+[INFO] 21:59:36:061 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 30 - Valor: 0x0000001F
+[INFO] 21:59:36:061 STORAGE/(52571:52603): ## Acceso Bloque - Checkpoint: ck_otro - Bloque: 31
+[INFO] 21:59:36:086 STORAGE/(52571:52603): ## Acceso FAT - Entrada: 31 - Valor: 0x0FFFFFFF
+[INFO] 21:59:36:087 STORAGE/(52571:52603): ## Carga Checkpoint: ck_otro - Tamaño: 1472 completada
+[INFO] 21:59:58:002 STORAGE/(52571:52603): ## Desconexion de PLANIFICADOR
+[INFO] 21:59:59:471 STORAGE/(52727:52727): CANT_BLOQUES=32
+[INFO] 21:59:59:471 STORAGE/(52727:52727): TAM_BLOQUE=64
+[INFO] 21:59:59:471 STORAGE/(52727:52727): BLOQUES_DIRECTORIO=2
+[INFO] 21:59:59:484 STORAGE/(52727:52727): PATH FILE SYSTEM: ./data/prueba_storage_entrenar/storage.dat
+[INFO] 21:59:59:610 STORAGE/(52727:52727): Filesystem inicializado correctamente.
+[INFO] 21:59:59:610 STORAGE/(52727:52727): Servidor de Storage escuchando en puerto 8082

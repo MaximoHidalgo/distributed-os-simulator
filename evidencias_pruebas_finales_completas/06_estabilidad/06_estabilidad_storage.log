@@ -1,0 +1,236 @@
+[INFO] 01:28:41:211 STORAGE/(83488:83488): CANT_BLOQUES=256
+[INFO] 01:28:41:211 STORAGE/(83488:83488): TAM_BLOQUE=64
+[INFO] 01:28:41:211 STORAGE/(83488:83488): BLOQUES_DIRECTORIO=4
+[INFO] 01:28:41:224 STORAGE/(83488:83488): PATH FILE SYSTEM: ./runtime/06_estabilidad/storage/storage.dat
+[INFO] 01:28:41:374 STORAGE/(83488:83488): Filesystem inicializado correctamente.
+[INFO] 01:28:41:375 STORAGE/(83488:83488): Servidor de Storage escuchando en puerto 8082
+[INFO] 01:28:44:162 STORAGE/(83488:83506): Modulo recibido: 5, identificador: 0
+[INFO] 01:28:44:162 STORAGE/(83488:83506): ## Módulo: PLANIFICADOR
+[INFO] 01:29:56:211 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_2
+[INFO] 01:29:56:254 STORAGE/(83488:83506): ## Asiento iniciado: 1
+[INFO] 01:29:56:304 STORAGE/(83488:83506): ## Asiento: 1 - Modificacion: OP_FAT
+[INFO] 01:29:56:354 STORAGE/(83488:83506): ## Asiento: 1 - Modificacion: OP_FAT
+[INFO] 01:29:56:404 STORAGE/(83488:83506): ## Asiento: 1 - Modificacion: OP_FAT
+[INFO] 01:29:56:454 STORAGE/(83488:83506): ## Asiento: 1 - Modificacion: OP_DIR
+[INFO] 01:29:56:504 STORAGE/(83488:83506): ## Asiento: 1 - Modificacion: OP_WRITE
+[INFO] 01:29:56:555 STORAGE/(83488:83506): ## Asiento: 1 - Modificacion: OP_WRITE
+[INFO] 01:29:56:605 STORAGE/(83488:83506): ## Asiento: 1 - Modificacion: OP_WRITE
+[INFO] 01:29:56:671 STORAGE/(83488:83506): ## Nueva marca en asiento: 1: - COMMIT
+[INFO] 01:29:56:671 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 21 - Valor: 0x00000016
+[INFO] 01:29:56:672 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 22 - Valor: 0x00000017
+[INFO] 01:29:56:672 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 23 - Valor: 0x0FFFFFFF
+[INFO] 01:29:56:672 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 21
+[INFO] 01:29:56:677 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 22
+[INFO] 01:29:56:682 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 23
+[INFO] 01:29:56:872 STORAGE/(83488:83506): ## Nueva marca en asiento: 1: - APPLIED
+[INFO] 01:29:56:872 STORAGE/(83488:83506): ## Guardado Checkpoint: est_2 - Tamaño: 160 completada
+[INFO] 01:29:57:550 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_1
+[INFO] 01:29:57:588 STORAGE/(83488:83506): ## Asiento iniciado: 2
+[INFO] 01:29:57:630 STORAGE/(83488:83506): ## Asiento: 2 - Modificacion: OP_FAT
+[INFO] 01:29:57:672 STORAGE/(83488:83506): ## Asiento: 2 - Modificacion: OP_FAT
+[INFO] 01:29:57:714 STORAGE/(83488:83506): ## Asiento: 2 - Modificacion: OP_FAT
+[INFO] 01:29:57:756 STORAGE/(83488:83506): ## Asiento: 2 - Modificacion: OP_DIR
+[INFO] 01:29:57:807 STORAGE/(83488:83506): ## Asiento: 2 - Modificacion: OP_WRITE
+[INFO] 01:29:57:857 STORAGE/(83488:83506): ## Asiento: 2 - Modificacion: OP_WRITE
+[INFO] 01:29:57:907 STORAGE/(83488:83506): ## Asiento: 2 - Modificacion: OP_WRITE
+[INFO] 01:29:57:982 STORAGE/(83488:83506): ## Nueva marca en asiento: 2: - COMMIT
+[INFO] 01:29:57:982 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 24 - Valor: 0x00000019
+[INFO] 01:29:57:982 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 25 - Valor: 0x0000001A
+[INFO] 01:29:57:982 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 26 - Valor: 0x0FFFFFFF
+[INFO] 01:29:57:982 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 24
+[INFO] 01:29:57:988 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 25
+[INFO] 01:29:57:993 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 26
+[INFO] 01:29:58:199 STORAGE/(83488:83506): ## Nueva marca en asiento: 2: - APPLIED
+[INFO] 01:29:58:199 STORAGE/(83488:83506): ## Guardado Checkpoint: est_1 - Tamaño: 160 completada
+[INFO] 01:29:59:146 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_4
+[INFO] 01:29:59:191 STORAGE/(83488:83506): ## Asiento iniciado: 3
+[INFO] 01:29:59:241 STORAGE/(83488:83506): ## Asiento: 3 - Modificacion: OP_FAT
+[INFO] 01:29:59:291 STORAGE/(83488:83506): ## Asiento: 3 - Modificacion: OP_FAT
+[INFO] 01:29:59:341 STORAGE/(83488:83506): ## Asiento: 3 - Modificacion: OP_FAT
+[INFO] 01:29:59:391 STORAGE/(83488:83506): ## Asiento: 3 - Modificacion: OP_DIR
+[INFO] 01:29:59:441 STORAGE/(83488:83506): ## Asiento: 3 - Modificacion: OP_WRITE
+[INFO] 01:29:59:492 STORAGE/(83488:83506): ## Asiento: 3 - Modificacion: OP_WRITE
+[INFO] 01:29:59:542 STORAGE/(83488:83506): ## Asiento: 3 - Modificacion: OP_WRITE
+[INFO] 01:29:59:617 STORAGE/(83488:83506): ## Nueva marca en asiento: 3: - COMMIT
+[INFO] 01:29:59:617 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 27 - Valor: 0x0000001C
+[INFO] 01:29:59:617 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 28 - Valor: 0x0000001D
+[INFO] 01:29:59:617 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 29 - Valor: 0x0FFFFFFF
+[INFO] 01:29:59:617 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 27
+[INFO] 01:29:59:622 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 28
+[INFO] 01:29:59:627 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 29
+[INFO] 01:29:59:834 STORAGE/(83488:83506): ## Nueva marca en asiento: 3: - APPLIED
+[INFO] 01:29:59:834 STORAGE/(83488:83506): ## Guardado Checkpoint: est_4 - Tamaño: 160 completada
+[INFO] 01:29:59:834 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_3
+[INFO] 01:29:59:884 STORAGE/(83488:83506): ## Asiento iniciado: 4
+[INFO] 01:29:59:934 STORAGE/(83488:83506): ## Asiento: 4 - Modificacion: OP_FAT
+[INFO] 01:29:59:984 STORAGE/(83488:83506): ## Asiento: 4 - Modificacion: OP_FAT
+[INFO] 01:30:00:034 STORAGE/(83488:83506): ## Asiento: 4 - Modificacion: OP_FAT
+[INFO] 01:30:00:084 STORAGE/(83488:83506): ## Asiento: 4 - Modificacion: OP_DIR
+[INFO] 01:30:00:134 STORAGE/(83488:83506): ## Asiento: 4 - Modificacion: OP_WRITE
+[INFO] 01:30:00:184 STORAGE/(83488:83506): ## Asiento: 4 - Modificacion: OP_WRITE
+[INFO] 01:30:00:235 STORAGE/(83488:83506): ## Asiento: 4 - Modificacion: OP_WRITE
+[INFO] 01:30:00:310 STORAGE/(83488:83506): ## Nueva marca en asiento: 4: - COMMIT
+[INFO] 01:30:00:310 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 30 - Valor: 0x0000001F
+[INFO] 01:30:00:310 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 31 - Valor: 0x00000020
+[INFO] 01:30:00:310 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 32 - Valor: 0x0FFFFFFF
+[INFO] 01:30:00:310 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 30
+[INFO] 01:30:00:315 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 31
+[INFO] 01:30:00:320 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 32
+[INFO] 01:30:00:527 STORAGE/(83488:83506): ## Nueva marca en asiento: 4: - APPLIED
+[INFO] 01:30:00:527 STORAGE/(83488:83506): ## Guardado Checkpoint: est_3 - Tamaño: 160 completada
+[INFO] 01:30:01:631 STORAGE/(83488:83506): ## Solicitud Cargar Checkpoint: est_2
+[INFO] 01:30:01:632 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 21
+[INFO] 01:30:01:637 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 21 - Valor: 0x00000016
+[INFO] 01:30:01:637 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 22
+[INFO] 01:30:01:642 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 22 - Valor: 0x00000017
+[INFO] 01:30:01:642 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 23
+[INFO] 01:30:01:647 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 23 - Valor: 0x0FFFFFFF
+[INFO] 01:30:01:647 STORAGE/(83488:83506): ## Carga Checkpoint: est_2 - Tamaño: 160 completada
+[INFO] 01:30:03:630 STORAGE/(83488:83506): ## Solicitud Cargar Checkpoint: est_1
+[INFO] 01:30:03:630 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 24
+[INFO] 01:30:03:636 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 24 - Valor: 0x00000019
+[INFO] 01:30:03:636 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 25
+[INFO] 01:30:03:641 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 25 - Valor: 0x0000001A
+[INFO] 01:30:03:641 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 26
+[INFO] 01:30:03:646 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 26 - Valor: 0x0FFFFFFF
+[INFO] 01:30:03:646 STORAGE/(83488:83506): ## Carga Checkpoint: est_1 - Tamaño: 160 completada
+[INFO] 01:30:51:760 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_6
+[INFO] 01:30:51:795 STORAGE/(83488:83506): ## Asiento iniciado: 5
+[INFO] 01:30:51:837 STORAGE/(83488:83506): ## Asiento: 5 - Modificacion: OP_FAT
+[INFO] 01:30:51:879 STORAGE/(83488:83506): ## Asiento: 5 - Modificacion: OP_FAT
+[INFO] 01:30:51:920 STORAGE/(83488:83506): ## Asiento: 5 - Modificacion: OP_FAT
+[INFO] 01:30:51:962 STORAGE/(83488:83506): ## Asiento: 5 - Modificacion: OP_DIR
+[INFO] 01:30:52:012 STORAGE/(83488:83506): ## Asiento: 5 - Modificacion: OP_WRITE
+[INFO] 01:30:52:062 STORAGE/(83488:83506): ## Asiento: 5 - Modificacion: OP_WRITE
+[INFO] 01:30:52:112 STORAGE/(83488:83506): ## Asiento: 5 - Modificacion: OP_WRITE
+[INFO] 01:30:52:187 STORAGE/(83488:83506): ## Nueva marca en asiento: 5: - COMMIT
+[INFO] 01:30:52:188 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 33 - Valor: 0x00000022
+[INFO] 01:30:52:188 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 34 - Valor: 0x00000023
+[INFO] 01:30:52:188 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 35 - Valor: 0x0FFFFFFF
+[INFO] 01:30:52:188 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 33
+[INFO] 01:30:52:193 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 34
+[INFO] 01:30:52:198 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 35
+[INFO] 01:30:52:413 STORAGE/(83488:83506): ## Nueva marca en asiento: 5: - APPLIED
+[INFO] 01:30:52:413 STORAGE/(83488:83506): ## Guardado Checkpoint: est_6 - Tamaño: 160 completada
+[INFO] 01:30:52:413 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_5
+[INFO] 01:30:52:464 STORAGE/(83488:83506): ## Asiento iniciado: 6
+[INFO] 01:30:52:514 STORAGE/(83488:83506): ## Asiento: 6 - Modificacion: OP_FAT
+[INFO] 01:30:52:564 STORAGE/(83488:83506): ## Asiento: 6 - Modificacion: OP_FAT
+[INFO] 01:30:52:615 STORAGE/(83488:83506): ## Asiento: 6 - Modificacion: OP_FAT
+[INFO] 01:30:52:665 STORAGE/(83488:83506): ## Asiento: 6 - Modificacion: OP_DIR
+[INFO] 01:30:52:715 STORAGE/(83488:83506): ## Asiento: 6 - Modificacion: OP_WRITE
+[INFO] 01:30:52:765 STORAGE/(83488:83506): ## Asiento: 6 - Modificacion: OP_WRITE
+[INFO] 01:30:52:815 STORAGE/(83488:83506): ## Asiento: 6 - Modificacion: OP_WRITE
+[INFO] 01:30:52:890 STORAGE/(83488:83506): ## Nueva marca en asiento: 6: - COMMIT
+[INFO] 01:30:52:890 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 36 - Valor: 0x00000025
+[INFO] 01:30:52:890 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 37 - Valor: 0x00000026
+[INFO] 01:30:52:890 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 38 - Valor: 0x0FFFFFFF
+[INFO] 01:30:52:890 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 36
+[INFO] 01:30:52:896 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 37
+[INFO] 01:30:52:901 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 38
+[INFO] 01:30:53:107 STORAGE/(83488:83506): ## Nueva marca en asiento: 6: - APPLIED
+[INFO] 01:30:53:107 STORAGE/(83488:83506): ## Guardado Checkpoint: est_5 - Tamaño: 160 completada
+[INFO] 01:30:53:714 STORAGE/(83488:83506): ## Solicitud Cargar Checkpoint: est_4
+[INFO] 01:30:53:714 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 27
+[INFO] 01:30:53:720 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 27 - Valor: 0x0000001C
+[INFO] 01:30:53:720 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 28
+[INFO] 01:30:53:725 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 28 - Valor: 0x0000001D
+[INFO] 01:30:53:725 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 29
+[INFO] 01:30:53:730 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 29 - Valor: 0x0FFFFFFF
+[INFO] 01:30:53:730 STORAGE/(83488:83506): ## Carga Checkpoint: est_4 - Tamaño: 160 completada
+[INFO] 01:30:54:382 STORAGE/(83488:83506): ## Solicitud Cargar Checkpoint: est_3
+[INFO] 01:30:54:382 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 30
+[INFO] 01:30:54:388 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 30 - Valor: 0x0000001F
+[INFO] 01:30:54:388 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 31
+[INFO] 01:30:54:393 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 31 - Valor: 0x00000020
+[INFO] 01:30:54:393 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 32
+[INFO] 01:30:54:398 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 32 - Valor: 0x0FFFFFFF
+[INFO] 01:30:54:398 STORAGE/(83488:83506): ## Carga Checkpoint: est_3 - Tamaño: 160 completada
+[INFO] 01:30:55:585 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_2
+[INFO] 01:30:55:632 STORAGE/(83488:83506): ## Asiento iniciado: 7
+[INFO] 01:30:55:682 STORAGE/(83488:83506): ## Asiento: 7 - Modificacion: OP_DIR
+[INFO] 01:30:55:741 STORAGE/(83488:83506): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 01:30:55:791 STORAGE/(83488:83506): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 01:30:55:841 STORAGE/(83488:83506): ## Asiento: 7 - Modificacion: OP_WRITE
+[INFO] 01:30:55:916 STORAGE/(83488:83506): ## Nueva marca en asiento: 7: - COMMIT
+[INFO] 01:30:55:916 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 21
+[INFO] 01:30:55:921 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 22
+[INFO] 01:30:55:926 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_2 - Bloque: 23
+[INFO] 01:30:56:133 STORAGE/(83488:83506): ## Nueva marca en asiento: 7: - APPLIED
+[INFO] 01:30:56:133 STORAGE/(83488:83506): ## Guardado Checkpoint: est_2 - Tamaño: 160 completada
+[INFO] 01:30:57:342 STORAGE/(83488:83506): ## Solicitud Cargar Checkpoint: est_6
+[INFO] 01:30:57:342 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 33
+[INFO] 01:30:57:347 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 33 - Valor: 0x00000022
+[INFO] 01:30:57:347 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 34
+[INFO] 01:30:57:352 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 34 - Valor: 0x00000023
+[INFO] 01:30:57:352 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 35
+[INFO] 01:30:57:358 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 35 - Valor: 0x0FFFFFFF
+[INFO] 01:30:57:358 STORAGE/(83488:83506): ## Carga Checkpoint: est_6 - Tamaño: 160 completada
+[INFO] 01:30:58:205 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_1
+[INFO] 01:30:58:291 STORAGE/(83488:83506): ## Asiento iniciado: 8
+[INFO] 01:30:58:341 STORAGE/(83488:83506): ## Asiento: 8 - Modificacion: OP_DIR
+[INFO] 01:30:58:391 STORAGE/(83488:83506): ## Asiento: 8 - Modificacion: OP_WRITE
+[INFO] 01:30:58:441 STORAGE/(83488:83506): ## Asiento: 8 - Modificacion: OP_WRITE
+[INFO] 01:30:58:492 STORAGE/(83488:83506): ## Asiento: 8 - Modificacion: OP_WRITE
+[INFO] 01:30:58:567 STORAGE/(83488:83506): ## Nueva marca en asiento: 8: - COMMIT
+[INFO] 01:30:58:567 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 24
+[INFO] 01:30:58:572 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 25
+[INFO] 01:30:58:577 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_1 - Bloque: 26
+[INFO] 01:30:58:784 STORAGE/(83488:83506): ## Nueva marca en asiento: 8: - APPLIED
+[INFO] 01:30:58:784 STORAGE/(83488:83506): ## Guardado Checkpoint: est_1 - Tamaño: 160 completada
+[INFO] 01:30:59:985 STORAGE/(83488:83506): ## Solicitud Cargar Checkpoint: est_5
+[INFO] 01:30:59:986 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 36
+[INFO] 01:30:59:991 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 36 - Valor: 0x00000025
+[INFO] 01:30:59:991 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 37
+[INFO] 01:30:59:996 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 37 - Valor: 0x00000026
+[INFO] 01:30:59:996 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 38
+[INFO] 01:31:00:001 STORAGE/(83488:83506): ## Acceso FAT - Entrada: 38 - Valor: 0x0FFFFFFF
+[INFO] 01:31:00:001 STORAGE/(83488:83506): ## Carga Checkpoint: est_5 - Tamaño: 160 completada
+[INFO] 01:31:40:698 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_4
+[INFO] 01:31:40:743 STORAGE/(83488:83506): ## Asiento iniciado: 9
+[INFO] 01:31:40:794 STORAGE/(83488:83506): ## Asiento: 9 - Modificacion: OP_DIR
+[INFO] 01:31:40:844 STORAGE/(83488:83506): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 01:31:40:894 STORAGE/(83488:83506): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 01:31:40:944 STORAGE/(83488:83506): ## Asiento: 9 - Modificacion: OP_WRITE
+[INFO] 01:31:41:019 STORAGE/(83488:83506): ## Nueva marca en asiento: 9: - COMMIT
+[INFO] 01:31:41:019 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 27
+[INFO] 01:31:41:024 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 28
+[INFO] 01:31:41:029 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_4 - Bloque: 29
+[INFO] 01:31:41:236 STORAGE/(83488:83506): ## Nueva marca en asiento: 9: - APPLIED
+[INFO] 01:31:41:236 STORAGE/(83488:83506): ## Guardado Checkpoint: est_4 - Tamaño: 160 completada
+[INFO] 01:31:41:817 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_3
+[INFO] 01:31:41:869 STORAGE/(83488:83506): ## Asiento iniciado: 10
+[INFO] 01:31:41:919 STORAGE/(83488:83506): ## Asiento: 10 - Modificacion: OP_DIR
+[INFO] 01:31:41:969 STORAGE/(83488:83506): ## Asiento: 10 - Modificacion: OP_WRITE
+[INFO] 01:31:42:019 STORAGE/(83488:83506): ## Asiento: 10 - Modificacion: OP_WRITE
+[INFO] 01:31:42:070 STORAGE/(83488:83506): ## Asiento: 10 - Modificacion: OP_WRITE
+[INFO] 01:31:42:145 STORAGE/(83488:83506): ## Nueva marca en asiento: 10: - COMMIT
+[INFO] 01:31:42:145 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 30
+[INFO] 01:31:42:150 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 31
+[INFO] 01:31:42:155 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_3 - Bloque: 32
+[INFO] 01:31:42:361 STORAGE/(83488:83506): ## Nueva marca en asiento: 10: - APPLIED
+[INFO] 01:31:42:362 STORAGE/(83488:83506): ## Guardado Checkpoint: est_3 - Tamaño: 160 completada
+[INFO] 01:31:44:517 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_6
+[INFO] 01:31:44:562 STORAGE/(83488:83506): ## Asiento iniciado: 11
+[INFO] 01:31:44:612 STORAGE/(83488:83506): ## Asiento: 11 - Modificacion: OP_DIR
+[INFO] 01:31:44:663 STORAGE/(83488:83506): ## Asiento: 11 - Modificacion: OP_WRITE
+[INFO] 01:31:44:713 STORAGE/(83488:83506): ## Asiento: 11 - Modificacion: OP_WRITE
+[INFO] 01:31:44:763 STORAGE/(83488:83506): ## Asiento: 11 - Modificacion: OP_WRITE
+[INFO] 01:31:44:838 STORAGE/(83488:83506): ## Nueva marca en asiento: 11: - COMMIT
+[INFO] 01:31:44:838 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 33
+[INFO] 01:31:44:844 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 34
+[INFO] 01:31:44:849 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_6 - Bloque: 35
+[INFO] 01:31:45:055 STORAGE/(83488:83506): ## Nueva marca en asiento: 11: - APPLIED
+[INFO] 01:31:45:055 STORAGE/(83488:83506): ## Guardado Checkpoint: est_6 - Tamaño: 160 completada
+[INFO] 01:31:46:799 STORAGE/(83488:83506): ## Solicitud Guardar Checkpoint: est_5
+[INFO] 01:31:46:864 STORAGE/(83488:83506): ## Asiento iniciado: 12
+[INFO] 01:31:46:914 STORAGE/(83488:83506): ## Asiento: 12 - Modificacion: OP_DIR
+[INFO] 01:31:46:964 STORAGE/(83488:83506): ## Asiento: 12 - Modificacion: OP_WRITE
+[INFO] 01:31:47:014 STORAGE/(83488:83506): ## Asiento: 12 - Modificacion: OP_WRITE
+[INFO] 01:31:47:064 STORAGE/(83488:83506): ## Asiento: 12 - Modificacion: OP_WRITE
+[INFO] 01:31:47:139 STORAGE/(83488:83506): ## Nueva marca en asiento: 12: - COMMIT
+[INFO] 01:31:47:139 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 36
+[INFO] 01:31:47:144 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 37
+[INFO] 01:31:47:149 STORAGE/(83488:83506): ## Acceso Bloque - Checkpoint: est_5 - Bloque: 38
+[INFO] 01:31:47:356 STORAGE/(83488:83506): ## Nueva marca en asiento: 12: - APPLIED
+[INFO] 01:31:47:356 STORAGE/(83488:83506): ## Guardado Checkpoint: est_5 - Tamaño: 160 completada
