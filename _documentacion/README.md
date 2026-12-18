@@ -7,7 +7,7 @@ Bienvenido al repositorio central de documentación de **EntrenadOS** (`tp-2026-
 ## 1. Documentación General del Sistema
 
 * **[`DOCUMENTACION_TECNICA.md`](./DOCUMENTACION_TECNICA.md)**: Manual técnico y conceptual general del sistema (diseño de Placa, Sockets, Planificador, Storage, compilación, Makefiles y suite de tests).
-* **[`GUIA_EJECUCION_PRUEBAS_FINALES.md`](./GUIA_EJECUCION_PRUEBAS_FINALES.md)**: Instructivo paso a paso para ejecutar las 6 pruebas finales, abrir múltiples terminales, inspeccionar logs y correr Valgrind tanto en Windows (Docker) como en Linux / VM oficial (`Makefile`).
+* **[`GUIA_EJECUCION_PRUEBAS_FINALES.md`](./GUIA_EJECUCION_PRUEBAS_FINALES.md)**: Instructivo paso a paso para ejecutar las 6 pruebas finales en 4 PCs separadas (IPs, `make limpiar-prueba`, orden de arranque, dinámica en vivo y validaciones), además de ejecución local con `Makefile` y auditoría con Valgrind.
 * **[`AUDITORIA_FINAL_Y_CORRECCIONES.md`](./AUDITORIA_FINAL_Y_CORRECCIONES.md)**: Informe integral de auditoría contra la consigna y las pruebas finales, bugs P0/P1/P2 corregidos, normalización de logs obligatorios y resultados de Valgrind y los 6 escenarios de entrega final.
 * **[`AUDITORIA_VALGRIND_Y_CONCURRENCIA.md`](./AUDITORIA_VALGRIND_Y_CONCURRENCIA.md)**: Documentación dedicada a la erradicación de Memory Leaks con Valgrind y análisis de condiciones de carrera, exclusión mutua (mutexes) y semáforos.
 * **[`DOCUMENTACION_TESTS.md`](./DOCUMENTACION_TESTS.md)**: Guía completa de la suite de pruebas unitarias (**CSpec**), reglas de generación 1:1, compatibilidad con IntelliSense, patrones de mocking y detalle de los 138 tests.
