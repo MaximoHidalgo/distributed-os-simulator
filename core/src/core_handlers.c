@@ -3,6 +3,7 @@
 
 void procesar_ejecutar_proceso(t_contexto_core* ctx, int socket_planificador) {
     t_buffer* buffer = recibir_buffer(socket_planificador);
+    if (buffer == NULL) return;
     t_buffer_reader* reader = buffer_reader_create(buffer);
     int jid = buffer_read_int(reader);
     t_contexto_ejecucion ctx_ejecucion = buffer_read_contexto(reader);
@@ -22,6 +23,7 @@ void procesar_ejecutar_proceso(t_contexto_core* ctx, int socket_planificador) {
 
 void procesar_mensaje_core(t_contexto_core* ctx, int socket_planificador) {
     t_buffer* buffer = recibir_buffer(socket_planificador);
+    if (buffer == NULL) return;
     t_buffer_reader* reader = buffer_reader_create(buffer);
     char* mensaje = buffer_read_string(reader);
     log_info(ctx->logger, "PLANIFICADOR DICE: %s", mensaje);

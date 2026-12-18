@@ -97,8 +97,10 @@ int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_contexto_core
     uint32_t dir_salida = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
     
     uint32_t e1, e2;
-    if (mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e1) == -1) return -1;
-    if (mmu_leer_memoria(ctx, job->jid, dir_entradas, sizeof(uint32_t), &e2) == -1) return -1;
+    int res_mem = mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e1);
+    if (res_mem < 0) return res_mem;
+    res_mem = mmu_leer_memoria(ctx, job->jid, dir_entradas, sizeof(uint32_t), &e2);
+    if (res_mem < 0) return res_mem;
     
     uint32_t acumulador = leer_registro(job->ctx_ejecucion, instruccion->parametro4);
     uint32_t nuevo_acumulador = acumulador + (e1 * e2);
@@ -106,7 +108,8 @@ int instr_forward(t_instruccion* instruccion, t_job_actual* job, t_contexto_core
     
     // Escribir en memoria ANTES de modificar los registros para que un Page Fault en dir_salida
     // permita re-ejecutar FORWARD de forma idempotente sin duplicar la suma en el acumulador.
-    if (mmu_escribir_memoria(ctx, job->jid, dir_salida, sizeof(uint32_t), &e3) == -1) return -1;
+    res_mem = mmu_escribir_memoria(ctx, job->jid, dir_salida, sizeof(uint32_t), &e3);
+    if (res_mem < 0) return res_mem;
 
     asignar_valor_a_registro(job->ctx_ejecucion, "E1", e1);
     asignar_valor_a_registro(job->ctx_ejecucion, "E2", e2);
@@ -122,15 +125,18 @@ int instr_backward(t_instruccion* instruccion, t_job_actual* job, t_contexto_cor
     uint32_t dir_gradientes = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
     
     uint32_t e1, e2;
-    if (mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e1) == -1) return -1;
-    if (mmu_leer_memoria(ctx, job->jid, dir_activaciones, sizeof(uint32_t), &e2) == -1) return -1;
+    int res_mem = mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e1);
+    if (res_mem < 0) return res_mem;
+    res_mem = mmu_leer_memoria(ctx, job->jid, dir_activaciones, sizeof(uint32_t), &e2);
+    if (res_mem < 0) return res_mem;
     
     uint32_t acumulador = leer_registro(job->ctx_ejecucion, instruccion->parametro4);
     uint32_t nuevo_acumulador = acumulador - (e1 * e2);
     uint32_t e3 = nuevo_acumulador;
     
     // Escribir en memoria ANTES de modificar los registros para garantizar idempotencia ante Page Fault.
-    if (mmu_escribir_memoria(ctx, job->jid, dir_gradientes, sizeof(uint32_t), &e3) == -1) return -1;
+    res_mem = mmu_escribir_memoria(ctx, job->jid, dir_gradientes, sizeof(uint32_t), &e3);
+    if (res_mem < 0) return res_mem;
 
     asignar_valor_a_registro(job->ctx_ejecucion, "E1", e1);
     asignar_valor_a_registro(job->ctx_ejecucion, "E2", e2);
@@ -146,15 +152,20 @@ int instr_update(t_instruccion* instruccion, t_job_actual* job, t_contexto_core*
     uint32_t dir_pesos = leer_registro(job->ctx_ejecucion, instruccion->parametro3);
     
     uint32_t e1, e2, e3;
-    if (mmu_leer_memoria(ctx, job->jid, dir_gradientes, sizeof(uint32_t), &e1) == -1) return -1;
-    if (mmu_leer_memoria(ctx, job->jid, dir_estado, sizeof(uint32_t), &e2) == -1) return -1;
-    if (mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e3) == -1) return -1;
+    int res_mem = mmu_leer_memoria(ctx, job->jid, dir_gradientes, sizeof(uint32_t), &e1);
+    if (res_mem < 0) return res_mem;
+    res_mem = mmu_leer_memoria(ctx, job->jid, dir_estado, sizeof(uint32_t), &e2);
+    if (res_mem < 0) return res_mem;
+    res_mem = mmu_leer_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &e3);
+    if (res_mem < 0) return res_mem;
     
     uint32_t nuevo_e2 = (e2 + e1) / 2;
     uint32_t nuevo_e3 = e3 - nuevo_e2;
     
-    if (mmu_escribir_memoria(ctx, job->jid, dir_estado, sizeof(uint32_t), &nuevo_e2) == -1) return -1;
-    if (mmu_escribir_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &nuevo_e3) == -1) return -1;
+    res_mem = mmu_escribir_memoria(ctx, job->jid, dir_estado, sizeof(uint32_t), &nuevo_e2);
+    if (res_mem < 0) return res_mem;
+    res_mem = mmu_escribir_memoria(ctx, job->jid, dir_pesos, sizeof(uint32_t), &nuevo_e3);
+    if (res_mem < 0) return res_mem;
 
     asignar_valor_a_registro(job->ctx_ejecucion, "E1", e1);
     asignar_valor_a_registro(job->ctx_ejecucion, "E2", nuevo_e2);

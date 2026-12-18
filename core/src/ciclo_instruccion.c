@@ -2,6 +2,7 @@
 #include <sys/socket.h>
 #include <errno.h>
 #include "mmu.h"
+#include "core_client.h"
 
 // -------------------------------------------------------------
 // PRIVATE FUNCTIONS
@@ -81,13 +82,16 @@ static void devolver_contexto_a_planificador(t_job_actual* job, t_contexto_core*
 void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
     int desalojar = CONTINUAR_CICLO;
     ctx->interrupcion_quantum_pendiente = false;
+    ctx->error_comunicacion = false;
 
-    while (desalojar == CONTINUAR_CICLO) {
+    while (desalojar == CONTINUAR_CICLO && core_esta_ejecutando()) {
 
         /* 1. FETCH */ 
         char* instruccion_texto = fetch(job, ctx);
         if (instruccion_texto == NULL) {
-            log_error(ctx->logger, "Fetch falló para el JID %d. Abortando ejecucion.", job->jid);
+            if (core_esta_ejecutando()) {
+                log_error(ctx->logger, "Fetch falló para el JID %d. Abortando ejecucion.", job->jid);
+            }
             desalojar = DESALOJO_ERROR;
             break;
         }
@@ -97,12 +101,15 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
         
         /* 3. EXECUTE */
         ctx->paginas_lockeadas = false;
+        ctx->error_comunicacion = false;
         uint32_t pc_previo = job->ctx_ejecucion->PC;
         int res_execute = execute(instruccion_decodificada, job, ctx);
         
-        if (res_execute == 1) {
+        if (!core_esta_ejecutando() || ctx->error_comunicacion || res_execute == MMU_ERROR_COMUNICACION) {
+            desalojar = DESALOJO_ERROR;
+        } else if (res_execute == 1) {
             desalojar = DESALOJO_EXIT; // Asumimos que 1 devuelto por execute significa EXIT
-        } else if (res_execute == -1) {
+        } else if (res_execute == MMU_PAGE_FAULT) {
             desalojar = DESALOJO_PAGE_FAULT;
         } else if (res_execute > 0) {
             desalojar = res_execute;  //para que entre DESALOJO_EXIT, DEALOJO_PAGE_FAULT,etc 
@@ -119,25 +126,29 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
 
         /* 4. CHECK INTERRUPT */
         if (desalojar == CONTINUAR_CICLO) {
-            int motivo_interrupcion = chequear_interrupciones(ctx, job->jid);
-            if (motivo_interrupcion == FIN_QUANTUM) {
-                log_info(ctx->logger, "## JID: %d - Desalojado por fin de quantum", job->jid);
-                desalojar = DESALOJO_FIN_QUANTUM;
-            } else if (motivo_interrupcion < 0) {
+            if (!core_esta_ejecutando()) {
                 desalojar = DESALOJO_ERROR;
+            } else {
+                int motivo_interrupcion = chequear_interrupciones(ctx, job->jid);
+                if (motivo_interrupcion == FIN_QUANTUM) {
+                    log_info(ctx->logger, "## JID: %d - Desalojado por fin de quantum", job->jid);
+                    desalojar = DESALOJO_FIN_QUANTUM;
+                } else if (motivo_interrupcion < 0) {
+                    desalojar = DESALOJO_ERROR;
+                }
             }
         }
 
         // Deslockeo de páginas en Placa (al finalizar con éxito o por Page Fault)
         // Solo deslockea el Core si NO es una syscall bloqueante que opera sobre memoria
-        // (en LOAD_BATCH, LABEL, REPORT, SAVE_CHECKPOINT y LOAD_CHECKPOINT deslockea el Planificador)
+        // y NO hubo error/cierre de comunicación (en cierre abrupto deslockea el Planificador)
         bool es_syscall_memoria = (desalojar == DESALOJO_SYSCALL_LOAD_BATCH ||
                                    desalojar == DESALOJO_SYSCALL_LABEL ||
                                    desalojar == DESALOJO_SYSCALL_REPORT ||
                                    desalojar == DESALOJO_SYSCALL_SAVE_CHECKPOINT ||
                                    desalojar == DESALOJO_SYSCALL_LOAD_CHECKPOINT);
 
-        if (ctx->paginas_lockeadas && !es_syscall_memoria) {
+        if (ctx->paginas_lockeadas && !es_syscall_memoria && desalojar != DESALOJO_ERROR) {
             t_buffer* buffer_deslock = buffer_create();
             buffer_add_int(buffer_deslock, job->jid);
             enviar_paquete(ctx->socket_placa, DESLOCKEO_PAGINAS, buffer_deslock);
@@ -148,6 +159,10 @@ void ejecutar_ciclo_de_instruccion(t_job_actual* job, t_contexto_core* ctx) {
         // Limpiamos memoria de este ciclo
         free(instruccion_texto);
         destruir_instruccion(instruccion_decodificada);
+    }
+
+    if (!core_esta_ejecutando()) {
+        desalojar = DESALOJO_ERROR;
     }
 
     devolver_contexto_a_planificador(job, ctx, desalojar);
@@ -165,13 +180,20 @@ char* fetch(t_job_actual* job, t_contexto_core* ctx) {
     int op_code = recibir_operacion(ctx->socket_placa);
     if (op_code == LEER_INSTRUCCION) {
         t_buffer* buffer_resp = recibir_buffer(ctx->socket_placa);
+        if (buffer_resp == NULL) {
+            ctx->error_comunicacion = true;
+            return NULL;
+        }
         t_buffer_reader* reader = buffer_reader_create(buffer_resp);
         char* instruccion = buffer_read_string(reader);
         buffer_reader_destroy(reader);
         buffer_destroy(buffer_resp);
         return instruccion;
     } else {
-        log_error(ctx->logger, "Error leyendo instruccion de la placa (JID %d, PC %d)", job->jid, job->ctx_ejecucion->PC);
+        ctx->error_comunicacion = true;
+        if (core_esta_ejecutando()) {
+            log_error(ctx->logger, "Error leyendo instruccion de la placa (JID %d, PC %d)", job->jid, job->ctx_ejecucion->PC);
+        }
         return NULL;
     }
 }

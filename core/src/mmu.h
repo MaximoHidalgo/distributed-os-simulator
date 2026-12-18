@@ -4,9 +4,13 @@
 #include "estructuras_core.h"
 #include <stdint.h>
 
+#define MMU_PAGE_FAULT (-1)
+#define MMU_ERROR_COMUNICACION (-2)
+
 // Función principal de traducción de MMU (Paginación)
 // Devuelve 0 si hubo éxito y guarda la dir física en el puntero.
-// Devuelve -1 si hubo PAGE FAULT.
+// Devuelve MMU_PAGE_FAULT (-1) si hubo PAGE FAULT.
+// Devuelve MMU_ERROR_COMUNICACION (-2) si falló la comunicación o se solicitó cierre.
 int mmu_traducir(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t tam_pagina, uint32_t* dir_fisica);
 
 // Auxiliar: Calcula cuántas páginas abarca una lectura/escritura y las traduce.

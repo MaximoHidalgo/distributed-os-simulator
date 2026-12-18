@@ -10,13 +10,25 @@ static int solicitar_marco_placa(t_contexto_core* ctx, uint32_t jid, uint32_t nr
     buffer_destroy(buffer); // Bugfix: originally buffer was not destroyed
     
     int respuesta = recibir_operacion(ctx->socket_placa);
+    if (respuesta <= 0) {
+        ctx->error_comunicacion = true;
+        return MMU_ERROR_COMUNICACION;
+    }
     if (respuesta == PAGE_FAULT) {
         log_info(ctx->logger, "## JID: %d - Page Fault - Página: %d", jid, nro_pagina);
         ctx->pagina_fault = nro_pagina;
-        return -1;
+        return MMU_PAGE_FAULT;
+    }
+    if (respuesta != PEDIR_MARCO) {
+        ctx->error_comunicacion = true;
+        return MMU_ERROR_COMUNICACION;
     }
 
     t_buffer* buffer_resp = recibir_buffer(ctx->socket_placa);
+    if (buffer_resp == NULL) {
+        ctx->error_comunicacion = true;
+        return MMU_ERROR_COMUNICACION;
+    }
     t_buffer_reader* reader = buffer_reader_create(buffer_resp);
     int marco = buffer_read_int(reader); // Cambio uint32_t a int para comparar con -1
     buffer_reader_destroy(reader);
@@ -25,7 +37,7 @@ static int solicitar_marco_placa(t_contexto_core* ctx, uint32_t jid, uint32_t nr
     if (marco == -1) {
         log_info(ctx->logger, "## JID: %d - Page Fault - Página: %d", jid, nro_pagina);
         ctx->pagina_fault = nro_pagina;
-        return -1;
+        return MMU_PAGE_FAULT;
     }
 
     return marco;
@@ -36,7 +48,7 @@ int mmu_traducir(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32
     uint32_t desplazamiento = dir_logica % tam_pagina;
 
     int marco = solicitar_marco_placa(ctx, jid, nro_pagina);
-    if (marco == -1) return -1; // Page fault
+    if (marco < 0) return marco; // Page fault (-1) o error de comunicación (-2)
 
     ctx->paginas_lockeadas = true;
     *dir_fisica = (marco * tam_pagina) + desplazamiento;
@@ -45,6 +57,7 @@ int mmu_traducir(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32
 }
 
 t_list* traducir_rango_logico(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t tam_total, uint32_t tam_pagina) {
+    ctx->error_comunicacion = false;
     t_list* lista_fisicas = list_create();
     uint32_t bytes_restantes = tam_total;
     uint32_t dir_logica_actual = dir_logica;
@@ -53,8 +66,12 @@ t_list* traducir_rango_logico(t_contexto_core* ctx, uint32_t jid, uint32_t dir_l
         uint32_t dir_fisica_actual;
         
         // Intentar traducir la pagina actual
-        if (mmu_traducir(ctx, jid, dir_logica_actual, tam_pagina, &dir_fisica_actual) == -1) {
-            // Page fault! Limpiamos y cortamos todo
+        int res_trad = mmu_traducir(ctx, jid, dir_logica_actual, tam_pagina, &dir_fisica_actual);
+        if (res_trad < 0) {
+            if (res_trad == MMU_ERROR_COMUNICACION) {
+                ctx->error_comunicacion = true;
+            }
+            // Page fault o error de comunicación: limpiamos y cortamos todo
             list_destroy_and_destroy_elements(lista_fisicas, free);
             return NULL; 
         }
@@ -96,6 +113,10 @@ static int solicitar_lectura_placa(t_contexto_core* ctx, uint32_t jid, t_list* f
     int op = recibir_operacion(ctx->socket_placa);
     if (op == LEER_MEMORIA) {
         t_buffer* resp = recibir_buffer(ctx->socket_placa);
+        if (resp == NULL) {
+            ctx->error_comunicacion = true;
+            return MMU_ERROR_COMUNICACION;
+        }
         t_buffer_reader* r = buffer_reader_create(resp);
         int total_leido = buffer_read_int(r);
         void* datos = buffer_read_stream(r, total_leido);
@@ -105,13 +126,14 @@ static int solicitar_lectura_placa(t_contexto_core* ctx, uint32_t jid, t_list* f
         buffer_destroy(resp);
         return 0;
     }
-    return -1;
+    ctx->error_comunicacion = true;
+    return MMU_ERROR_COMUNICACION;
 }
 
 int mmu_leer_memoria(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* dest) {
     uint32_t tam_pagina = ctx->tam_pagina;
     t_list* fisicas = traducir_rango_logico(ctx, jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return -1; // Page Fault
+    if (fisicas == NULL) return ctx->error_comunicacion ? MMU_ERROR_COMUNICACION : MMU_PAGE_FAULT;
     
     int res = solicitar_lectura_placa(ctx, jid, fisicas, dest);
     
@@ -140,19 +162,24 @@ static int solicitar_escritura_placa(t_contexto_core* ctx, uint32_t jid, t_list*
     int op = recibir_operacion(ctx->socket_placa);
     if (op == ESCRIBIR_MEMORIA) {
         t_buffer* resp = recibir_buffer(ctx->socket_placa);
+        if (resp == NULL) {
+            ctx->error_comunicacion = true;
+            return MMU_ERROR_COMUNICACION;
+        }
         t_buffer_reader* r = buffer_reader_create(resp);
         buffer_read_int(r); // ok
         buffer_reader_destroy(r);
         buffer_destroy(resp);
         return 0;
     }
-    return -1;
+    ctx->error_comunicacion = true;
+    return MMU_ERROR_COMUNICACION;
 }
 
 int mmu_escribir_memoria(t_contexto_core* ctx, uint32_t jid, uint32_t dir_logica, uint32_t size, void* src) {
     uint32_t tam_pagina = ctx->tam_pagina;
     t_list* fisicas = traducir_rango_logico(ctx, jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return -1; // Page Fault
+    if (fisicas == NULL) return ctx->error_comunicacion ? MMU_ERROR_COMUNICACION : MMU_PAGE_FAULT;
     
     int res = solicitar_escritura_placa(ctx, jid, fisicas, src);
     

@@ -8,6 +8,7 @@
 
 static void manejar_senal_salida(int sig) {
     (void)sig;
+    solicitar_cierre_core();
 }
 
 int main(int argc, char* argv[]) {

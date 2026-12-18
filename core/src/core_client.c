@@ -1,13 +1,29 @@
 #include "core_client.h"
 #include "core_handlers.h"
+#include <signal.h>
+
+static volatile sig_atomic_t core_ejecutando = 1;
+
+void solicitar_cierre_core(void) {
+    core_ejecutando = 0;
+}
+
+bool core_esta_ejecutando(void) {
+    return core_ejecutando != 0;
+}
 
 void iniciar_ciclo_y_esperar_fin(t_contexto_core* ctx) {
+    core_ejecutando = 1;
     log_info(ctx->logger, "Core listo y esperando dispatch del Planificador...");
     
-    while (1) {
+    while (core_esta_ejecutando()) {
         int op_code = recibir_operacion(ctx->socket_planificador);
         if (op_code <= 0) {
-            log_error(ctx->logger, "Planificador desconectado");
+            if (!core_esta_ejecutando()) {
+                log_info(ctx->logger, "Cierre de Core solicitado por señal");
+            } else {
+                log_error(ctx->logger, "Planificador desconectado");
+            }
             break;
         }
 

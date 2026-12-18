@@ -1,5 +1,6 @@
 #include "syscalls.h"
 #include "mmu.h"
+#include "core_client.h"
 
 // -------------------------------------------------------------
 // SYSCALLS NO BLOQUEANTES (El Core espera respuesta síncrona del Planificador)
@@ -30,6 +31,9 @@ int syscall_alloc(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx)
     buffer_destroy(buffer);
     
     int op_code = esperar_respuesta_planificador(ctx);
+    if (op_code <= 0 || !core_esta_ejecutando()) {
+        return DESALOJO_ERROR;
+    }
     if (op_code == OPERACION_SYSCALL_ALLOC_EXITOSO) {
         t_buffer* resp = recibir_buffer(ctx->socket_planificador);
         t_buffer_reader* r = buffer_reader_create(resp);
@@ -59,6 +63,9 @@ int syscall_free(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx) 
     buffer_destroy(buffer);
     
     int op_code = esperar_respuesta_planificador(ctx);
+    if (op_code <= 0 || !core_esta_ejecutando()) {
+        return DESALOJO_ERROR;
+    }
     if (op_code == OPERACION_SYSCALL_FREE_EXITOSO) {
         t_buffer* resp = recibir_buffer(ctx->socket_planificador);
         buffer_destroy(resp);
@@ -77,6 +84,9 @@ int syscall_init_job(t_instruccion* instr, t_job_actual* job, t_contexto_core* c
     buffer_destroy(buffer);
 
     int op_code = esperar_respuesta_planificador(ctx);
+    if (op_code <= 0 || !core_esta_ejecutando()) {
+        return DESALOJO_ERROR;
+    }
     if (op_code != OPERACION_SYSCALL_INIT_JOB_EXITOSO) {
         log_error(ctx->logger, "Error al crear Job desde INIT_JOB");
     }
@@ -100,7 +110,7 @@ int syscall_load_batch(t_instruccion* instr, t_job_actual* job, t_contexto_core*
     uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return DESALOJO_PAGE_FAULT; // Page fault
+    if (fisicas == NULL) return (ctx->error_comunicacion || !core_esta_ejecutando()) ? DESALOJO_ERROR : DESALOJO_PAGE_FAULT;
     
     job->syscall_fisicas = fisicas;
     strncpy(job->syscall_param, instr->parametro1, 255);
@@ -115,7 +125,7 @@ int syscall_label(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx)
     uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return DESALOJO_PAGE_FAULT; // Page fault
+    if (fisicas == NULL) return (ctx->error_comunicacion || !core_esta_ejecutando()) ? DESALOJO_ERROR : DESALOJO_PAGE_FAULT;
     
     job->syscall_fisicas = fisicas;
     job->syscall_param[0] = '\0'; // Not needed
@@ -130,7 +140,7 @@ int syscall_report(t_instruccion* instr, t_job_actual* job, t_contexto_core* ctx
     uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return DESALOJO_PAGE_FAULT; // Page fault
+    if (fisicas == NULL) return (ctx->error_comunicacion || !core_esta_ejecutando()) ? DESALOJO_ERROR : DESALOJO_PAGE_FAULT;
     
     job->syscall_fisicas = fisicas;
     job->syscall_param[0] = '\0';
@@ -145,7 +155,7 @@ int syscall_save_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_
     uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return DESALOJO_PAGE_FAULT; // Page fault
+    if (fisicas == NULL) return (ctx->error_comunicacion || !core_esta_ejecutando()) ? DESALOJO_ERROR : DESALOJO_PAGE_FAULT;
     
     job->syscall_fisicas = fisicas;
     strncpy(job->syscall_param, instr->parametro1, 255);
@@ -159,7 +169,7 @@ int syscall_load_checkpoint(t_instruccion* instr, t_job_actual* job, t_contexto_
     uint32_t tam_pagina = ctx->tam_pagina;
     
     t_list* fisicas = traducir_rango_logico(ctx, job->jid, dir_logica, size, tam_pagina);
-    if (fisicas == NULL) return DESALOJO_PAGE_FAULT; // Page fault
+    if (fisicas == NULL) return (ctx->error_comunicacion || !core_esta_ejecutando()) ? DESALOJO_ERROR : DESALOJO_PAGE_FAULT;
     
     job->syscall_fisicas = fisicas;
     strncpy(job->syscall_param, instr->parametro1, 255);
