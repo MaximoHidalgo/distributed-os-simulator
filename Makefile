@@ -1,7 +1,4 @@
-.PHONY: all run stop clean fueraLogs limpiar-prueba reset debug release test test-unitarios \
-        test-noop test-aritmetica test-jnz-cero test-jnz-salto test-loop \
-        test-contexto-a test-contexto-b test-corto test-registros-cero \
-        test-fifo test-rr test-rr2 test-multi1 test-multi2 test-cp2
+.PHONY: all run stop clean fueraLogs limpiar-prueba reset debug release test test-unitarios
 
 # Geometría XTerm en columnas x filas; se puede ajustar al ejecutar make.
 XTERM_GEOMETRY ?= 80x13
@@ -395,51 +392,3 @@ test-unitarios:
 	@echo "=================================================="
 	@echo "🎉 ¡Todos los tests unitarios pasaron con éxito! "
 	@echo "=================================================="
-
-# Reglas para ejecutar la suite oficial de pruebas del Checkpoint 2
-# Pruebas individuales (Escenario 01)
-test-noop:
-	./run_test_cp2.sh noop
-
-test-aritmetica:
-	./run_test_cp2.sh aritmetica
-
-test-jnz-cero:
-	./run_test_cp2.sh jnz-cero
-
-test-jnz-salto:
-	./run_test_cp2.sh jnz-salto
-
-test-loop:
-	./run_test_cp2.sh loop
-
-test-contexto-a:
-	./run_test_cp2.sh contexto-a
-
-test-contexto-b:
-	./run_test_cp2.sh contexto-b
-
-test-corto:
-	./run_test_cp2.sh corto
-
-test-registros-cero:
-	./run_test_cp2.sh registros-cero
-
-# Escenarios integrales (02 a 05)
-test-fifo:
-	./run_test_cp2.sh fifo
-
-test-rr:
-	./run_test_cp2.sh rr
-
-test-rr2:
-	./run_test_cp2.sh rr2
-
-test-multi1:
-	./run_test_cp2.sh multi1
-
-test-multi2:
-	./run_test_cp2.sh multi2
-
-test-cp2:
-	./run_test_cp2.sh 01 $(if $(SCRIPT),$(SCRIPT),01_noop.asm)
