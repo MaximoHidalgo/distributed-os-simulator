@@ -1,6 +1,24 @@
 #include "planificador_syscalls.h"
 #include "planificador_sched.h"
 #include "planificador_core.h"
+#include <sys/stat.h>
+
+static void asegurar_directorio_padre(const char* filepath) {
+    if (filepath == NULL) return;
+    char tmp[512];
+    snprintf(tmp, sizeof(tmp), "%s", filepath);
+    char* last_slash = strrchr(tmp, '/');
+    if (last_slash == NULL || last_slash == tmp) return;
+    *last_slash = '\0';
+    for (char* p = tmp + 1; *p != '\0'; p++) {
+        if (*p == '/') {
+            *p = '\0';
+            mkdir(tmp, 0775);
+            *p = '/';
+        }
+    }
+    mkdir(tmp, 0775);
+}
 void* hilo_servicio_loader(void* arg) {
     t_contexto_planificador* ctx = (t_contexto_planificador*)arg;
     char* path_datos = config_get_string_value(ctx->config, "PATH_DATOS");
@@ -218,6 +236,7 @@ void* hilo_servicio_logger(void* arg) {
             }
             pthread_mutex_unlock(&ctx->m_placa_sync);
             
+            asegurar_directorio_padre(path_reportes);
             FILE* f = fopen(path_reportes, "a");
             if (f) {
                 fprintf(f, "## (%d) - ", args->pcb->pid);
@@ -339,8 +358,13 @@ void* hilo_manejo_checkpoint(void* arg) {
         if (op_st == CHECKPOINT_OK) {
             log_info(ctx->logger, "## (%d) - SAVE_CHECKPOINT '%s' guardado exitosamente (%d bytes)", pcb->pid, args->param, total_leido);
         } else {
-            log_error(ctx->logger, "## (%d) - Error en SAVE_CHECKPOINT '%s': %s - Se finaliza el Job",
-                      pcb->pid, args->param, detalle_err);
+            if (op_st <= 0) {
+                log_error(ctx->logger, "## (%d) - Error en SAVE_CHECKPOINT '%s': %s - Se finaliza el Job",
+                          pcb->pid, args->param, detalle_err);
+            } else {
+                log_warning(ctx->logger, "## (%d) - Error en SAVE_CHECKPOINT '%s': %s - Se finaliza el Job",
+                            pcb->pid, args->param, detalle_err);
+            }
             finalizar_job = true;
             if (op_st <= 0) {
                 motivo_error = "ERROR_CONEXION_STORAGE";
@@ -425,8 +449,13 @@ void* hilo_manejo_checkpoint(void* arg) {
             free(buffer_mem);
             log_info(ctx->logger, "## (%d) - LOAD_CHECKPOINT '%s' cargado exitosamente (%d bytes)", pcb->pid, args->param, tam_checkpoint);
         } else {
-            log_error(ctx->logger, "## (%d) - Error en LOAD_CHECKPOINT '%s': %s - Se finaliza el Job",
-                      pcb->pid, args->param, detalle_err);
+            if (op_st <= 0) {
+                log_error(ctx->logger, "## (%d) - Error en LOAD_CHECKPOINT '%s': %s - Se finaliza el Job",
+                          pcb->pid, args->param, detalle_err);
+            } else {
+                log_warning(ctx->logger, "## (%d) - Error en LOAD_CHECKPOINT '%s': %s - Se finaliza el Job",
+                            pcb->pid, args->param, detalle_err);
+            }
             finalizar_job = true;
             motivo_error = (op_st <= 0) ? "ERROR_CONEXION_STORAGE" : "CHECKPOINT_INEXISTENTE";
         }
@@ -458,9 +487,14 @@ void* hilo_manejo_checkpoint(void* arg) {
         if (op_st == CHECKPOINT_OK) {
             log_info(ctx->logger, "## (%d) - DELETE_CHECKPOINT '%s' eliminado exitosamente", pcb->pid, args->param);
         } else {
-            // Según enunciado: fallo en DELETE_CHECKPOINT solo loguea error, NO finaliza el Job
-            log_error(ctx->logger, "## (%d) - Error en DELETE_CHECKPOINT '%s': %s (el Job continúa su ejecución)",
-                      pcb->pid, args->param, detalle_err);
+            // Según enunciado: fallo en DELETE_CHECKPOINT solo informa, NO finaliza el Job
+            if (op_st <= 0) {
+                log_error(ctx->logger, "## (%d) - Error en DELETE_CHECKPOINT '%s': %s (el Job continúa su ejecución)",
+                          pcb->pid, args->param, detalle_err);
+            } else {
+                log_warning(ctx->logger, "## (%d) - Error en DELETE_CHECKPOINT '%s': %s (el Job continúa su ejecución)",
+                            pcb->pid, args->param, detalle_err);
+            }
         }
         free(detalle_err);
     }
