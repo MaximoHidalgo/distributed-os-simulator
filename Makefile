@@ -1,4 +1,4 @@
-.PHONY: all run stop clean fueraLogs reset debug release test test-unitarios \
+.PHONY: all run stop clean fueraLogs limpiar-prueba reset debug release test test-unitarios \
         test-noop test-aritmetica test-jnz-cero test-jnz-salto test-loop \
         test-contexto-a test-contexto-b test-corto test-registros-cero \
         test-fifo test-rr test-rr2 test-multi1 test-multi2 test-cp2
@@ -84,6 +84,13 @@ fueraLogs:
 	@echo "Limpiando solo los archivos de log..."
 	-rm -f *.log */*.log "$(FINAL_TEST_ROOT)"/*.log
 	@echo "¡Logs eliminados!"
+
+# Regla para limpiar logs y datos temporales entre pruebas (sin borrar binarios ni configs)
+limpiar-prueba:
+	@echo "Limpiando logs y datos temporales de pruebas (sin tocar binarios ni configs)..."
+	-rm -f *.log */*.log "$(FINAL_TEST_ROOT)"/*.log
+	-rm -rf storage/data/* placa/data/* planificador/data/* "$(FINAL_TEST_ROOT)/runtime"/*
+	@echo "¡Entorno limpio para la próxima prueba!"
 
 # Regla para reiniciar el entorno: limpia compilados, elimina logs y recompila todo en orden
 reset:
