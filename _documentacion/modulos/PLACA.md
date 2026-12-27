@@ -32,7 +32,7 @@ Cuando un proceso solicita una operación de Entrada/Salida (ej. lectura desde S
 ## 2. Estructuras de Datos y Modelo Conceptual
 
 ### 2.1 Contexto Global de Placa (`t_contexto_placa`)
-Ubicación: [`placa/src/placa_utils.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_utils.h#L15-L48)
+Ubicación: [`placa/src/placa_utils.h`](../../placa/src/placa_utils.h#L15-L48)
 
 ```c
 typedef struct {
@@ -64,7 +64,7 @@ typedef struct {
 ```
 
 ### 2.2 Entrada de Tabla de Páginas (`t_pagina`)
-Ubicación: [`placa/src/placa_paginacion.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.h#L11-L21)
+Ubicación: [`placa/src/placa_paginacion.h`](../../placa/src/placa_paginacion.h#L11-L21)
 
 ```c
 typedef struct {
@@ -84,7 +84,7 @@ typedef struct {
 
 ## 3. Análisis Archivo por Archivo
 
-### 3.1 [`main.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/main.c)
+### 3.1 [`main.c`](../../placa/src/main.c)
 * **Qué hace**: Punto de entrada de Placa.
 * **Cómo lo hace**:
   1. Valida el paso de `./bin/placa <path_config>`.
@@ -94,7 +94,7 @@ typedef struct {
 
 ---
 
-### 3.2 [`placa_init.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_init.h) y [`placa_init.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_init.c)
+### 3.2 [`placa_init.h`](../../placa/src/placa_init.h) y [`placa_init.c`](../../placa/src/placa_init.c)
 * **Qué hace**: Lee la configuración, aloca la memoria principal simulada y prepara los bitmaps.
 * **Cómo lo hace**:
   - Extrae `TAM_MEMORIA`, `TAM_PAGINA`, `RETARDO_MEMORIA`, `ALGORITMO_REEMPLAZO`, `PATH_INSTRUCCIONES`, `PATH_OFFLOAD`, `TAM_OFFLOAD` y `RETARDO_OFFLOAD`.
@@ -105,7 +105,7 @@ typedef struct {
 
 ---
 
-### 3.3 [`placa_offload.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_offload.h) y [`placa_offload.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_offload.c)
+### 3.3 [`placa_offload.h`](../../placa/src/placa_offload.h) y [`placa_offload.c`](../../placa/src/placa_offload.c)
 * **Qué hace**: Administra el almacenamiento persistente secundario de páginas desalojadas.
 * **Cómo lo hace**:
   1. `inicializar_archivo_offload`: Abre o crea el archivo binario en `path_offload` en modo `"w+b"`, truncándolo a exactamente `tam_offload` bytes mediante `ftruncate()`.
@@ -121,7 +121,7 @@ typedef struct {
 
 ---
 
-### 3.4 [`placa_paginacion.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.h) y [`placa_paginacion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.c)
+### 3.4 [`placa_paginacion.h`](../../placa/src/placa_paginacion.h) y [`placa_paginacion.c`](../../placa/src/placa_paginacion.c)
 * **Qué hace**: Motor de paginación, tablas de páginas, reemplazos y resolución de Page Faults con exclusión mutua (`m_paginacion`).
 * **Cómo lo hace**:
   1. `crear_job_en_memoria(ctx, pid)`:
@@ -147,7 +147,7 @@ typedef struct {
 
 ---
 
-### 3.5 [`placa_handlers.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.h) y [`placa_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c)
+### 3.5 [`placa_handlers.h`](../../placa/src/placa_handlers.h) y [`placa_handlers.c`](../../placa/src/placa_handlers.c)
 * **Qué hace**: Atiende las peticiones binarias recibidas por red con sincronización de memoria RAM.
 * **Cómo lo hace**:
   - `procesar_pedir_tam_pagina`: Devuelve un entero de 4 bytes con `ctx->tam_pagina`.
@@ -159,7 +159,7 @@ typedef struct {
 
 ---
 
-### 3.6 [`placa_server.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_server.h) y [`placa_server.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_server.c)
+### 3.6 [`placa_server.h`](../../placa/src/placa_server.h) y [`placa_server.c`](../../placa/src/placa_server.c)
 * **Qué hace**: Servidor multihilo concurrente.
 * **Cómo lo hace**:
   - Abre el socket de escucha en `PUERTO_ESCUCHA`.
@@ -169,7 +169,7 @@ typedef struct {
 
 ---
 
-### 3.7 [`placa_consola.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_consola.h) y [`placa_consola.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_consola.c)
+### 3.7 [`placa_consola.h`](../../placa/src/placa_consola.h) y [`placa_consola.c`](../../placa/src/placa_consola.c)
 * **Qué hace**: Consola interactiva por teclado local.
 * **Cómo lo hace**:
   - Lee comandos mediante `readline()` o `fgets()`.
@@ -200,6 +200,6 @@ En el documento de consigna (`TP 2C2026 - EntrenadOS.pdf`, pág. 26):
   - `PATH_OFFLOAD`: Ruta del archivo binario de swap.
   - `TAM_OFFLOAD`: Tamaño máximo del archivo de offload (en bytes).
   - `RETARDO_OFFLOAD`: Tiempo de retardo en ms por cada acceso a swap.
-* **Tests Unitarios en [`placa/tests/`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests)**:
+* **Tests Unitarios en [`placa/tests/`](../../placa/tests)**:
   - 6 archivos de prueba correspondientes a los 6 `.c` del módulo.
   - 16 casos de prueba unitaria ejecutables con `make -C placa test` (16/16 éxitos).

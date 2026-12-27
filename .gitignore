@@ -69,10 +69,6 @@ data/
 bin/
 *.pdf
 *:Zone.Identifier
-Dockerfile.dev
-run_docker.ps1
-run_prueba_headless.sh
-run_prueba_visual.ps1
 
 # Evidencias de pruebas finales (permitir .log unicamente en esta carpeta)
 !evidencias_pruebas_finales_completas/

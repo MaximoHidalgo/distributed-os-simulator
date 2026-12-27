@@ -25,7 +25,7 @@ En el lado receptor, la convención estándar de recepción es:
 ### 1.2 Problema A: Envío de Opcodes Consecutivos hacia el Core en `manejar_alloc` y `manejar_free`
 
 #### Diagnóstico
-En [planificador/src/planificador_handlers.c](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c#L391), al responder al Core tras un pedido de reserva de memoria (`ALLOC`), se ejecutaba:
+En [planificador/src/planificador_handlers.c](../planificador/src/planificador_handlers.c#L391), al responder al Core tras un pedido de reserva de memoria (`ALLOC`), se ejecutaba:
 
 ```c
 // Código defectuoso anterior:
@@ -46,7 +46,7 @@ El flujo transmitido hacia el Core quedaba estructurado de la siguiente forma:
         4B                    4B                  4B                   4B
 ```
 
-#### Impacto en el Core ([core/src/syscalls.c](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/syscalls.c#L21-L25))
+#### Impacto en el Core ([core/src/syscalls.c](../core/src/syscalls.c#L21-L25))
 El Core procesa la respuesta de `ALLOC` con la siguiente secuencia:
 ```c
 int op_code = recibir_operacion(ctx->socket_planificador); // Consume HANDSHAKE_EXITOSO (4B)
@@ -83,7 +83,7 @@ Exactamente la misma corrección se aplicó a `manejar_free`:
 ### 1.3 Problema B: Desfasaje de Lectura de la Respuesta de Placa en `manejar_alloc`
 
 #### Diagnóstico
-En [placa/src/placa_handlers.c](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c#L238-L244), cuando la asignación de espacio es exitosa, Placa envía:
+En [placa/src/placa_handlers.c](../placa/src/placa_handlers.c#L238-L244), cuando la asignación de espacio es exitosa, Placa envía:
 ```c
 enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
 t_buffer* resp_buf = buffer_create();
@@ -115,7 +115,7 @@ Se agregó la lectura del código de operación del paquete enviado por Placa:
 
 #### Diagnóstico
 1. **En caso de memoria insuficiente en Placa**:
-   En [placa/src/placa_handlers.c](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c#L245-L247):
+   En [placa/src/placa_handlers.c](../placa/src/placa_handlers.c#L245-L247):
    ```c
    } else {
        enviar_codigo(socket_cliente, HANDSHAKE_FALLIDO);
@@ -131,7 +131,7 @@ Se agregó la lectura del código de operación del paquete enviado por Placa:
    }
    ```
 2. **En la liberación de espacio (`manejar_free`)**:
-   Placa ejecuta [procesar_liberar_espacio](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c#L253-L265) y finaliza con:
+   Placa ejecuta [procesar_liberar_espacio](../placa/src/placa_handlers.c#L253-L265) y finaliza con:
    ```c
    enviar_codigo(socket_cliente, HANDSHAKE_EXITOSO);
    ```
@@ -161,15 +161,15 @@ Se eliminaron las llamadas espurias a `recibir_buffer()` en las ramas donde el p
 ## 2. Exposición de Algoritmo de Reemplazo (`placa/src/placa_paginacion.h`)
 
 ### 2.1 Contexto y Diagnóstico
-En [placa/src/placa_paginacion.c](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.c#L248), la función encargada de seleccionar la página víctima según el algoritmo configurado es:
+En [placa/src/placa_paginacion.c](../placa/src/placa_paginacion.c#L248), la función encargada de seleccionar la página víctima según el algoritmo configurado es:
 
 ```c
 t_pagina* elegir_victima_reemplazo(t_contexto_placa* ctx);
 ```
 
-Esta función contenía visibilidad global (no estaba declarada como `static`), pero su prototipo no se encontraba declarado en [placa/src/placa_paginacion.h](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.h).
+Esta función contenía visibilidad global (no estaba declarada como `static`), pero su prototipo no se encontraba declarado en [placa/src/placa_paginacion.h](../placa/src/placa_paginacion.h).
 
-Para testear exhaustivamente los casos límite de reemplazo en [`placa/tests/test_placa_paginacion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_paginacion.c#L125-L175):
+Para testear exhaustivamente los casos límite de reemplazo en [`placa/tests/test_placa_paginacion.c`](../placa/tests/test_placa_paginacion.c#L125-L175):
 1. **LRU**: Validar que ignore páginas que se encuentren bloqueadas en memoria (`lockeada = true`) debido a una operación de I/O en progreso.
 2. **CLOCK-M**: Validar la secuencia de los 4 pasos teóricos (Uso=0, Mod=0 primero; luego Uso=0, Mod=1 reseteando Uso; etc.).
 
@@ -241,6 +241,6 @@ ERROR SUMMARY: 0 errors from 0 contexts
 
 | Archivo | Tipo de Cambio | Justificación |
 | :--- | :--- | :--- |
-| [`planificador/src/planificador_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c) | Corrección de protocolo | Evita envío de dobles opcodes a Core y lecturas de buffers inexistentes a Placa. Resuelve bloqueos en `recv()`. |
-| [`placa/src/placa_paginacion.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.h) | Exposición de prototipo | Permite probar unitariamente `elegir_victima_reemplazo` con algoritmos `LRU` y `CLOCK-M`. |
-| [`placa/tests/test_placa_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/tests/test_placa_handlers.c) | Limpieza de fixtures | Destrucción recursiva de elementos del diccionario para eliminar memory leaks en Valgrind. |
+| [`planificador/src/planificador_handlers.c`](../planificador/src/planificador_handlers.c) | Corrección de protocolo | Evita envío de dobles opcodes a Core y lecturas de buffers inexistentes a Placa. Resuelve bloqueos en `recv()`. |
+| [`placa/src/placa_paginacion.h`](../placa/src/placa_paginacion.h) | Exposición de prototipo | Permite probar unitariamente `elegir_victima_reemplazo` con algoritmos `LRU` y `CLOCK-M`. |
+| [`placa/tests/test_placa_handlers.c`](../placa/tests/test_placa_handlers.c) | Limpieza de fixtures | Destrucción recursiva de elementos del diccionario para eliminar memory leaks en Valgrind. |

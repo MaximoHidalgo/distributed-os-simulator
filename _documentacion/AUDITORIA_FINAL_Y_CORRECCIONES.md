@@ -139,8 +139,8 @@ Ejecutados sobre Ubuntu 24.04 (GCC + Valgrind 3.22.0):
 
 # Referencias
 
-- Enunciado oficial del Trabajo Práctico: [TP 2C2026 - EntrenadOS.pdf](../TP%202C2026%20-%20EntrenadOS.pdf)
-- Documento oficial de Pruebas Finales: [2c2026 - EntrenadOS - Pruebas.pdf](../2c2026%20-%20EntrenadOS%20-%20Pruebas.pdf)
+- Enunciado oficial del Trabajo Práctico: `TP 2C2026 - EntrenadOS.pdf` (material de la cátedra, no incluido en el repositorio)
+- Documento oficial de Pruebas Finales: `2c2026 - EntrenadOS - Pruebas.pdf` (material de la cátedra, no incluido en el repositorio)
 - Planificador:
   - [planificador_syscalls.c](../planificador/src/planificador_syscalls.c)
   - [planificador_handlers.c](../planificador/src/planificador_handlers.c)

@@ -34,7 +34,7 @@ Las instrucciones como `ALLOC`, `FREE`, `LOAD_BATCH`, `LABEL`, `REPORT` y `CHECK
 ## 2. Estructuras de Datos y Modelo Conceptual
 
 ### 2.1 Contexto del Core (`t_contexto_core`)
-Ubicación: [`core/src/estructuras_core.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/estructuras_core.h#L10-L18)
+Ubicación: [`core/src/estructuras_core.h`](../../core/src/estructuras_core.h#L10-L18)
 
 Mantiene el estado global del hilo/proceso del Core:
 ```c
@@ -50,7 +50,7 @@ typedef struct {
 ```
 
 ### 2.2 Job en Ejecución (`t_job_actual`)
-Ubicación: [`core/src/estructuras_core.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/estructuras_core.h#L20-L26)
+Ubicación: [`core/src/estructuras_core.h`](../../core/src/estructuras_core.h#L20-L26)
 
 Contiene la información temporal del proceso asignado en el ciclo actual:
 ```c
@@ -66,7 +66,7 @@ typedef struct {
 
 ## 3. Análisis Archivo por Archivo
 
-### 3.1 [`main.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/main.c)
+### 3.1 [`main.c`](../../core/src/main.c)
 * **Qué hace**: Punto de entrada del ejecutable.
 * **Cómo lo hace**:
   1. Valida los argumentos por línea de comandos: `./bin/core <path_config> <id_core>`.
@@ -76,7 +76,7 @@ typedef struct {
 
 ---
 
-### 3.2 [`core_init.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/core_init.h) y [`core_init.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/core_init.c)
+### 3.2 [`core_init.h`](../../core/src/core_init.h) y [`core_init.c`](../../core/src/core_init.c)
 * **Qué hace**: Carga la configuración, crea los logs y establece los sockets iniciales.
 * **Cómo lo hace**:
   - `validar_y_cargar_configuracion`: Lee `IP_PLANIFICADOR`, `PUERTO_PLANIFICADOR`, `IP_PLACA`, `PUERTO_PLACA` y `LOG_LEVEL`. Crea el archivo de log nombrado dinámicamente `CORE_<id>.log`.
@@ -85,7 +85,7 @@ typedef struct {
 
 ---
 
-### 3.3 [`core_client.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/core_client.h) y [`core_client.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/core_client.c)
+### 3.3 [`core_client.h`](../../core/src/core_client.h) y [`core_client.c`](../../core/src/core_client.c)
 * **Qué hace**: Bucle de despacho que espera órdenes del Planificador.
 * **Cómo lo hace**:
   - `iniciar_ciclo_y_esperar_fin`: Ejecuta un bucle bloqueante con `recibir_operacion(ctx->socket_planificador)`.
@@ -94,7 +94,7 @@ typedef struct {
 
 ---
 
-### 3.4 [`core_handlers.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/core_handlers.h) y [`core_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/core_handlers.c)
+### 3.4 [`core_handlers.h`](../../core/src/core_handlers.h) y [`core_handlers.c`](../../core/src/core_handlers.c)
 * **Qué hace**: Desempaqueta el mensaje de asignación de CPU.
 * **Cómo lo hace**:
   - `procesar_ejecutar_proceso`: Lee mediante `buffer_read_int` el JID y con `buffer_read_contexto` el estado íntegro de los 14 registros de CPU.
@@ -102,7 +102,7 @@ typedef struct {
 
 ---
 
-### 3.5 [`ciclo_instruccion.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/ciclo_instruccion.h) y [`ciclo_instruccion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/ciclo_instruccion.c)
+### 3.5 [`ciclo_instruccion.h`](../../core/src/ciclo_instruccion.h) y [`ciclo_instruccion.c`](../../core/src/ciclo_instruccion.c)
 * **Qué hace**: Orquestador central del ciclo de instrucción y manejo de interrupciones.
 * **Cómo lo hace**:
   1. `ejecutar_ciclo_de_instruccion(job, ctx)`:
@@ -126,7 +126,7 @@ typedef struct {
 
 ---
 
-### 3.6 [`instrucciones.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/instrucciones.h) y [`instrucciones.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/instrucciones.c)
+### 3.6 [`instrucciones.h`](../../core/src/instrucciones.h) y [`instrucciones.c`](../../core/src/instrucciones.c)
 * **Qué hace**: Tabla de despacho de instrucciones y rutinas de ejecución aritmética y de control.
 * **Cómo lo hace**:
   - `instruction_get_by_name`: Mapea nombres (ej. `"SET"`, `"SUM"`, `"SUB"`, `"JNZ"`, `"NOOP"`, `"EXIT"`, `"FORWARD"`, `"BACKWARD"`, `"UPDATE"`) a punteros a función `t_instr_handler`.
@@ -140,7 +140,7 @@ typedef struct {
 
 ---
 
-### 3.7 [`mmu.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/mmu.h) y [`mmu.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/mmu.c)
+### 3.7 [`mmu.h`](../../core/src/mmu.h) y [`mmu.c`](../../core/src/mmu.c)
 * **Qué hace**: Traduce direcciones lógicas a físicas y gestiona transferencias de bytes con Placa.
 * **Cómo lo hace**:
   1. `mmu_traducir`:
@@ -155,7 +155,7 @@ typedef struct {
 
 ---
 
-### 3.8 [`registros.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/registros.h) y [`registros.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/registros.c)
+### 3.8 [`registros.h`](../../core/src/registros.h) y [`registros.c`](../../core/src/registros.c)
 * **Qué hace**: Acceso tipado e independiente del layout a los registros del CPU.
 * **Cómo lo hace**:
   - `leer_registro`: Compara el nombre contra `"PC"`, `"AX"`, `"BX"`, `"CX"`, `"DX"`, `"P0"`..`"P5"`, `"E1"`..`"E3"` y retorna su valor `uint32_t`.
@@ -165,7 +165,7 @@ typedef struct {
 
 ---
 
-### 3.9 [`syscalls.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/syscalls.h) y [`syscalls.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/src/syscalls.c)
+### 3.9 [`syscalls.h`](../../core/src/syscalls.h) y [`syscalls.c`](../../core/src/syscalls.c)
 * **Qué hace**: Handlers para las instrucciones de tipo syscall del TP.
 * **Cómo lo hace**:
   - `syscall_alloc`: Solicita a Placa la asignación de un bloque contiguo de memoria. Si Placa tiene memoria disponible, escribe la dirección lógica base en el registro indicado por parámetro; si no hay espacio, desaloja con error de falta de memoria.
@@ -198,6 +198,6 @@ En el documento de consigna (`TP 2C2026 - EntrenadOS.pdf`, pág. 21):
   - `IP_PLACA`: IP del servidor Placa.
   - `PUERTO_PLACA`: Puerto de escucha de Placa.
   - `LOG_LEVEL`: Nivel de log (`DEBUG`, `INFO`, `WARNING`, `ERROR`).
-* **Tests Unitarios en [`core/tests/`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/core/tests)**:
+* **Tests Unitarios en [`core/tests/`](../../core/tests)**:
   - 8 archivos de prueba correspondientes a los 8 `.c` del módulo.
   - 31 casos de prueba unitaria ejecutables con `make -C core test` (31/31 éxitos).

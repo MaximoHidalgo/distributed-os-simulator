@@ -32,7 +32,7 @@ Las arquitecturas de memoria en C manejan alineación de estructuras (*padding*)
 ## 2. Estructuras de Datos y Modelos Conceptuales
 
 ### 2.1 Contexto de Ejecución (`t_contexto_ejecucion`)
-Ubicación: [`utils/src/utils/dominio/estructuras_comunes.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/dominio/estructuras_comunes.h#L6-L23)
+Ubicación: [`utils/src/utils/dominio/estructuras_comunes.h`](../../utils/src/utils/dominio/estructuras_comunes.h#L6-L23)
 
 Representa la imagen exacta de los registros internos de la CPU para un proceso (**Job**):
 ```c
@@ -45,7 +45,7 @@ typedef struct {
 ```
 
 ### 2.2 Buffers Dinámicos y Lectores
-Ubicación: [`utils/src/utils/protocolo/protocolo.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/protocolo/protocolo.h#L11-L22)
+Ubicación: [`utils/src/utils/protocolo/protocolo.h`](../../utils/src/utils/protocolo/protocolo.h#L11-L22)
 
 ```c
 typedef struct {
@@ -63,7 +63,7 @@ typedef struct {
 
 ## 3. Análisis Archivo por Archivo
 
-### 3.1 [`enum_general.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/dominio/enum_general.h)
+### 3.1 [`enum_general.h`](../../utils/src/utils/dominio/enum_general.h)
 * **Qué hace**: Define un espacio de nombres numérico unificado para todo el sistema distribuido.
 * **Cómo lo hace**:
   - **Identificadores de Módulo**: `CORE`, `PLACA`, `STORAGE`, `PLANIFICADOR`.
@@ -73,7 +73,7 @@ typedef struct {
 
 ---
 
-### 3.2 [`hello.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/hello/hello.h) y [`hello.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/hello/hello.c)
+### 3.2 [`hello.h`](../../utils/src/utils/hello/hello.h) y [`hello.c`](../../utils/src/utils/hello/hello.c)
 * **Qué hace**: Provee funciones auxiliares de inicialización de configuración, loggers estándar y protocolo de enlace inicial (**Handshake**) entre cualquier cliente y servidor.
 * **Cómo lo hace**:
   1. `preparacionConfig(t_config** config, char* path)`:
@@ -88,7 +88,7 @@ typedef struct {
 
 ---
 
-### 3.3 [`protocolo.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/protocolo/protocolo.h) y [`protocolo.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/protocolo/protocolo.c)
+### 3.3 [`protocolo.h`](../../utils/src/utils/protocolo/protocolo.h) y [`protocolo.c`](../../utils/src/utils/protocolo/protocolo.c)
 * **Qué hace**: Motor de serialización y deserialización que gestiona memoria dinámica mediante buffers contiguos y cursores seguros.
 * **Cómo lo hace**:
   1. `buffer_create()` / `buffer_destroy(t_buffer*)`:
@@ -110,7 +110,7 @@ typedef struct {
 
 ---
 
-### 3.4 [`sockets.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/sockets/sockets.h) y [`sockets.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/sockets/sockets.c)
+### 3.4 [`sockets.h`](../../utils/src/utils/sockets/sockets.h) y [`sockets.c`](../../utils/src/utils/sockets/sockets.c)
 * **Qué hace**: Capa de abstracción sobre las llamadas al sistema del subsistema de red de Linux (`sys/socket.h`, `netdb.h`).
 * **Cómo lo hace**:
   1. `abrir_conexion(char* puerto)` (Servidor):
@@ -145,12 +145,12 @@ El módulo `utils` cumple íntegramente este requisito al garantizar:
 
 ## 5. Compilación y Suite de Tests Unitarios
 
-* **Compilación**: El archivo [`utils/Makefile`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/Makefile) genera la biblioteca estática `lib/libutils.a` mediante:
+* **Compilación**: El archivo [`utils/Makefile`](../../utils/Makefile) genera la biblioteca estática `lib/libutils.a` mediante:
   ```bash
   make -C utils
   ```
 * **Tests Unitarios**:
-  - [`test_hello.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/tests/test_hello.c) (5 tests): Carga de config, inicialización de logs, handshake exitoso y fallido, corte abrupto.
-  - [`test_protocolo.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/tests/test_protocolo.c) (6 tests): Primitivas de buffer, enteros, cadenas, streams y contexto de registros.
-  - [`test_sockets.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/tests/test_sockets.c) (4 tests): Validación de descriptores, conexiones y manejo de sockets cerrados.
+  - [`test_hello.c`](../../utils/tests/test_hello.c) (5 tests): Carga de config, inicialización de logs, handshake exitoso y fallido, corte abrupto.
+  - [`test_protocolo.c`](../../utils/tests/test_protocolo.c) (6 tests): Primitivas de buffer, enteros, cadenas, streams y contexto de registros.
+  - [`test_sockets.c`](../../utils/tests/test_sockets.c) (4 tests): Validación de descriptores, conexiones y manejo de sockets cerrados.
   - **Ejecución**: `make -C utils test` (15/15 tests exitosos).

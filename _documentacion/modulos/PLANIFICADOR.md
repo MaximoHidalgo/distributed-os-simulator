@@ -61,7 +61,7 @@ Donde $R_n$ es la ráfaga real ejecutada en la última asignación de CPU.
 ## 2. Estructuras de Datos y Modelo Conceptual
 
 ### 2.1 Bloque de Control de Proceso (`t_pcb`)
-Ubicación: [`planificador/src/proceso.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.h#L40-L65)
+Ubicación: [`planificador/src/proceso.h`](../../planificador/src/proceso.h#L40-L65)
 
 Representa al proceso ante el Sistema Operativo:
 ```c
@@ -80,7 +80,7 @@ typedef struct {
 ```
 
 ### 2.2 Contexto Global del Planificador (`t_contexto_planificador`)
-Ubicación: [`planificador/src/estructuras_planificador.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/estructuras_planificador.h#L20-L55)
+Ubicación: [`planificador/src/estructuras_planificador.h`](../../planificador/src/estructuras_planificador.h#L20-L55)
 
 ```c
 typedef struct t_contexto_planificador {
@@ -129,7 +129,7 @@ typedef struct {
 
 ## 3. Análisis Archivo por Archivo
 
-### 3.1 [`main.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/main.c)
+### 3.1 [`main.c`](../../planificador/src/main.c)
 * **Qué hace**: Punto de arranque del módulo Planificador.
 * **Cómo lo hace**:
   1. Carga la configuración con `planificador_cargar_configuracion()`.
@@ -139,7 +139,7 @@ typedef struct {
 
 ---
 
-### 3.2 [`planificador_init.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_init.h) y [`planificador_init.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_init.c)
+### 3.2 [`planificador_init.h`](../../planificador/src/planificador_init.h) y [`planificador_init.c`](../../planificador/src/planificador_init.c)
 * **Qué hace**: Carga archivos de configuración e inicializa todas las listas y primitivas de sincronización.
 * **Cómo lo hace**:
   - `validar_y_cargar_configuracion`: Lee `PUERTO_ESCUCHA`, `IP_PLACA`, `PUERTO_PLACA`, `IP_STORAGE`, `PUERTO_STORAGE`, `ALGORITMO_PLANIFICACION`, `QUANTUM`, `HRRN_ALFA`, `ESTIMACION_INICIAL`, `GRADO_MULTIPROGRAMACION`.
@@ -150,7 +150,7 @@ typedef struct {
 
 ---
 
-### 3.3 [`proceso.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.h) y [`proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.c)
+### 3.3 [`proceso.h`](../../planificador/src/proceso.h) y [`proceso.c`](../../planificador/src/proceso.c)
 * **Qué hace**: Gestión del ciclo de vida del PCB, manipulación de colas y liberación total de memoria.
 * **Cómo lo hace**:
   - `crear_pcb(int pid)`: Aloca un `t_pcb`, pone el `estado = ESTADO_NEW`, inicializa el contador de quantum, pone los 14 registros de CPU en 0 e inicia los temporizadores con `temporal_create()`.
@@ -162,7 +162,7 @@ typedef struct {
 
 ---
 
-### 3.4 [`planificador_sched.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_sched.h) y [`planificador_sched.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_sched.c)
+### 3.4 [`planificador_sched.h`](../../planificador/src/planificador_sched.h) y [`planificador_sched.c`](../../planificador/src/planificador_sched.c)
 * **Qué hace**: Hilos planificadores de largo y corto plazo, cálculo de HRRN y dispatch a Cores libre de deadlocks.
 * **Cómo lo hace**:
   1. `hilo_largo_plazo`:
@@ -182,17 +182,17 @@ typedef struct {
 
 ---
 
-### 3.5 [`planificador_handlers.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.h) y [`planificador_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c)
+### 3.5 [`planificador_handlers.h`](../../planificador/src/planificador_handlers.h) y [`planificador_handlers.c`](../../planificador/src/planificador_handlers.c)
 * **Qué hace**: Atiende las señales y devoluciones de contexto emitidas por los Cores con exclusión mutua en red.
 * **Cómo lo hace**:
   - `manejar_fin_quantum`: Recibe el contexto actualizado del Job. Remueve el PCB de `cola_exec`, marca el Core como libre, actualiza la ráfaga real ejecutada, reencola el proceso al final de `cola_ready` y notifica con `sem_post(&ctx->sem_cores_libres)`.
   - `manejar_fin_proceso`: Pasa el PCB a `cola_exit`, libera el Core, notifica a Placa bajo `m_placa_sync` con `FINALIZAR_JOB` para desasignar marcos y estructuras de swap, imprime las métricas obligatorias del proceso y libera cupo de multiprogramación con `sem_post(&ctx->sem_multiprogramacion)`.
-  - `manejar_page_fault`: Pasa el PCB a `cola_blocked` y libera inmediatamente el Core (`sem_post(&ctx->sem_cores_libres)`). Lanza en paralelo un hilo [`hilo_resolver_page_fault`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c#L140-L177) que emite `RESOLVER_PAGE_FAULT` y aguarda la confirmación de Placa bajo `m_placa_sync`, devolviendo luego el PCB a `cola_ready` sin interferir con las peticiones de otros hilos.
+  - `manejar_page_fault`: Pasa el PCB a `cola_blocked` y libera inmediatamente el Core (`sem_post(&ctx->sem_cores_libres)`). Lanza en paralelo un hilo [`hilo_resolver_page_fault`](../../planificador/src/planificador_handlers.c#L140-L177) que emite `RESOLVER_PAGE_FAULT` y aguarda la confirmación de Placa bajo `m_placa_sync`, devolviendo luego el PCB a `cola_ready` sin interferir con las peticiones de otros hilos.
   - `manejar_syscalls_bloqueantes`: Despacha pedidos a los hilos de servicios o al subsistema de Storage según el código de operación recibido.
 
 ---
 
-### 3.6 [`planificador_syscalls.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_syscalls.h) y [`planificador_syscalls.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_syscalls.c)
+### 3.6 [`planificador_syscalls.h`](../../planificador/src/planificador_syscalls.h) y [`planificador_syscalls.c`](../../planificador/src/planificador_syscalls.c)
 * **Qué hace**: Hilo temporizador de Quantum y atención asíncrona de servicios I/O.
 * **Cómo lo hace**:
   - `hilo_timer_quantum`: Duerme durante `ctx->quantum * 1000` microsegundos. Al despertar, verifica bajo mutex si el proceso sigue ejecutando en ese core. En caso afirmativo, envía el código `FIN_QUANTUM` por el socket del Core para forzar la interrupción.
@@ -234,6 +234,6 @@ En el documento de consigna (`TP 2C2026 - EntrenadOS.pdf`, pág. 14):
   - `HRRN_ALFA`: Factor de ponderación alfa para la fórmula exponencial de HRRN.
   - `ESTIMACION_INICIAL`: Ráfaga inicial en ms asignada a los nuevos procesos.
   - `GRADO_MULTIPROGRAMACION`: Cantidad máxima de procesos activos en memoria.
-* **Tests Unitarios en [`planificador/tests/`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests)**:
+* **Tests Unitarios en [`planificador/tests/`](../../planificador/tests)**:
   - 7 archivos de prueba correspondientes a los 7 `.c` del módulo.
   - 17 casos de prueba unitaria ejecutables con `make -C planificador test` (17/17 éxitos).

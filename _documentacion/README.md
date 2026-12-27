@@ -1,13 +1,12 @@
 # Carpeta de Documentación del Proyecto (EntrenadOS)
 
-Bienvenido al repositorio central de documentación de **EntrenadOS** (`tp-2026-2c-el-anteultimo-paradigma`). Aquí se centraliza todo el material técnico, conceptual, arquitectónico y operativo del proyecto.
+Material técnico, conceptual, arquitectónico y operativo de **EntrenadOS**. Volver al [README principal](../README.es.md).
 
 ---
 
 ## 1. Documentación General del Sistema
 
 * **[`DOCUMENTACION_TECNICA.md`](./DOCUMENTACION_TECNICA.md)**: Manual técnico y conceptual general del sistema (diseño de Placa, Sockets, Planificador, Storage, compilación, Makefiles y suite de tests).
-* **[`GUIA_ESTUDIO_ORAL_COLOQUIO.md`](./GUIA_ESTUDIO_ORAL_COLOQUIO.md)**: Guía de estudio para el coloquio oral relacionando las 14 unidades teóricas de Sistemas Operativos con la implementación real del TP, trade-offs, flujos end-to-end y banco de preguntas frecuentes.
 * **[`GUIA_EJECUCION_PRUEBAS_FINALES.md`](./GUIA_EJECUCION_PRUEBAS_FINALES.md)**: Instructivo paso a paso para ejecutar las 6 pruebas finales en 4 PCs separadas (IPs, `make limpiar-prueba`, orden de arranque, dinámica en vivo y validaciones), además de ejecución local con `Makefile` y auditoría con Valgrind.
 * **[`RESOLUCION_TEORICA_PRUEBAS_FINALES.md`](./RESOLUCION_TEORICA_PRUEBAS_FINALES.md)**: Resolución analítica completa de las 6 pruebas oficiales (`sisoputnfrba/entrenados-pruebas`) con modelo de tiempos, órdenes de ejecución, diagramas de Gantt, evolución de memoria/FAT/Journal y salidas exactas de `reportes.log` para contrastar contra las evidencias reales.
 * **[`AUDITORIA_FINAL_Y_CORRECCIONES.md`](./AUDITORIA_FINAL_Y_CORRECCIONES.md)**: Informe integral de auditoría contra la consigna y las pruebas finales, bugs P0/P1/P2 corregidos, normalización de logs obligatorios y resultados de Valgrind y los 6 escenarios de entrega final.
@@ -15,7 +14,7 @@ Bienvenido al repositorio central de documentación de **EntrenadOS** (`tp-2026-
 * **[`DOCUMENTACION_TESTS.md`](./DOCUMENTACION_TESTS.md)**: Guía completa de la suite de pruebas unitarias (**CSpec**), reglas de generación 1:1, compatibilidad con IntelliSense, patrones de mocking y detalle de los 138 tests.
 * **[`CORRECCIONES_Y_AJUSTES_TESTS.md`](./CORRECCIONES_Y_AJUSTES_TESTS.md)**: Detalle técnico de las correcciones de simetría en el protocolo binario, visibilidad de prototipos y fixtures sin leaks motivados por la expansión de la suite.
 * **[`CONFIGURACIONES.md`](./CONFIGURACIONES.md)**: Guía de configuración para entornos de desarrollo locales vs la Máquina Virtual oficial.
-* **[`TP 2C2026 - EntrenadOS.pdf`](./TP%202C2026%20-%20EntrenadOS.pdf)**: Enunciado oficial de la cátedra de Sistemas Operativos (UTN FRBA).
+* **`TP 2C2026 - EntrenadOS.pdf` (material de la cátedra, no incluido en el repositorio)**: Enunciado oficial de la cátedra de Sistemas Operativos (UTN FRBA).
 
 ---
 

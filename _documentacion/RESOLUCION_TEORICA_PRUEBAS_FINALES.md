@@ -479,8 +479,8 @@ Sin importar en qué segundo exacto el evaluador conecte o mate un Core, al fina
 
 - Repositorio oficial de pruebas de la cátedra: [sisoputnfrba/entrenados-pruebas](https://github.com/sisoputnfrba/entrenados-pruebas)
 - Escenarios, scripts `.asm`, binarios `.bin` y configuraciones de entregas finales: [entregas_finales — sisoputnfrba/entrenados-pruebas](https://github.com/sisoputnfrba/entrenados-pruebas/tree/main/entregas_finales)
-- Documento oficial de pruebas finales: [2c2026 - EntrenadOS - Pruebas.pdf](../2c2026%20-%20EntrenadOS%20-%20Pruebas.pdf)
-- Enunciado oficial del Trabajo Práctico: [TP 2C2026 - EntrenadOS.pdf](../TP%202C2026%20-%20EntrenadOS.pdf)
+- Documento oficial de pruebas finales: `2c2026 - EntrenadOS - Pruebas.pdf` (material de la cátedra, no incluido en el repositorio)
+- Enunciado oficial del Trabajo Práctico: `TP 2C2026 - EntrenadOS.pdf` (material de la cátedra, no incluido en el repositorio)
 - Implementación de retardos, semántica de instrucciones y filesystem relevada en el repositorio:
   - Core y ciclo de instrucción: [instrucciones.c](../core/src/instrucciones.c), [mmu.c](../core/src/mmu.c), [ciclo_instruccion.c](../core/src/ciclo_instruccion.c)
   - Planificador y algoritmos: [planificador_sched.c](../planificador/src/planificador_sched.c), [planificador_syscalls.c](../planificador/src/planificador_syscalls.c)

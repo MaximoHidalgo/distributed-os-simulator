@@ -60,7 +60,7 @@ Al iniciar Storage, el módulo examina el archivo de Journal. Si detecta transac
 ## 2. Estructuras de Datos y Modelo Conceptual
 
 ### 2.1 Superbloque (`t_superbloque`)
-Ubicación: [`storage/src/filesystem.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/filesystem.h#L11-L16)
+Ubicación: [`storage/src/filesystem.h`](../../storage/src/filesystem.h#L11-L16)
 
 Reside en el **Bloque 0** del archivo de disco. Define la geometría y formato del medio:
 ```c
@@ -73,7 +73,7 @@ typedef struct __attribute__((packed)) {
 ```
 
 ### 2.2 Entrada de Directorio (`t_entrada_directorio`)
-Ubicación: [`storage/src/filesystem.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/filesystem.h#L18-L23)
+Ubicación: [`storage/src/filesystem.h`](../../storage/src/filesystem.h#L18-L23)
 
 Cada archivo de Checkpoint ocupa una entrada fija de 32 bytes en la tabla de directorio:
 ```c
@@ -94,7 +94,7 @@ typedef struct __attribute__((packed)) {
 
 ## 3. Análisis Archivo por Archivo
 
-### 3.1 [`main.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/main.c)
+### 3.1 [`main.c`](../../storage/src/main.c)
 * **Qué hace**: Punto de entrada del binario de Storage.
 * **Cómo lo hace**:
   1. Valida el paso del archivo de configuración: `./bin/storage <path_config>`.
@@ -103,7 +103,7 @@ typedef struct __attribute__((packed)) {
 
 ---
 
-### 3.2 [`storage_utils.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/storage_utils.h) y [`storage_utils.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/storage_utils.c)
+### 3.2 [`storage_utils.h`](../../storage/src/storage_utils.h) y [`storage_utils.c`](../../storage/src/storage_utils.c)
 * **Qué hace**: Carga configuraciones, vincula el Filesystem con el Journal y atiende conexiones del Planificador.
 * **Cómo lo hace**:
   1. `inicializar_entorno_storage`:
@@ -121,7 +121,7 @@ typedef struct __attribute__((packed)) {
 
 ---
 
-### 3.3 [`filesystem.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/filesystem.h) y [`filesystem.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/filesystem.c)
+### 3.3 [`filesystem.h`](../../storage/src/filesystem.h) y [`filesystem.c`](../../storage/src/filesystem.c)
 * **Qué hace**: Implementa la estructura del disco, lectura/escritura de bloques, asignación en la FAT y directorio.
 * **Cómo lo hace**:
   1. `filesystem_inicializar`:
@@ -156,7 +156,7 @@ typedef struct __attribute__((packed)) {
 
 ---
 
-### 3.4 [`journal.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/journal.h) y [`journal.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/journal.c)
+### 3.4 [`journal.h`](../../storage/src/journal.h) y [`journal.c`](../../storage/src/journal.c)
 * **Qué hace**: Motor de registro previo a la escritura (WAL) y reproducción tras caídas.
 * **Cómo lo hace**:
   1. `journal_inicializar`: Abre el archivo de texto en `path` en modo appending `"a+"`, inicializa el mutex `journal->mutex` y obtiene su file descriptor.
@@ -202,6 +202,6 @@ En el documento de consigna (`TP 2C2026 - EntrenadOS.pdf`, pág. 32):
   - `BLOQUES_DIRECTORIO`: Cantidad de bloques asignados a la tabla de directorio.
   - `RETARDO_ACCESO_BLOQUE`: Retardo en ms por cada lectura/escritura de bloque.
   - `RETARDO_COMMIT`: Retardo en ms al persistir el commit en el journal.
-* **Tests Unitarios en [`storage/tests/`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/tests)**:
+* **Tests Unitarios en [`storage/tests/`](../../storage/tests)**:
   - 3 archivos de prueba correspondientes a los 3 `.c` del módulo.
   - 9 casos de prueba unitaria ejecutables con `make -C storage test` (9/9 éxitos).

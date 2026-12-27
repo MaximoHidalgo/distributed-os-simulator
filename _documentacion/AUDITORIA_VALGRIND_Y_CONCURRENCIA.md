@@ -20,7 +20,7 @@ valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exi
 ### 1.2 Problemas Detectados y Soluciones Aplicadas
 
 #### A. Fuga en Estructuras del PCB (`t_pcb`)
-* **Archivo afectado**: [`planificador/src/proceso.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.h) y [`planificador/src/proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.c).
+* **Archivo afectado**: [`planificador/src/proceso.h`](../planificador/src/proceso.h) y [`planificador/src/proceso.c`](../planificador/src/proceso.c).
 * **Diagnóstico de Valgrind**:
   ```text
   ==207519== 720 bytes in 12 blocks are definitely lost in loss record 8 of 10
@@ -33,7 +33,7 @@ valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exi
   3. `pcb->times` (`t_registroDeTiempo*`), que a su vez contiene hasta 5 instancias de `t_temporal*` generadas con `temporal_create()` de las *commons*.
   Al destruir un proceso o finalizar un test haciendo `free(pcb)`, todos los temporizadores y subestructuras quedaban huérfanos en memoria.
 * **Solución Implementada**:
-  Se implementó un destructor profundo en [`proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.c#L136-L153):
+  Se implementó un destructor profundo en [`proceso.c`](../planificador/src/proceso.c#L136-L153):
   ```c
   void destruir_pcb(t_pcb* pcb) {
       if (pcb == NULL) return;
@@ -54,12 +54,12 @@ valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exi
       free(pcb);
   }
   ```
-  Se actualizaron todos los manejadores y tests ([`test_proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_proceso.c), [`test_planificador_sched.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_planificador_sched.c), [`test_planificador_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/tests/test_planificador_handlers.c)) para invocar a `destruir_pcb()`.
+  Se actualizaron todos los manejadores y tests ([`test_proceso.c`](../planificador/tests/test_proceso.c), [`test_planificador_sched.c`](../planificador/tests/test_planificador_sched.c), [`test_planificador_handlers.c`](../planificador/tests/test_planificador_handlers.c)) para invocar a `destruir_pcb()`.
 
 #### B. Fuga de Buffers de Red en Envíos de Paquetes
-* **Archivos afectados**: [`planificador/src/planificador_proceso_inicial.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_proceso_inicial.c#L13-L18) y [`planificador/src/planificador_server.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_server.c#L73-L81).
+* **Archivos afectados**: [`planificador/src/planificador_proceso_inicial.c`](../planificador/src/planificador_proceso_inicial.c#L13-L18) y [`planificador/src/planificador_server.c`](../planificador/src/planificador_server.c#L73-L81).
 * **Causa Raíz**:
-  En `comunicar_a_Core_proceso_inicial` e `iniciar_comunicacion_con_placa`, se invocaba a `enviar_paquete(socket, OP_CODE, buffer)`. En la biblioteca compartida [`utils/sockets/sockets.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/utils/src/utils/sockets/sockets.c), `enviar_paquete()` crea un buffer intermedio de serialización `to_send` y lo destruye internamente, pero **no destruye el buffer `payload` pasado como argumento**. El llamador es siempre responsable de destruirlo.
+  En `comunicar_a_Core_proceso_inicial` e `iniciar_comunicacion_con_placa`, se invocaba a `enviar_paquete(socket, OP_CODE, buffer)`. En la biblioteca compartida [`utils/sockets/sockets.c`](../utils/src/utils/sockets/sockets.c), `enviar_paquete()` crea un buffer intermedio de serialización `to_send` y lo destruye internamente, pero **no destruye el buffer `payload` pasado como argumento**. El llamador es siempre responsable de destruirlo.
 * **Solución Implementada**:
   Se incorporó `buffer_destroy(buffer);` inmediatamente posterior a la transmisión en ambos emisores.
 
@@ -87,7 +87,7 @@ Tras aplicar las correcciones, se ejecutó Valgrind sobre los 5 ejecutables de p
 ## 2. Detección y Resolución de Condiciones de Carrera y Deadlocks
 
 ### 2.1 Caso 1: Deadlock y Fuga de Permisos en Corto Plazo
-* **Archivo**: [`planificador/src/planificador_sched.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_sched.c#L34-L52).
+* **Archivo**: [`planificador/src/planificador_sched.c`](../planificador/src/planificador_sched.c#L34-L52).
 * **Función**: `void* hilo_corto_plazo(void* arg)`.
 * **Problema Teórico**: Auto-Deadlock e Inanición por Fuga de Semáforo.
 * **Análisis del Fallo**:
@@ -126,11 +126,11 @@ Tras aplicar las correcciones, se ejecutó Valgrind sobre los 5 ejecutables de p
 ---
 
 ### 2.2 Caso 2: Carrera de Socket TCP y Robo de Paquetes en Planificador $\leftrightarrow$ Placa
-* **Archivos**: [`planificador/src/planificador_server.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_server.c) y [`planificador/src/planificador_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c).
+* **Archivos**: [`planificador/src/planificador_server.c`](../planificador/src/planificador_server.c) y [`planificador/src/planificador_handlers.c`](../planificador/src/planificador_handlers.c).
 * **Problema Teórico**: Intercalado de flujos de bytes en sockets TCP compartidos (*Socket Demultiplexing Race*).
 * **Análisis del Fallo**:
   El Planificador mantenía una única conexión cliente hacia Placa (`ctx->socket_placa`). En dicha conexión concurrían dos patrones antagónicos:
-  1. Un hilo dedicado [`hilo_escuchar_placa`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_server.c#L88) bloqueado en un bucle continuo de `recibir_operacion(ctx->socket_placa)` a la espera de respuestas de `RESOLVER_PAGE_FAULT`.
+  1. Un hilo dedicado [`hilo_escuchar_placa`](../planificador/src/planificador_server.c#L88) bloqueado en un bucle continuo de `recibir_operacion(ctx->socket_placa)` a la espera de respuestas de `RESOLVER_PAGE_FAULT`.
   2. Múltiples hilos de atención a Cores (`manejar_alloc`, `manejar_free`) y de servicios (`hilo_servicio_loader`, `hilo_servicio_logger`) que enviaban una petición a Placa y hacían `recibir_operacion(ctx->socket_placa)` de inmediato.
   
   **La Condición de Carrera**:
@@ -140,7 +140,7 @@ Tras aplicar las correcciones, se ejecutó Valgrind sobre los 5 ejecutables de p
 * **Solución Arquitectónica Aplicada**:
   1. Se desactivó el bucle de escucha desincronizado de `hilo_escuchar_placa`.
   2. Se protegió toda transacción solicitud-respuesta con Placa mediante el mutex `m_placa_sync`.
-  3. Para no bloquear al Core durante la resolución de un Page Fault (que involucra retardos de disco en swap), `manejar_page_fault` delega la resolución a un hilo desacoplado [`hilo_resolver_page_fault`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/planificador_handlers.c#L140-L177):
+  3. Para no bloquear al Core durante la resolución de un Page Fault (que involucra retardos de disco en swap), `manejar_page_fault` delega la resolución a un hilo desacoplado [`hilo_resolver_page_fault`](../planificador/src/planificador_handlers.c#L140-L177):
      ```c
      static void* hilo_resolver_page_fault(void* arg) {
          t_pf_args* args = (t_pf_args*)arg;
@@ -172,12 +172,12 @@ Tras aplicar las correcciones, se ejecutó Valgrind sobre los 5 ejecutables de p
          return NULL;
      }
      ```
-  4. En [`proceso.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/planificador/src/proceso.c#L98-L101), se protegió la generación del próximo identificador (`next_jid++`) bajo el mutex `m_new`.
+  4. En [`proceso.c`](../planificador/src/proceso.c#L98-L101), se protegió la generación del próximo identificador (`next_jid++`) bajo el mutex `m_new`.
 
 ---
 
 ### 2.3 Caso 3: Concurrencia Multihilo en el Administrador de Memoria (`placa`)
-* **Archivos**: [`placa/src/placa_utils.h`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_utils.h#L55-L57), [`placa/src/placa_init.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_init.c#L69-L71), [`placa/src/placa_offload.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_offload.c), [`placa/src/placa_paginacion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.c), [`placa/src/placa_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c).
+* **Archivos**: [`placa/src/placa_utils.h`](../placa/src/placa_utils.h#L55-L57), [`placa/src/placa_init.c`](../placa/src/placa_init.c#L69-L71), [`placa/src/placa_offload.c`](../placa/src/placa_offload.c), [`placa/src/placa_paginacion.c`](../placa/src/placa_paginacion.c), [`placa/src/placa_handlers.c`](../placa/src/placa_handlers.c).
 * **Problema Teórico**: Corrupción de puntero de archivo compartido, carreras en tablas de páginas y colisiones en memoria física durante reemplazos.
 * **Análisis del Fallo**:
   En Placa, cada cliente que se conecta (múltiples Cores y el Planificador) es atendido en un hilo independiente creado con `pthread_create()`. No existía ningún mutex en `t_contexto_placa`, lo que generaba tres condiciones de carrera severas:
@@ -186,9 +186,9 @@ Tras aplicar las correcciones, se ejecutó Valgrind sobre los 5 ejecutables de p
   3. **Memoria Física (`memoria_principal`)**: Un hilo leyendo o escribiendo datos en RAM (`procesar_leer_memoria` / `procesar_escribir_memoria`) competía con el algoritmo de reemplazo (CLOCK-M / LRU), el cual podía desalojar el marco a disco o sobreescribir su contenido simultáneamente.
 * **Solución Implementada**:
   Se crearon e inicializaron tres niveles de mutexes bien diferenciados:
-  * `pthread_mutex_t m_offload_file`: Protege de forma estricta las operaciones `fseek` + `fread`/`fwrite` sobre el archivo binario de swap en [`placa_offload.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_offload.c).
-  * `pthread_mutex_t m_paginacion`: Protege las tablas de páginas, bitmap de marcos, lista de instrucciones y algoritmos de selección de víctimas en [`placa_paginacion.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.c) y [`placa_handlers.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c).
-  * `pthread_mutex_t m_memoria_ram`: Protege el bloque de memoria física `memoria_principal` durante lecturas/escrituras de Cores y transferencias de páginas en [`procesar_leer_memoria`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c#L160-L185), [`procesar_escribir_memoria`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_handlers.c#L190-L215) y [`reemplazar_pagina_en_ram`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/placa/src/placa_paginacion.c#L224-L240).
+  * `pthread_mutex_t m_offload_file`: Protege de forma estricta las operaciones `fseek` + `fread`/`fwrite` sobre el archivo binario de swap en [`placa_offload.c`](../placa/src/placa_offload.c).
+  * `pthread_mutex_t m_paginacion`: Protege las tablas de páginas, bitmap de marcos, lista de instrucciones y algoritmos de selección de víctimas en [`placa_paginacion.c`](../placa/src/placa_paginacion.c) y [`placa_handlers.c`](../placa/src/placa_handlers.c).
+  * `pthread_mutex_t m_memoria_ram`: Protege el bloque de memoria física `memoria_principal` durante lecturas/escrituras de Cores y transferencias de páginas en [`procesar_leer_memoria`](../placa/src/placa_handlers.c#L160-L185), [`procesar_escribir_memoria`](../placa/src/placa_handlers.c#L190-L215) y [`reemplazar_pagina_en_ram`](../placa/src/placa_paginacion.c#L224-L240).
   
   **Jerarquía de Bloqueo (Prevención de Deadlocks)**:
   $$\text{m\_paginacion} \longrightarrow \text{m\_memoria\_ram} \longrightarrow \text{m\_offload\_file}$$
@@ -197,7 +197,7 @@ Tras aplicar las correcciones, se ejecutó Valgrind sobre los 5 ejecutables de p
 ---
 
 ### 2.4 Caso 4: Atomicidad en el Motor de Journaling (`storage`)
-* **Archivo**: [`storage/src/journal.c`](file:///home/maximo/Documentos/Sistemas_Operativos/tp-2026-2c-el-anteultimo-paradigma/storage/src/journal.c#L49-L59).
+* **Archivo**: [`storage/src/journal.c`](../storage/src/journal.c#L49-L59).
 * **Problema Teórico**: Condición de carrera en generador de secuencia incremental (*Sequence ID Race*).
 * **Análisis del Fallo**:
   En el módulo Storage, el servidor atiende cada conexión cliente mediante un hilo independiente (`atender_cliente`). Cuando múltiples clientes realizaban operaciones con persistencia (e.g., guardar checkpoints concurrentes), invocaban a:

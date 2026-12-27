@@ -1,0 +1,33 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    ca-certificates \
+    libreadline-dev \
+    valgrind \
+    gdb \
+    iproute2 \
+    psmisc \
+    procps \
+    dos2unix \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instalar so-commons-library (UTN FRBA)
+RUN git clone --depth 1 https://github.com/sisoputnfrba/so-commons-library.git /tmp/so-commons-library \
+    && make -C /tmp/so-commons-library/src debug \
+    && make -C /tmp/so-commons-library/src install \
+    && rm -rf /tmp/so-commons-library
+
+# Instalar cspec (tests unitarios)
+RUN git clone --depth 1 https://github.com/mumuki/cspec.git /tmp/cspec \
+    && make -C /tmp/cspec \
+    && make -C /tmp/cspec install \
+    && rm -rf /tmp/cspec
+
+RUN ldconfig
+
+WORKDIR /tp
+CMD ["/bin/bash"]

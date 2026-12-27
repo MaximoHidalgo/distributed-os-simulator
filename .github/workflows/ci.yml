@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential libreadline-dev valgrind
+
+      - name: Install so-commons-library
+        run: |
+          git clone --depth 1 https://github.com/sisoputnfrba/so-commons-library.git /tmp/so-commons-library
+          make -C /tmp/so-commons-library/src debug
+          sudo make -C /tmp/so-commons-library/src install
+
+      - name: Install CSpec
+        run: |
+          git clone --depth 1 https://github.com/mumuki/cspec.git /tmp/cspec
+          make -C /tmp/cspec
+          sudo make -C /tmp/cspec install
+
+      - name: Refresh linker cache
+        run: sudo ldconfig
+
+      - name: Build all modules
+        run: make all
+
+      - name: Run unit tests
+        run: make test-unitarios
