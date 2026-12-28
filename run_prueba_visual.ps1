@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true, Position = 0)]
     [string]$Action,
     [double]$DelaySeconds = 2,
@@ -186,6 +186,157 @@ function Start-LiveContainer {
     }
 }
 
+function Resolve-CoreConfigPaths {
+    param(
+        [string]$CfgRelPath,
+        [string]$HostCfgDir,
+        [string]$ContainerCfgDir
+    )
+    $hostCoreCfgBase = Split-Path -Parent $HostCfgDir
+    if (-not (Test-Path (Join-Path $hostCoreCfgBase "core-1.config"))) {
+        return @{
+            HostBase      = $HostCfgDir
+            ContainerBase = $ContainerCfgDir
+        }
+    }
+    $parentRel = ($CfgRelPath -replace "/[^/]+$", "")
+    return @{
+        HostBase      = $hostCoreCfgBase
+        ContainerBase = "$FinalTestContainerRoot/$parentRel"
+    }
+}
+
+function Start-VisualScenarioCores {
+    param(
+        [string]$Container,
+        [string]$WindowId,
+        [string]$Title,
+        [string]$HostLogDir,
+        [string]$ContainerLogDir,
+        [string]$HostCoreCfgBase,
+        [string]$ContainerCoreCfgBase,
+        [int]$NumCores
+    )
+    for ($c = 1; $c -le $NumCores; $c++) {
+        $hostCoreCfg = Join-Path $HostCoreCfgBase "core-$c.config"
+        $containerCoreCfg = if (Test-Path $hostCoreCfg) { "$ContainerCoreCfgBase/core-$c.config" } else { "/tp/core/configs/core.config" }
+        $coreScript = New-ModuleLauncherScript `
+            -HostLogDir $HostLogDir -ContainerLogDir $ContainerLogDir `
+            -ScriptName "launch_core_$c.sh" -ScenarioTitle $Title -ModuleLabel "CORE $c" `
+            -ColorCode "32" -CommandLine "/tp/core/bin/core `"$containerCoreCfg`" $c" `
+            -LogFileName "core_$c.out"
+        $placement = switch ($c) {
+            1 { "right-split-h" }
+            2 { "split-v" }
+            default { "new-tab" }
+        }
+        Write-Host "[4/4] Abriendo terminal de CORE $c..." -ForegroundColor Green
+        Open-ModuleTerminal -Container $Container -WindowId $WindowId -ScenarioTitle $Title -ModuleLabel "CORE $c" -ContainerScriptPath $coreScript -Placement $placement
+        if ($c -lt $NumCores) {
+            Invoke-HumanPause -Message "Esperando antes de iniciar CORE $($c + 1)..."
+        }
+    }
+}
+
+function Try-SendAutoLabel {
+    param(
+        [string]$Container,
+        [string]$HostPlaniOut,
+        [string]$PlaniStdin,
+        [string[]]$AutoLabels,
+        [int]$LabelsSent
+    )
+    if ($LabelsSent -ge $AutoLabels.Count -or -not (Test-Path $HostPlaniOut)) {
+        return 0
+    }
+    $promptMatches = Select-String -Path $HostPlaniOut -Encoding UTF8 -Pattern "Ingrese 8 caracteres" -ErrorAction SilentlyContinue
+    $promptCount = if ($promptMatches) { @($promptMatches).Count } else { 0 }
+    if ($promptCount -le $LabelsSent) {
+        return 0
+    }
+    $label = $AutoLabels[$LabelsSent]
+    $typeDelay = if ($DelaySeconds -gt 0) { $DelaySeconds } else { 1 }
+    Write-Host ("[HUMANO] Prompt #{0} detectado -> esperando {1:0.#}s y escribiendo '{2}'" -f ($LabelsSent + 1), $typeDelay, $label) -ForegroundColor Yellow
+    Start-Sleep -Milliseconds ([int]($typeDelay * 1000))
+    docker exec $Container bash -c "printf '%s\n' '$label' > '$PlaniStdin'" | Out-Null
+    return [int][math]::Ceiling($typeDelay)
+}
+
+function Get-FinishedJobsCount {
+    param([string]$HostPlaniOut)
+    if (-not (Test-Path $HostPlaniOut)) {
+        return 0
+    }
+    $m = Select-String -Path $HostPlaniOut -Encoding UTF8 -Pattern "finalizó su ejecución" -ErrorAction SilentlyContinue
+    if ($m) { return @($m).Count }
+    return 0
+}
+
+function Wait-VisualScenarioCompletion {
+    param(
+        [string]$Container,
+        [string]$HostLogDir,
+        [string]$PlaniStdin,
+        [string[]]$AutoLabels,
+        [bool]$UseLabelFifo,
+        [int]$TimeoutSec,
+        [int]$ExpectedExits
+    )
+    $elapsed = 0
+    $labelsSent = 0
+    $lastFinished = -1
+    $hostPlaniOut = Join-Path $HostLogDir "planificador.out"
+
+    while ($elapsed -lt $TimeoutSec) {
+        if ($UseLabelFifo) {
+            $waited = Try-SendAutoLabel -Container $Container -HostPlaniOut $hostPlaniOut -PlaniStdin $PlaniStdin -AutoLabels $AutoLabels -LabelsSent $labelsSent
+            if ($waited -gt 0) {
+                $labelsSent++
+                $elapsed += $waited
+                continue
+            }
+        }
+
+        $finished = Get-FinishedJobsCount -HostPlaniOut $hostPlaniOut
+        if ($finished -ne $lastFinished) {
+            Write-Host "  Progreso: $finished/$ExpectedExits Jobs finalizados (${elapsed}s)" -ForegroundColor Gray
+            $lastFinished = $finished
+        }
+        if ($finished -ge $ExpectedExits) {
+            Write-Host "Completado: $finished/$ExpectedExits Jobs finalizados en ${elapsed}s." -ForegroundColor Green
+            Start-Sleep -Milliseconds 1500
+            return $true
+        }
+        Start-Sleep -Seconds 1
+        $elapsed++
+    }
+
+    Write-Host "[TIMEOUT] Se alcanzo el limite de ${TimeoutSec}s con $lastFinished/$ExpectedExits Jobs finalizados." -ForegroundColor Red
+    return $false
+}
+
+function Invoke-PostStorageLsCheck {
+    param(
+        [string]$Container,
+        [string]$WindowId,
+        [string]$Title,
+        [string]$HostLogDir,
+        [string]$ContainerLogDir,
+        [string]$ContainerCfgDir
+    )
+    Invoke-HumanPause -Message "Reiniciando STORAGE para verificar persistencia con LS..."
+    $lsFifo = "$ContainerLogDir/st_ls.in"
+    docker exec $Container bash -c "mkfifo '$lsFifo' && (sleep 2; printf 'LS\n'; sleep 2) > '$lsFifo' &" | Out-Null
+    $stLsScript = New-ModuleLauncherScript `
+        -HostLogDir $HostLogDir -ContainerLogDir $ContainerLogDir `
+        -ScriptName "launch_storage_ls.sh" -ScenarioTitle "$Title (Reinicio LS)" -ModuleLabel "STORAGE REINICIO + LS" `
+        -ColorCode "35" -CommandLine "/tp/storage/bin/storage `"$ContainerCfgDir/storage.config`"" `
+        -LogFileName "storage_reinicio_ls.out" -StdinRedirect $lsFifo
+    Open-ModuleTerminal -Container $Container -WindowId $WindowId -ScenarioTitle "$Title (LS)" -ModuleLabel "STORAGE LS" -ContainerScriptPath $stLsScript -Placement "new-tab"
+    Start-Sleep -Seconds 5
+    Stop-ModulesGracefully -Container $Container
+}
+
 function Invoke-VisualScenario {
     param(
         [string]$Title,
@@ -206,16 +357,8 @@ function Invoke-VisualScenario {
     $containerRuntimeDir = "$FinalTestContainerRoot/runtime/$RuntimeSub"
     $containerLogDir = "$containerRuntimeDir/logs_headless"
     $containerCfgDir = "$FinalTestContainerRoot/$CfgRelPath"
-
     $hostCfgDir = Join-Path $FinalTestHostRoot ($CfgRelPath -replace "/", "\")
-    $hostCoreCfgBase = Split-Path -Parent $hostCfgDir
-    if (-not (Test-Path (Join-Path $hostCoreCfgBase "core-1.config"))) {
-        $containerCoreCfgBase = $containerCfgDir
-        $hostCoreCfgBase = $hostCfgDir
-    } else {
-        $parentRel = ($CfgRelPath -replace "/[^/]+$", "")
-        $containerCoreCfgBase = "$FinalTestContainerRoot/$parentRel"
-    }
+    $corePaths = Resolve-CoreConfigPaths -CfgRelPath $CfgRelPath -HostCfgDir $hostCfgDir -ContainerCfgDir $containerCfgDir
 
     Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host " MODO VISUAL EN VIVO: $Title | Cores: $NumCores | Delay: ${DelaySeconds}s" -ForegroundColor Cyan
@@ -226,7 +369,6 @@ function Invoke-VisualScenario {
     try {
         docker exec $containerName bash -c "rm -rf '$containerRuntimeDir' && mkdir -p '$containerRuntimeDir/storage' '$containerLogDir'" | Out-Null
 
-        # Preparar FIFO para etiquetas en 03_servicios si no es modo manual -Interactive
         $useLabelFifo = ($AutoLabels.Count -gt 0 -and -not $Interactive)
         $planiStdin = ""
         if ($useLabelFifo) {
@@ -234,7 +376,6 @@ function Invoke-VisualScenario {
             docker exec $containerName bash -c "mkfifo '$planiStdin' && (sleep $($TimeoutSec + 60) > '$planiStdin') &" | Out-Null
         }
 
-        # 1. STORAGE
         $stScript = New-ModuleLauncherScript `
             -HostLogDir $hostLogDir -ContainerLogDir $containerLogDir `
             -ScriptName "launch_storage.sh" -ScenarioTitle $Title -ModuleLabel "STORAGE (puerto 8082)" `
@@ -245,7 +386,6 @@ function Invoke-VisualScenario {
         Wait-ContainerPort -Container $containerName -Port 8082 -ModuleName "STORAGE"
         Invoke-HumanPause -Message "Esperando antes de iniciar PLACA..."
 
-        # 2. PLACA
         $plScript = New-ModuleLauncherScript `
             -HostLogDir $hostLogDir -ContainerLogDir $containerLogDir `
             -ScriptName "launch_placa.sh" -ScenarioTitle $Title -ModuleLabel "PLACA (puerto 8081)" `
@@ -256,7 +396,6 @@ function Invoke-VisualScenario {
         Wait-ContainerPort -Container $containerName -Port 8081 -ModuleName "PLACA"
         Invoke-HumanPause -Message "Esperando antes de iniciar PLANIFICADOR..."
 
-        # 3. PLANIFICADOR
         $pnScript = New-ModuleLauncherScript `
             -HostLogDir $hostLogDir -ContainerLogDir $containerLogDir `
             -ScriptName "launch_planificador.sh" -ScenarioTitle $Title -ModuleLabel "PLANIFICADOR (puerto 8080)" `
@@ -267,26 +406,11 @@ function Invoke-VisualScenario {
         Wait-ContainerPort -Container $containerName -Port 8080 -ModuleName "PLANIFICADOR"
         Invoke-HumanPause -Message "Esperando antes de iniciar CORE 1..."
 
-        # 4. CORES
-        for ($c = 1; $c -le $NumCores; $c++) {
-            $hostCoreCfg = Join-Path $hostCoreCfgBase "core-$c.config"
-            if (Test-Path $hostCoreCfg) {
-                $containerCoreCfg = "$containerCoreCfgBase/core-$c.config"
-            } else {
-                $containerCoreCfg = "/tp/core/configs/core.config"
-            }
-            $coreScript = New-ModuleLauncherScript `
-                -HostLogDir $hostLogDir -ContainerLogDir $containerLogDir `
-                -ScriptName "launch_core_$c.sh" -ScenarioTitle $Title -ModuleLabel "CORE $c" `
-                -ColorCode "32" -CommandLine "/tp/core/bin/core `"$containerCoreCfg`" $c" `
-                -LogFileName "core_$c.out"
-            $placement = if ($c -eq 1) { "right-split-h" } elseif ($c -eq 2) { "split-v" } else { "new-tab" }
-            Write-Host "[4/4] Abriendo terminal de CORE $c..." -ForegroundColor Green
-            Open-ModuleTerminal -Container $containerName -WindowId $winId -ScenarioTitle $Title -ModuleLabel "CORE $c" -ContainerScriptPath $coreScript -Placement $placement
-            if ($c -lt $NumCores) {
-                Invoke-HumanPause -Message "Esperando antes de iniciar CORE $($c + 1)..."
-            }
-        }
+        Start-VisualScenarioCores `
+            -Container $containerName -WindowId $winId -Title $Title `
+            -HostLogDir $hostLogDir -ContainerLogDir $containerLogDir `
+            -HostCoreCfgBase $corePaths.HostBase -ContainerCoreCfgBase $corePaths.ContainerBase `
+            -NumCores $NumCores
 
         Write-Host ""
         Write-Host "Ejecutando en vivo (esperando $ExpectedExits Jobs finalizados o timeout ${TimeoutSec}s)..." -ForegroundColor White
@@ -294,65 +418,19 @@ function Invoke-VisualScenario {
             Write-Host "[MODO INTERACTIVO] Escribi las etiquetas directamente en el panel del PLANIFICADOR cuando te las pida." -ForegroundColor Yellow
         }
 
-        $elapsed = 0
-        $labelsSent = 0
-        $lastFinished = -1
-        $hostPlaniOut = Join-Path $hostLogDir "planificador.out"
-
-        while ($elapsed -lt $TimeoutSec) {
-            # Alimentar etiquetas simulando ritmo humano cuando aparece el prompt
-            if ($useLabelFifo -and $labelsSent -lt $AutoLabels.Count -and (Test-Path $hostPlaniOut)) {
-                $promptMatches = Select-String -Path $hostPlaniOut -Encoding UTF8 -Pattern "Ingrese 8 caracteres" -ErrorAction SilentlyContinue
-                $promptCount = if ($promptMatches) { @($promptMatches).Count } else { 0 }
-                if ($promptCount -gt $labelsSent) {
-                    $label = $AutoLabels[$labelsSent]
-                    $typeDelay = if ($DelaySeconds -gt 0) { $DelaySeconds } else { 1 }
-                    Write-Host ("[HUMANO] Prompt #{0} detectado -> esperando {1:0.#}s y escribiendo '{2}'" -f ($labelsSent + 1), $typeDelay, $label) -ForegroundColor Yellow
-                    Start-Sleep -Milliseconds ([int]($typeDelay * 1000))
-                    docker exec $containerName bash -c "printf '%s\n' '$label' > '$planiStdin'" | Out-Null
-                    $labelsSent++
-                    $elapsed += [int][math]::Ceiling($typeDelay)
-                    continue
-                }
-            }
-
-            $finished = 0
-            if (Test-Path $hostPlaniOut) {
-                $m = Select-String -Path $hostPlaniOut -Encoding UTF8 -Pattern "finalizó su ejecución" -ErrorAction SilentlyContinue
-                $finished = if ($m) { @($m).Count } else { 0 }
-            }
-            if ($finished -ne $lastFinished) {
-                Write-Host "  Progreso: $finished/$ExpectedExits Jobs finalizados (${elapsed}s)" -ForegroundColor Gray
-                $lastFinished = $finished
-            }
-            if ($finished -ge $ExpectedExits) {
-                Write-Host "Completado: $finished/$ExpectedExits Jobs finalizados en ${elapsed}s." -ForegroundColor Green
-                Start-Sleep -Milliseconds 1500
-                break
-            }
-            Start-Sleep -Seconds 1
-            $elapsed++
-        }
-
-        if ($lastFinished -lt $ExpectedExits) {
-            Write-Host "[TIMEOUT] Se alcanzo el limite de ${TimeoutSec}s con $lastFinished/$ExpectedExits Jobs finalizados." -ForegroundColor Red
-        }
+        Wait-VisualScenarioCompletion `
+            -Container $containerName -HostLogDir $hostLogDir -PlaniStdin $planiStdin `
+            -AutoLabels $AutoLabels -UseLabelFifo $useLabelFifo `
+            -TimeoutSec $TimeoutSec -ExpectedExits $ExpectedExits | Out-Null
 
         Write-Host "Cerrando modulos ordenadamente (SIGTERM)..." -ForegroundColor Cyan
         Stop-ModulesGracefully -Container $containerName
 
         if ($PostStorageLs) {
-            Invoke-HumanPause -Message "Reiniciando STORAGE para verificar persistencia con LS..."
-            $lsFifo = "$containerLogDir/st_ls.in"
-            docker exec $containerName bash -c "mkfifo '$lsFifo' && (sleep 2; printf 'LS\n'; sleep 2) > '$lsFifo' &" | Out-Null
-            $stLsScript = New-ModuleLauncherScript `
+            Invoke-PostStorageLsCheck `
+                -Container $containerName -WindowId $winId -Title $Title `
                 -HostLogDir $hostLogDir -ContainerLogDir $containerLogDir `
-                -ScriptName "launch_storage_ls.sh" -ScenarioTitle "$Title (Reinicio LS)" -ModuleLabel "STORAGE REINICIO + LS" `
-                -ColorCode "35" -CommandLine "/tp/storage/bin/storage `"$containerCfgDir/storage.config`"" `
-                -LogFileName "storage_reinicio_ls.out" -StdinRedirect $lsFifo
-            Open-ModuleTerminal -Container $containerName -WindowId $winId -ScenarioTitle "$Title (LS)" -ModuleLabel "STORAGE LS" -ContainerScriptPath $stLsScript -Placement "new-tab"
-            Start-Sleep -Seconds 5
-            Stop-ModulesGracefully -Container $containerName
+                -ContainerCfgDir $containerCfgDir
         }
 
         $reportesPath = Join-Path $hostRuntimeDir "reportes.log"

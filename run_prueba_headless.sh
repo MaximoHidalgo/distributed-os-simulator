@@ -4,10 +4,15 @@ set -euo pipefail
 ROOT_DIR="/tp"
 FINAL_TEST_ROOT="$ROOT_DIR/pruebasARealizar/entrenados-pruebas-main/entregas_finales"
 MODULE_START_DELAY="${MODULE_START_DELAY:-2}"
+readonly SEP="============================================================"
+readonly EXIT_PATTERN="finalizó su ejecución"
+readonly SCRIPT_PLANIFICACION="PLANIFICACION.asm"
+readonly SCRIPT_SERVICIOS="SERVICIOS.asm"
+readonly SCRIPT_MEMORIA="MEMORIA.asm"
 
 human_pause() {
     local msg="$1"
-    if [ "$MODULE_START_DELAY" != "0" ]; then
+    if [[ "$MODULE_START_DELAY" != "0" ]]; then
         echo "[Pausa humana ${MODULE_START_DELAY}s] $msg"
         sleep "$MODULE_START_DELAY"
     fi
@@ -23,7 +28,7 @@ wait_port() {
         fi
         sleep 0.25
     done
-    echo "ERROR: $name no levantó en el puerto $port"
+    echo "ERROR: $name no levantó en el puerto $port" >&2
     return 1
 }
 
@@ -47,14 +52,14 @@ run_scenario() {
     rm -rf "$runtime_dir"
     mkdir -p "$runtime_dir/storage" "$log_dir"
 
-    echo "============================================================"
+    echo "$SEP"
     echo " Escenario: $name | Script: $script_asm | Cores: $num_cores"
-    echo "============================================================"
+    echo "$SEP"
 
     cd "$FINAL_TEST_ROOT"
 
     "$ROOT_DIR/storage/bin/storage" "$cfg_dir/storage.config" >"$log_dir/storage.out" 2>&1 &
-    local pid_storage=$!
+
     wait_port 8082 "STORAGE"
     human_pause "Iniciando PLACA..."
 
@@ -63,7 +68,7 @@ run_scenario() {
     wait_port 8081 "PLACA"
     human_pause "Iniciando PLANIFICADOR..."
 
-    if [ -n "$stdin_data" ]; then
+    if [[ -n "$stdin_data" ]]; then
         (printf "%b" "$stdin_data"; sleep "$timeout_sec") | "$ROOT_DIR/planificador/bin/planificador" "$cfg_dir/planificador.config" "$script_asm" >"$log_dir/planificador.out" 2>&1 &
     else
         "$ROOT_DIR/planificador/bin/planificador" "$cfg_dir/planificador.config" "$script_asm" >"$log_dir/planificador.out" 2>&1 &
@@ -74,35 +79,35 @@ run_scenario() {
 
     local core_cfg_base
     core_cfg_base="$(dirname "$cfg_dir")"
-    if [ ! -f "$core_cfg_base/core-1.config" ]; then
+    if [[ ! -f "$core_cfg_base/core-1.config" ]]; then
         core_cfg_base="$cfg_dir"
     fi
 
     for i in $(seq 1 "$num_cores"); do
         local ccfg="$core_cfg_base/core-$i.config"
-        if [ ! -f "$ccfg" ]; then
+        if [[ ! -f "$ccfg" ]]; then
             ccfg="$ROOT_DIR/core/configs/core.config"
         fi
         "$ROOT_DIR/core/bin/core" "$ccfg" "$i" >"$log_dir/core_$i.out" 2>&1 &
-        if [ "$i" -lt "$num_cores" ]; then
+        if [[ "$i" -lt "$num_cores" ]]; then
             human_pause "Iniciando CORE $((i + 1))..."
         fi
     done
 
     echo "Ejecutando (esperando $expected_exits Jobs finalizados o timeout ${timeout_sec}s)..."
     local elapsed=0
-    while [ "$elapsed" -lt "$timeout_sec" ]; do
+    while [[ "$elapsed" -lt "$timeout_sec" ]]; do
         if ! kill -0 "$pid_placa" 2>/dev/null; then
-            echo "ERROR: PLACA murió inesperadamente!"
+            echo "ERROR: PLACA murió inesperadamente!" >&2
             break
         fi
         if ! kill -0 "$pid_plani" 2>/dev/null; then
-            echo "ERROR: PLANIFICADOR murió inesperadamente!"
+            echo "ERROR: PLANIFICADOR murió inesperadamente!" >&2
             break
         fi
         local finished
-        finished=$(grep -c "finalizó su ejecución" "$log_dir/planificador.out" 2>/dev/null || true)
-        if [ "$finished" -ge "$expected_exits" ]; then
+        finished=$(grep -c "$EXIT_PATTERN" "$log_dir/planificador.out" 2>/dev/null || true)
+        if [[ "$finished" -ge "$expected_exits" ]]; then
             echo "Completado: $finished/$expected_exits Jobs finalizados en ${elapsed}s."
             sleep 1
             break
@@ -125,7 +130,7 @@ run_scenario() {
     echo ""
     echo "================ LOG CORE 1 (últimas 25 líneas) ================"
     tail -n 25 "$log_dir/core_1.out"
-    if [ -f "$runtime_dir/reportes.log" ]; then
+    if [[ -f "$runtime_dir/reportes.log" ]]; then
         echo ""
         echo "================ REPORTES.LOG ================"
         cat "$runtime_dir/reportes.log"
@@ -147,9 +152,9 @@ run_journal_test() {
     rm -rf "$runtime_dir"
     mkdir -p "$runtime_dir/storage" "$log_dir"
 
-    echo "============================================================"
+    echo "$SEP"
     echo " Escenario: 05_journal Corte $mode | Trigger: $trigger"
-    echo "============================================================"
+    echo "$SEP"
 
     cd "$FINAL_TEST_ROOT"
 
@@ -172,8 +177,8 @@ run_journal_test() {
         fi
         sleep 0.25
     done
-    if [ "$triggered" -eq 0 ]; then
-        echo "ERROR: No se detectó el trigger '$trigger' en Storage!"
+    if [[ "$triggered" -eq 0 ]]; then
+        echo "ERROR: No se detectó el trigger '$trigger' en Storage!" >&2
         cat "$log_dir/st1.out"
         return 1
     fi
@@ -191,7 +196,7 @@ run_journal_test() {
     "$ROOT_DIR/core/bin/core" "$FINAL_TEST_ROOT/escenarios/05_journal/configs/core-1.config" 1 >"$log_dir/co2.out" 2>&1 &
 
     for _ in $(seq 1 120); do
-        if grep -q "finalizó su ejecución" "$log_dir/pn2.out" 2>/dev/null; then
+        if grep -q "$EXIT_PATTERN" "$log_dir/pn2.out" 2>/dev/null; then
             sleep 0.5
             break
         fi
@@ -209,7 +214,7 @@ run_journal_test() {
     wait "$pid_st3" 2>/dev/null || true
     cat "$log_dir/st3.out"
     echo "================ [Corte $mode] REPORTES.LOG ================"
-    if [ -f "$runtime_dir/reportes.log" ]; then
+    if [[ -f "$runtime_dir/reportes.log" ]]; then
         cat "$runtime_dir/reportes.log"
     else
         echo "(sin reportes.log)"
@@ -235,9 +240,9 @@ run_valgrind_scenario() {
     rm -rf "$cfg_rt"
     mkdir -p "$cfg_rt/storage"
 
-    echo "============================================================"
+    echo "$SEP"
     echo " VALGRIND 4-MODULOS: $name"
-    echo "============================================================"
+    echo "$SEP"
 
     cd "$FINAL_TEST_ROOT"
 
@@ -251,7 +256,7 @@ run_valgrind_scenario() {
     local pid_pl=$!
     wait_port 8081 "PLACA(VG)"
 
-    if [ -n "$stdin_data" ]; then
+    if [[ -n "$stdin_data" ]]; then
         printf "%b" "$stdin_data" > "$log_dir/plani_stdin.txt"
         valgrind $vg_opts --log-file="$log_dir/vg_plani.log" "$ROOT_DIR/planificador/bin/planificador" "$cfg_dir/planificador.config" "$script_asm" < "$log_dir/plani_stdin.txt" >"$log_dir/plani.out" 2>&1 &
     else
@@ -262,14 +267,14 @@ run_valgrind_scenario() {
 
     local core_cfg_base
     core_cfg_base="$(dirname "$cfg_dir")"
-    if [ ! -f "$core_cfg_base/core-1.config" ]; then
+    if [[ ! -f "$core_cfg_base/core-1.config" ]]; then
         core_cfg_base="$cfg_dir"
     fi
 
     local pids_core=()
     for i in $(seq 1 "$num_cores"); do
         local ccfg="$core_cfg_base/core-$i.config"
-        if [ ! -f "$ccfg" ]; then
+        if [[ ! -f "$ccfg" ]]; then
             ccfg="$ROOT_DIR/core/configs/core.config"
         fi
         valgrind $vg_opts --log-file="$log_dir/vg_core_$i.log" "$ROOT_DIR/core/bin/core" "$ccfg" "$i" < /dev/null >"$log_dir/core_$i.out" 2>&1 &
@@ -278,10 +283,10 @@ run_valgrind_scenario() {
     done
 
     local elapsed=0
-    while [ "$elapsed" -lt "$timeout_sec" ]; do
+    while [[ "$elapsed" -lt "$timeout_sec" ]]; do
         local finished
-        finished=$(grep -c "finalizó su ejecución" "$log_dir/plani.out" 2>/dev/null || true)
-        if [ "$finished" -ge "$expected_exits" ]; then
+        finished=$(grep -c "$EXIT_PATTERN" "$log_dir/plani.out" 2>/dev/null || true)
+        if [[ "$finished" -ge "$expected_exits" ]]; then
             echo "Completado: $finished/$expected_exits Jobs en ${elapsed}s."
             sleep 1
             break
@@ -317,22 +322,22 @@ case "$CMD" in
         make test-unitarios
         ;;
     plani_fifo)
-        run_scenario "01_planificacion (FIFO)" "01_planificacion_fifo" "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/FIFO" "PLANIFICACION.asm" 1 180 4
+        run_scenario "01_planificacion (FIFO)" "01_planificacion_fifo" "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/FIFO" "$SCRIPT_PLANIFICACION" 1 180 4
         ;;
     plani_rr)
-        run_scenario "01_planificacion (RR)" "01_planificacion_rr" "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/RR" "PLANIFICACION.asm" 1 180 4
+        run_scenario "01_planificacion (RR)" "01_planificacion_rr" "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/RR" "$SCRIPT_PLANIFICACION" 1 180 4
         ;;
     plani_hrrn)
-        run_scenario "01_planificacion (HRRN)" "01_planificacion_hrrn" "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/HRRN" "PLANIFICACION.asm" 1 180 4
+        run_scenario "01_planificacion (HRRN)" "01_planificacion_hrrn" "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/HRRN" "$SCRIPT_PLANIFICACION" 1 180 4
         ;;
     memoria_lru)
-        run_scenario "02_memoria (LRU)" "02_memoria_lru" "$FINAL_TEST_ROOT/escenarios/02_memoria/configs/LRU" "MEMORIA.asm" 2 300 3
+        run_scenario "02_memoria (LRU)" "02_memoria_lru" "$FINAL_TEST_ROOT/escenarios/02_memoria/configs/LRU" "$SCRIPT_MEMORIA" 2 300 3
         ;;
     memoria_clockm)
-        run_scenario "02_memoria (CLOCK-M)" "02_memoria_clockm" "$FINAL_TEST_ROOT/escenarios/02_memoria/configs/CLOCK-M" "MEMORIA.asm" 2 300 3
+        run_scenario "02_memoria (CLOCK-M)" "02_memoria_clockm" "$FINAL_TEST_ROOT/escenarios/02_memoria/configs/CLOCK-M" "$SCRIPT_MEMORIA" 2 300 3
         ;;
     servicios)
-        run_scenario "03_servicios" "03_servicios" "$FINAL_TEST_ROOT/escenarios/03_servicios/configs" "SERVICIOS.asm" 2 150 4 "PERRO001\nGATO0002\nLORO0003\n"
+        run_scenario "03_servicios" "03_servicios" "$FINAL_TEST_ROOT/escenarios/03_servicios/configs" "$SCRIPT_SERVICIOS" 2 150 4 "PERRO001\nGATO0002\nLORO0003\n"
         ;;
     storage_checkpoints)
         run_scenario "04_storage (Checkpoints)" "04_storage_checkpoints" "$FINAL_TEST_ROOT/escenarios/04_storage/configs/checkpoints" "ST_ENTRENAR.asm" 1 260 3
@@ -362,9 +367,9 @@ case "$CMD" in
         mkdir -p "$runtime_dir/storage" "$log_dir"
         cd "$FINAL_TEST_ROOT"
 
-        echo "============================================================"
+        echo "$SEP"
         echo " Escenario: 06_estabilidad (Dinámica de Cores + INFO + LS)"
-        echo "============================================================"
+        echo "$SEP"
         fifo_pl="$log_dir/placa.in"
         fifo_st="$log_dir/storage.in"
         mkfifo "$fifo_pl" "$fifo_st"
@@ -409,9 +414,9 @@ case "$CMD" in
         "$ROOT_DIR/core/bin/core" "$cfg_dir/core-4.config" 4 >"$log_dir/core_4.out" 2>&1 &
 
         elapsed=0
-        while [ "$elapsed" -lt 660 ]; do
-            finished=$(grep -c "finalizó su ejecución" "$log_dir/planificador.out" 2>/dev/null || true)
-            if [ "$finished" -ge 13 ]; then
+        while [[ "$elapsed" -lt 660 ]]; do
+            finished=$(grep -c "$EXIT_PATTERN" "$log_dir/planificador.out" 2>/dev/null || true)
+            if [[ "$finished" -ge 13 ]]; then
                 echo "Completado: $finished/13 Jobs finalizados en ${elapsed}s."
                 sleep 1
                 break
@@ -451,7 +456,7 @@ case "$CMD" in
         "$ROOT_DIR/placa/bin/placa" "$cfg_dir/placa.config" >"$log_dir/placa.out" 2>&1 &
         pid_pl=$!
         wait_port 8081 "PLACA"
-        "$ROOT_DIR/planificador/bin/planificador" "$cfg_dir/planificador.config" "MEMORIA.asm" >"$log_dir/planificador.out" 2>&1 &
+        "$ROOT_DIR/planificador/bin/planificador" "$cfg_dir/planificador.config" "$SCRIPT_MEMORIA" >"$log_dir/planificador.out" 2>&1 &
         pid_pn=$!
         wait_port 8080 "PLANIFICADOR"
 
@@ -462,8 +467,8 @@ case "$CMD" in
         pid_c2=$!
 
         for _ in $(seq 1 240); do
-            cnt=$(grep -c "finalizó su ejecución" "$log_dir/planificador.out" 2>/dev/null || true)
-            if [ "$cnt" -ge 3 ]; then
+            cnt=$(grep -c "$EXIT_PATTERN" "$log_dir/planificador.out" 2>/dev/null || true)
+            if [[ "$cnt" -ge 3 ]]; then
                 echo "Completado: $cnt/3 Jobs finalizados."
                 sleep 1
                 break
@@ -497,7 +502,7 @@ case "$CMD" in
         pid_pl=$!
         wait_port 8081 "PLACA"
 
-        valgrind --leak-check=full --show-leak-kinds=definite,indirect,possible "$ROOT_DIR/planificador/bin/planificador" "$cfg_dir/planificador.config" "PLANIFICACION.asm" >"$log_dir/plani_vg.out" 2>&1 &
+        valgrind --leak-check=full --show-leak-kinds=definite,indirect,possible "$ROOT_DIR/planificador/bin/planificador" "$cfg_dir/planificador.config" "$SCRIPT_PLANIFICACION" >"$log_dir/plani_vg.out" 2>&1 &
         pid_pn=$!
         wait_port 8080 "PLANIFICADOR"
 
@@ -505,8 +510,8 @@ case "$CMD" in
         pid_c1=$!
 
         for _ in $(seq 1 90); do
-            cnt=$(grep -c "finalizó su ejecución" "$log_dir/plani_vg.out" 2>/dev/null || true)
-            if [ "$cnt" -ge 4 ]; then
+            cnt=$(grep -c "$EXIT_PATTERN" "$log_dir/plani_vg.out" 2>/dev/null || true)
+            if [[ "$cnt" -ge 4 ]]; then
                 echo "Completado: $cnt/4 Jobs."
                 sleep 1
                 break
@@ -522,10 +527,10 @@ case "$CMD" in
         grep -E "^==" "$log_dir/plani_vg.out" | tail -n 120
         ;;
     valgrind_suite)
-        run_valgrind_scenario "01_planificacion (RR)" "01_planificacion_rr" "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/RR" "PLANIFICACION.asm" 1 120 4
-        run_valgrind_scenario "03_servicios" "03_servicios" "$FINAL_TEST_ROOT/escenarios/03_servicios/configs" "SERVICIOS.asm" 2 120 4 "PERRO001\nGATO0002\nLORO0003\n"
+        run_valgrind_scenario "01_planificacion (RR)" "01_planificacion_rr" "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/RR" "$SCRIPT_PLANIFICACION" 1 120 4
+        run_valgrind_scenario "03_servicios" "03_servicios" "$FINAL_TEST_ROOT/escenarios/03_servicios/configs" "$SCRIPT_SERVICIOS" 2 120 4 "PERRO001\nGATO0002\nLORO0003\n"
         run_valgrind_scenario "04_storage (FS Lleno)" "04_storage_fs_lleno" "$FINAL_TEST_ROOT/escenarios/04_storage/configs/fs_lleno" "FS_A.asm" 1 180 3
-        run_valgrind_scenario "02_memoria (LRU)" "02_memoria_lru" "$FINAL_TEST_ROOT/escenarios/02_memoria/configs/LRU" "MEMORIA.asm" 2 240 3
+        run_valgrind_scenario "02_memoria (LRU)" "02_memoria_lru" "$FINAL_TEST_ROOT/escenarios/02_memoria/configs/LRU" "$SCRIPT_MEMORIA" 2 240 3
         ;;
     redteam_exam_stress)
         RT_BASE="$FINAL_TEST_ROOT/runtime/redteam_stress"
@@ -533,9 +538,9 @@ case "$CMD" in
         mkdir -p "$RT_BASE"
         cd "$FINAL_TEST_ROOT"
 
-        echo "============================================================"
+        echo "$SEP"
         echo " RT-1: Humano lento (pausas 5s/3s/2s) + input largo/corto/vacio + INFO/TLS en vivo"
-        echo "============================================================"
+        echo "$SEP"
         d1="$RT_BASE/rt1"
         mkdir -p "$d1/storage"
         for src in "$FINAL_TEST_ROOT/escenarios/03_servicios/configs/"*.config; do
@@ -549,7 +554,7 @@ case "$CMD" in
         wait_port 8082 "ST-RT1"
         "$ROOT_DIR/placa/bin/placa" "$d1/placa.config" < "$d1/pl.in" > "$d1/pl.out" 2>&1 &
         wait_port 8081 "PL-RT1"
-        "$ROOT_DIR/planificador/bin/planificador" "$d1/planificador.config" "SERVICIOS.asm" < "$d1/pn.in" > "$d1/pn.out" 2>&1 &
+        "$ROOT_DIR/planificador/bin/planificador" "$d1/planificador.config" "$SCRIPT_SERVICIOS" < "$d1/pn.in" > "$d1/pn.out" 2>&1 &
         wait_port 8080 "PN-RT1"
         "$ROOT_DIR/core/bin/core" "$d1/core-1.config" 1 > "$d1/c1.out" 2>&1 &
         "$ROOT_DIR/core/bin/core" "$d1/core-2.config" 2 > "$d1/c2.out" 2>&1 &
@@ -571,23 +576,23 @@ case "$CMD" in
         echo "" > "$d1/pn.in"
 
         for _ in $(seq 1 60); do
-            cnt=$(grep -c "finalizó su ejecución" "$d1/pn.out" 2>/dev/null || true)
-            [ "$cnt" -ge 4 ] && break
+            cnt=$(grep -c "$EXIT_PATTERN" "$d1/pn.out" 2>/dev/null || true)
+            [[ "$cnt" -ge 4 ]] && break
             sleep 0.5
         done
         echo "INFO" > "$d1/pl.in"
         sleep 1
         kill "$kp_pl" "$kp_pn" 2>/dev/null || true
         cleanup
-        echo "[RT-1] Jobs finalizados: $(grep -c 'finalizó su ejecución' "$d1/pn.out" || true)/4"
+        echo "[RT-1] Jobs finalizados: $(grep -c "$EXIT_PATTERN" "$d1/pn.out" || true)/4"
         echo "[RT-1] Reportes (ultimos 8 bytes de c/u):"
         awk '{print $1, $2, $3, $(NF-7), $(NF-6), $(NF-5), $(NF-4), $(NF-3), $(NF-2), $(NF-1), $NF}' "$d1/reportes.log" || true
         echo "[RT-1] Placa INFO durante espera y al final:"
         grep -E "INFO PLACA|Memoria RAM|Frames Libres|Offload Ocupado|Cantidad de Jobs|Job ID:" "$d1/pl.out" || true
 
-        echo "============================================================"
+        echo "$SEP"
         echo " RT-2: Ctrl+C (SIGTERM) mientras Labeler espera stdin (bajo Valgrind)"
-        echo "============================================================"
+        echo "$SEP"
         d2="$RT_BASE/rt2"
         mkdir -p "$d2/storage"
         for src in "$FINAL_TEST_ROOT/escenarios/03_servicios/configs/"*.config; do
@@ -599,7 +604,7 @@ case "$CMD" in
         wait_port 8082 "ST-RT2"
         "$ROOT_DIR/placa/bin/placa" "$d2/placa.config" < /dev/null > "$d2/pl.out" 2>&1 &
         wait_port 8081 "PL-RT2"
-        valgrind --leak-check=full --show-leak-kinds=definite,indirect --log-file="$d2/vg_pn.log" "$ROOT_DIR/planificador/bin/planificador" "$d2/planificador.config" "SERVICIOS.asm" < "$d2/pn.in" > "$d2/pn.out" 2>&1 &
+        valgrind --leak-check=full --show-leak-kinds=definite,indirect --log-file="$d2/vg_pn.log" "$ROOT_DIR/planificador/bin/planificador" "$d2/planificador.config" "$SCRIPT_SERVICIOS" < "$d2/pn.in" > "$d2/pn.out" 2>&1 &
         pid_pn2=$!
         wait_port 8080 "PN-RT2"
         "$ROOT_DIR/core/bin/core" "$d2/core-1.config" 1 > "$d2/c1.out" 2>&1 &
@@ -617,9 +622,9 @@ case "$CMD" in
         cleanup
         grep -E "(definitely lost|indirectly lost|ERROR SUMMARY)" "$d2/vg_pn.log" || true
 
-        echo "============================================================"
+        echo "$SEP"
         echo " RT-3: RAM ajustada (TAM_MEMORIA=256 = 8 frames) + 2 Cores + 3 Jobs (12 pags) + humano lento"
-        echo "============================================================"
+        echo "$SEP"
         d3="$RT_BASE/rt3"
         mkdir -p "$d3/storage"
         for src in "$FINAL_TEST_ROOT/escenarios/03_servicios/configs/"*.config; do
@@ -636,7 +641,7 @@ case "$CMD" in
         wait_port 8082 "ST-RT3"
         "$ROOT_DIR/placa/bin/placa" "$d3/placa.config" < /dev/null > "$d3/pl.out" 2>&1 &
         wait_port 8081 "PL-RT3"
-        "$ROOT_DIR/planificador/bin/planificador" "$d3/planificador.config" "SERVICIOS.asm" < "$d3/pn.in" > "$d3/pn.out" 2>&1 &
+        "$ROOT_DIR/planificador/bin/planificador" "$d3/planificador.config" "$SCRIPT_SERVICIOS" < "$d3/pn.in" > "$d3/pn.out" 2>&1 &
         wait_port 8080 "PN-RT3"
         "$ROOT_DIR/core/bin/core" "$d3/core-1.config" 1 > "$d3/c1.out" 2>&1 &
         "$ROOT_DIR/core/bin/core" "$d3/core-2.config" 2 > "$d3/c2.out" 2>&1 &
@@ -651,21 +656,21 @@ case "$CMD" in
         sleep 2
         echo "LORO0003" > "$d3/pn.in"
         for _ in $(seq 1 120); do
-            cnt=$(grep -c "finalizó su ejecución" "$d3/pn.out" 2>/dev/null || true)
-            [ "$cnt" -ge 4 ] && break
+            cnt=$(grep -c "$EXIT_PATTERN" "$d3/pn.out" 2>/dev/null || true)
+            [[ "$cnt" -ge 4 ]] && break
             sleep 0.5
         done
         kill "$kp3" 2>/dev/null || true
         cleanup
-        echo "[RT-3] Jobs finalizados con 8 frames totales: $(grep -c 'finalizó su ejecución' "$d3/pn.out" || true)/4"
+        echo "[RT-3] Jobs finalizados con 8 frames totales: $(grep -c "$EXIT_PATTERN" "$d3/pn.out" || true)/4"
         echo "[RT-3] Reemplazos diferidos por marcos lockeados: $(grep -c 'difiriendo reemplazo' "$d3/pl.out" || true)"
         echo "[RT-3] Errores en Placa: $(grep -c '\[ERROR\]' "$d3/pl.out" || true)"
         echo "[RT-3] Reportes RT-3:"
         awk '{print $1, $2, $3, $(NF-7), $(NF-6), $(NF-5), $(NF-4), $(NF-3), $(NF-2), $(NF-1), $NF}' "$d3/reportes.log" 2>/dev/null || true
 
-        echo "============================================================"
+        echo "$SEP"
         echo " RT-4: Config extrema (RETARDO=0, HRRN_ALFA=1.0, ESTIMACION_INICIAL=0, CRLF+espacios, dir nuevo)"
-        echo "============================================================"
+        echo "$SEP"
         d4="$RT_BASE/rt4"
         mkdir -p "$d4/storage"
         for src in "$FINAL_TEST_ROOT/escenarios/01_planificacion/configs/HRRN/"*.config; do
@@ -692,23 +697,23 @@ case "$CMD" in
         wait_port 8082 "ST-RT4"
         "$ROOT_DIR/placa/bin/placa" "$d4/placa.config" < /dev/null > "$d4/pl.out" 2>&1 &
         wait_port 8081 "PL-RT4"
-        "$ROOT_DIR/planificador/bin/planificador" "$d4/planificador.config" "PLANIFICACION.asm" < /dev/null > "$d4/pn.out" 2>&1 &
+        "$ROOT_DIR/planificador/bin/planificador" "$d4/planificador.config" "$SCRIPT_PLANIFICACION" < /dev/null > "$d4/pn.out" 2>&1 &
         wait_port 8080 "PN-RT4"
         "$ROOT_DIR/core/bin/core" "$d4/core-1.config" 1 > "$d4/c1.out" 2>&1 &
         for _ in $(seq 1 80); do
-            cnt=$(grep -c "finalizó su ejecución" "$d4/pn.out" 2>/dev/null || true)
-            [ "$cnt" -ge 4 ] && break
+            cnt=$(grep -c "$EXIT_PATTERN" "$d4/pn.out" 2>/dev/null || true)
+            [[ "$cnt" -ge 4 ]] && break
             sleep 0.5
         done
         cleanup
-        echo "[RT-4] Jobs finalizados: $(grep -c 'finalizó su ejecución' "$d4/pn.out" || true)/4"
+        echo "[RT-4] Jobs finalizados: $(grep -c "$EXIT_PATTERN" "$d4/pn.out" || true)/4"
         echo "[RT-4] Apariciones de NaN/inf en HRRN: $(grep -E 'Prioridad HRRN.*(nan|NaN|inf|INF)' "$d4/pn.out" | wc -l)"
         echo "[RT-4] Reportes en subdirectorio nuevo:"
         cat "$d4/sub_nuevo/reportes_hrrn.log" || echo "(NO EXISTE!)"
 
-        echo "============================================================"
+        echo "$SEP"
         echo " RT-5: OUT_OF_MEMORY (TAM_OFFLOAD=64, ALLOC 320) + RR_QUANTUM=50ms"
-        echo "============================================================"
+        echo "$SEP"
         d5="$RT_BASE/rt5"
         mkdir -p "$d5/storage"
         for src in "$FINAL_TEST_ROOT/escenarios/02_memoria/configs/LRU/"*.config; do
@@ -726,23 +731,23 @@ case "$CMD" in
         wait_port 8082 "ST-RT5"
         "$ROOT_DIR/placa/bin/placa" "$d5/placa.config" < /dev/null > "$d5/pl.out" 2>&1 &
         wait_port 8081 "PL-RT5"
-        "$ROOT_DIR/planificador/bin/planificador" "$d5/planificador.config" "MEMORIA.asm" < /dev/null > "$d5/pn.out" 2>&1 &
+        "$ROOT_DIR/planificador/bin/planificador" "$d5/planificador.config" "$SCRIPT_MEMORIA" < /dev/null > "$d5/pn.out" 2>&1 &
         wait_port 8080 "PN-RT5"
         "$ROOT_DIR/core/bin/core" "$d5/core-1.config" 1 > "$d5/c1.out" 2>&1 &
         for _ in $(seq 1 40); do
-            cnt=$(grep -c "finalizó su ejecución" "$d5/pn.out" 2>/dev/null || true)
-            [ "$cnt" -ge 3 ] && break
+            cnt=$(grep -c "$EXIT_PATTERN" "$d5/pn.out" 2>/dev/null || true)
+            [[ "$cnt" -ge 3 ]] && break
             sleep 0.5
         done
         cleanup
         echo "[RT-5] Motivos de finalizacion:"
-        grep "finalizó su ejecución" "$d5/pn.out" || true
+        grep "$EXIT_PATTERN" "$d5/pn.out" || true
         echo "[RT-5] Warnings/Errores inesperados en Core:"
         grep -E "\[ERROR\]|\[WARNING\]" "$d5/c1.out" | grep -v "Planificador desconectado" || echo "(NINGUNO)"
 
-        echo "============================================================"
+        echo "$SEP"
         echo " RT-6: Consola interactiva de Storage (minusculas, hex invalido, cat negativo, rm)"
-        echo "============================================================"
+        echo "$SEP"
         d6="$RT_BASE/rt6"
         mkdir -p "$d6/storage"
         sed -e "s|./runtime/04_storage_checkpoints|$d6|g" \
@@ -760,7 +765,7 @@ case "$CMD" in
         grep -v "^\[INFO\]" "$d6/st.out" || true
         ;;
     *)
-        echo "Uso: $0 {build|test|plani_fifo|plani_rr|plani_hrrn|memoria_lru|memoria_clockm|servicios|storage_checkpoints|storage_fs_lleno|journal_a|journal_b|estabilidad}"
+        echo "Uso: $0 {build|test|plani_fifo|plani_rr|plani_hrrn|memoria_lru|memoria_clockm|servicios|storage_checkpoints|storage_fs_lleno|journal_a|journal_b|estabilidad}" >&2
         exit 1
         ;;
 esac
