@@ -8,6 +8,8 @@ A distributed operating system simulator written in C. Five cooperating processe
 
 Built as a team project (5 developers) for the Operating Systems course at UTN FRBA, graded and approved. This repository contains the final version.
 
+![EntrenadOS multi-pane execution in Windows Terminal](./_documentacion/assets/entrenados-live-demo.png)
+
 ## Highlights
 
 - **Scheduler (kernel)**: 5-state process model, long-term scheduler with a multiprogramming limit, and short-term policies **FIFO**, **Round Robin** (dedicated quantum thread) and **HRRN** (response ratio with exponential smoothing of burst estimates).

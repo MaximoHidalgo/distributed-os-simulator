@@ -8,6 +8,8 @@ Simulador de sistema operativo distribuido escrito en C. Cinco procesos cooperan
 
 Trabajo práctico grupal (5 integrantes) de Sistemas Operativos en la UTN FRBA, aprobado. Este repositorio contiene la versión final.
 
+![Ejecución multipanel de EntrenadOS en Windows Terminal](./_documentacion/assets/entrenados-live-demo.png)
+
 ## Características
 
 - **Planificador (kernel)**: modelo de 5 estados, planificador de largo plazo con grado de multiprogramación y políticas de corto plazo **FIFO**, **Round Robin** (hilo de quantum dedicado) y **HRRN** (response ratio con alisado exponencial de las estimaciones de ráfaga).
